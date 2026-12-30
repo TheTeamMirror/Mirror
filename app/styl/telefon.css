@@ -1,0 +1,343 @@
+/* ───────────── The phone. On a real phone it is the whole screen; on a larger one it lies on the water. ───────────── */
+.javisko{position:fixed;inset:0;display:grid;place-items:center;transform-origin:50% 50%;transform-style:preserve-3d;pointer-events:none}
+.telefon{--r:1.5em;position:relative;pointer-events:auto;font-size:var(--fs);line-height:1.34;width:var(--tw,100vw);height:var(--th,calc(var(--vyska) - var(--lista) - var(--bezp-h)));margin-top:var(--tm,calc(var(--lista) + var(--bezp-h)));border-radius:var(--r) var(--r) 0 0;overflow:hidden;overflow:clip;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:var(--bridlica-2);background:rgba(6,9,22,var(--kryje,.5));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background-color 700ms;isolation:isolate}
+.telefon::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(202,213,226,.34);border-bottom-color:rgba(202,213,226,.16);pointer-events:none;z-index:40;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.velke .telefon{border-radius:var(--r)}
+.velke .telefon::after{border:1.5px solid rgba(202,213,226,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 1.4em rgba(144,161,185,.12)}
+.telefon svg{display:block;width:1.4em;height:1.4em;flex:none}
+
+/* the day is one line across the top; the clock travels along it */
+.den{position:relative;height:2.3em;z-index:12;padding:0 1em;container-type:inline-size}
+.den::before,.den::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:rgba(202,213,226,.2)}
+.den::after{width:calc(var(--kde,0)*100%);background:var(--bridlica-3);transition:width 900ms var(--krivka)}
+/* an event runs along that line, from the clock to both ends, and fades */
+.den .beh{position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:3px;background:var(--udalost,transparent);box-shadow:0 0 .5em var(--udalost,transparent),0 0 1.3em .1em var(--udalost,transparent);transform:scaleX(0);transform-origin:calc(var(--kde,0)*100%) 50%;opacity:0;transition:opacity 2.4s linear,transform 0s 2.4s,background 0s 2.4s,box-shadow 0s 2.4s}
+.telefon[data-udalost] .den .beh{transform:none;opacity:1;transition:transform 900ms var(--krivka),opacity 160ms linear}
+.telefon[data-udalost=hrozba]{--udalost:#D06A6A}
+.telefon[data-udalost=dospely]{--udalost:#6FA57E}
+.hodiny{position:absolute;top:.36em;left:calc(.7em + var(--kde,0)*(100% - 5em));font-weight:600;font-size:1.12em;line-height:1.35;font-variant-numeric:tabular-nums;letter-spacing:.02em;transition:left 900ms var(--krivka)}
+.den .dnes{position:absolute;top:.66em;right:1em;font-size:.86em;color:var(--bridlica-4);transition:opacity 500ms}
+.den .dnes.vlavo{right:auto;left:1em}
+.den .dnes.vlavo,.den.poobede .dnes{opacity:0}
+.den.poobede .dnes.vlavo{opacity:1}
+@container (max-width:21em){.den .dnes i{display:none}}
+.den .dnes i{font-style:normal}
+
+.plocha{position:relative;min-height:0;overflow:hidden}
+.obraz{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;animation:vstup 260ms var(--krivka) both}
+@keyframes vstup{from{opacity:0;transform:translateY(.5em)}}
+.obraz.odchod{animation:von 160ms linear both;pointer-events:none}
+@keyframes von{to{opacity:0}}
+
+/* the two things a phone can always do: go home, and be laid down */
+.dole{position:relative;z-index:12;display:grid;grid-template-columns:4fr 5fr;align-items:stretch;min-height:calc(3em + var(--bezp-d));padding-bottom:var(--bezp-d);border-top:1px solid rgba(202,213,226,.16);background:rgba(6,9,22,.72)}
+.velke .dole{padding-bottom:0;min-height:3em}
+.dole button{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:.92em;color:var(--bridlica-3);min-height:48px}
+.dole button+button{border-left:1px solid rgba(202,213,226,.14)}
+/* in the middle of a call, laying the phone down would mean hanging up, and there is a button for that */
+.telefon:has(.hovor) .dole{grid-template-columns:1fr}
+.telefon:has(.hovor) .dole .poloz{display:none}
+.dole button:focus-visible{outline-offset:-4px}
+@media (hover:hover){.dole button:hover{color:#fff;background:rgba(69,85,108,.35)}}
+
+/* ───── Home: eight strings. A name stands on its string; what is new hangs below it. ───── */
+.struny{display:grid;grid-template-rows:repeat(8,minmax(0,1fr));height:100%;padding:0 0 .3em}
+.struna{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;align-content:start;column-gap:1em;padding:max(0px,calc(var(--rad,5em)*.6 - 1.62em)) 1em 0;min-height:0;width:100%}
+.struna>span{position:relative;z-index:1;transform:translateY(-.17em);text-shadow:0 0 .16em var(--noc),0 0 .16em var(--noc),0 0 .3em var(--noc)}
+.struna .nazov{display:block;font-weight:600;font-size:1.24em;line-height:1.3;white-space:nowrap}
+.velke .struny{padding-top:.22em}
+.struna>.co{display:block;transform:translateY(-.19em);text-align:right;font-size:.88em;line-height:1.5;color:var(--bridlica-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.struna .co b{font-weight:600;color:var(--bridlica-3)}
+.struna.nove .co,.struna.nove .co b{color:#fff}
+.struna.pride .co{animation:prid 260ms var(--krivka) both}
+.struna.nove .nazov::after{content:"";display:inline-block;width:.38em;height:.38em;border-radius:50%;background:var(--bridlica-2);margin-left:.45em;vertical-align:.18em}
+.struna:focus-visible{outline-offset:-5px}
+.velke .struna{column-gap:.6em;padding-inline:.85em}
+.velke .struna>.co{font-size:.85em}
+@media (hover:hover){.struna:hover .nazov{color:#fff}}
+
+/* ───── Every app: a head, a body that scrolls ───── */
+.hlava{flex:none;display:flex;align-items:center;gap:.35em;min-height:3.2em;padding:.15em .55em .15em .2em;border-bottom:1px solid rgba(202,213,226,.16);background:rgba(6,9,22,.6)}
+.hlava:has(.zalozky) h2{flex:none}
+.hlava h2{flex:1;min-width:0;font-weight:600;font-size:1.12em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hlava .krok:focus-visible{outline-offset:-6px}
+.hlava .krok{width:max(48px,2.5em);height:max(48px,2.5em);display:grid;place-items:center;color:var(--bridlica-3);flex:none}
+.hlava .kto{flex:1;min-width:0;display:flex;align-items:center;gap:.6em;min-height:48px;text-align:left}
+.hlava .kto b{display:block;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlava .kto small{display:block;font-size:.8em;color:var(--bridlica-4);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlava .kto>span:not(.tvar,.len-citac){min-width:0}
+.telo{flex:1;min-height:0;background:linear-gradient(rgba(3,6,20,.97) calc(100% - 4em),rgba(3,6,20,0)) no-repeat 0 0/100% calc(var(--obsah,100%) + 5em);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(144,161,185,.35) transparent;padding:.7em .75em 2em;-webkit-mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent);mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent)}
+.telo:focus-visible{outline-offset:-3px}
+.tvar{--v:2.5em;position:relative;flex:none;width:var(--v);height:var(--v);border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:600}
+.tvar svg{position:absolute;inset:0;width:100%;height:100%}
+.tvar b{position:relative;font-weight:600;font-size:calc(var(--v)*.42);text-shadow:0 0 .3em #26344A,0 0 .3em #26344A}
+.zalozky{flex:1;display:flex;justify-content:flex-end;align-self:stretch;gap:.2em}
+.zalozky button{min-height:48px;min-width:4.6em;padding:0 .6em;text-align:center;color:var(--bridlica-4);position:relative;font-size:.96em}
+.zalozky button[aria-selected=true]{color:#fff;font-weight:600}
+.zalozky button[aria-selected=true]::after{content:"";position:absolute;left:.6em;right:.6em;bottom:-.15em;height:2px;background:var(--bridlica-2)}
+.zalozky .bod::before{content:"";display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--bridlica-2);margin-right:.45em;vertical-align:.14em}
+.zalozky button:focus-visible{outline-offset:-4px}
+
+/* rows of a list */
+.riadky{display:flex;flex-direction:column}
+.riadok{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75em;width:100%;min-height:max(54px,3.1em);padding:.35em .35em;text-align:left}
+/* the string a row hangs on; it is as long as the row and lives in the gap under it */
+.strunka{position:absolute;left:0;right:0;top:calc(100% - .17em);height:.92em;z-index:1;color:var(--bridlica-3);pointer-events:none}
+.telefon .strunka svg{width:100%;height:100%;overflow:visible}
+.riadok.nove{margin-bottom:.66em}
+.riadok.nove .strunka{color:var(--bridlica-2)}
+.riadok.cudzie .strunka{color:#E08A8A}.riadok.cudzie .strunka path{opacity:1;stroke-width:1.5}.riadok.cudzie .strunka path:first-child{stroke:#B24949;stroke-width:6;opacity:.5}
+.riadok.cudzie .strunka svg{animation:chvenie 1.1s linear 5}
+@keyframes chvenie{0%,60%,100%{transform:none}5%{transform:translateY(-1.8px)}10%{transform:translateY(1.8px)}15%{transform:translateY(-1.6px)}20%{transform:translateY(1.5px)}26%{transform:translateY(-1.2px)}32%{transform:translateY(1px)}39%{transform:translateY(-.7px)}47%{transform:translateY(.4px)}}
+.riadok .text{min-width:0}
+.riadok .text b,.riadok .text span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.riadok .text b{font-weight:600}
+.riadok .text span{color:var(--bridlica-4);font-size:.9em}
+.riadok .kedy{font-size:.8em;color:var(--bridlica-4);font-variant-numeric:tabular-nums;text-align:right}
+.riadok.nove .text span,.riadok.nove .kedy{color:#fff}
+.riadok.nove .kedy::after{content:"";display:block;margin:.3em 0 0 auto;width:.55em;height:.55em;border-radius:50%;background:var(--bridlica-2)}
+.riadok>span:not(.tvar,.strunka)>svg{width:1.5em;height:1.5em;color:var(--bridlica-3)}
+.velke .riadok{gap:.6em;padding-inline:.25em}
+.velke .riadok .text span{font-size:.86em}
+.riadok.siroky .text b,.riadok.siroky .text span{white-space:normal}
+@media (hover:hover){button.riadok:hover{background:linear-gradient(rgba(69,85,108,0),rgba(69,85,108,.32))}button.riadok:hover .strunka{color:#fff}button.riadok:hover .strunka svg{animation:chvenie 1.1s linear}}
+button.riadok:focus-visible{outline-offset:-3px}
+
+/* ───── Conversation ───── */
+.rozhovor{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:.9em .7em .5em;display:flex;flex-direction:column;-webkit-mask-image:linear-gradient(transparent,#000 .9em);mask-image:linear-gradient(transparent,#000 .9em)}
+.rozhovor::-webkit-scrollbar{display:none}
+.rozhovor:focus-visible{outline-offset:-3px}
+.spravy{margin-top:auto;display:flex;flex-direction:column}
+.cas{align-self:center;font-size:.8em;color:var(--bridlica-4);font-variant-numeric:tabular-nums;margin:.9em 0 .25em;padding:.05em .7em;border-radius:1em;background:rgba(6,9,22,.86)}
+.sprava{position:relative;display:grid;grid-template-columns:2.1em minmax(0,1fr);column-gap:.45em;margin-top:.5em}
+.sprava.spojena{margin-top:.2em}
+.sprava.sama{grid-template-columns:minmax(0,1fr)}
+.sprava .meno{grid-column:2;justify-self:start;font-size:.84em;line-height:1.3;color:var(--bridlica-3);margin:0 0 .12em .1em;padding:0 .35em;border-radius:.5em;background:rgba(6,9,22,.86)}
+.sprava>.tvar{--v:2.1em;grid-column:1;align-self:end}
+.sprava>button.tvar::before{content:"";position:absolute;inset:-7px}
+.bub{grid-column:2;justify-self:start;position:relative;max-width:min(100%,17.5em);text-align:left;padding:.34em .72em .4em;border-radius:.85em;border-bottom-left-radius:.12em;background:#4F5F77;color:#fff;line-height:1.3;overflow-wrap:break-word;text-wrap:pretty;transition:background-color 180ms;touch-action:pan-y}
+.sama .bub{grid-column:1}
+.ja .bub{justify-self:end;background:var(--bridlica-4);color:var(--noc);border-bottom-left-radius:.85em;border-bottom-right-radius:.12em}
+.sprava.ja{grid-template-columns:minmax(0,1fr)}
+.ja .bub{grid-column:1}
+.bub:focus-visible{outline-offset:2px;border-radius:.85em}
+.bub.drzim{background:var(--bridlica-5)}
+.ja .bub.drzim{background:var(--bridlica-3)}
+.prisla .bub{animation:prid 240ms var(--krivka) both}
+@keyframes prid{from{opacity:0;transform:translateY(.55em) scale(.985)}}
+.odkaz{color:var(--odkaz);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px;overflow-wrap:anywhere;font:inherit;display:inline;text-align:left;position:relative;padding:.1em 0}
+.odkaz::before{content:"";position:absolute;inset:-.55em -.2em}
+.odkaz:focus-visible{border-radius:4px}
+.odpocet{display:block;font-size:.88em;color:#fff;font-variant-numeric:tabular-nums;margin-top:.3em;opacity:.92}
+.odpocet b{font-weight:600}
+.obrazok{display:block;width:15em;max-width:calc(100% + .56em);margin:.1em -.28em .1em;border-radius:.6em;overflow:hidden;background:#101728;color:var(--bridlica-3)}
+.obrazok svg{width:100%;height:auto;aspect-ratio:320/150}
+.obrazok span{text-wrap:balance;display:block;font-size:.9em;line-height:1.32;padding:.45em .7em .55em}
+.hlasovka{display:flex;align-items:center;gap:.6em;min-width:12.5em}
+.hlasovka .hrat{flex:none;width:2.6em;height:2.6em;min-width:44px;min-height:44px;border-radius:50%;background:rgba(0,3,18,.34);display:grid;place-items:center}
+.hlasovka .vlna{width:auto;flex:1;height:2.4em;min-width:0}
+.hlasovka .vlna path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;opacity:.45}
+.hlasovka .vlna path.hotovo{opacity:1}
+.hlasovka small{font-variant-numeric:tabular-nums;font-size:.84em}
+.citat{display:block;border-left:2px solid currentColor;padding:.1em 0 .1em .6em;margin:.1em 0;opacity:.95}
+.citat small{display:block;font-size:.82em;opacity:.8;font-weight:600}
+.pise .bub{display:flex;gap:.3em;align-items:center;height:2em;padding:0 .85em}
+.pise i{width:.36em;height:.36em;border-radius:50%;background:currentColor;animation:pise 1.1s infinite}
+.pise i:nth-child(2){animation-delay:150ms}.pise i:nth-child(3){animation-delay:300ms}
+@keyframes pise{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-.14em)}}
+.stitok{align-self:center;text-align:center;font-size:.88em;color:var(--bridlica-3);background:rgba(6,9,22,.86);padding:.2em .9em;border-radius:1em;margin:.6em 0 .2em;max-width:22em}
+
+/* the reply field, and what could be said */
+.pole{flex:none;position:relative;z-index:6;padding:.5em .6em .55em;background:linear-gradient(rgba(6,9,22,0),rgba(6,9,22,.9) 26%)}
+.pole>.napis{display:flex;align-items:center;gap:.6em;width:100%;min-height:max(50px,2.75em);padding:.35em 1em;border:1px solid rgba(202,213,226,.42);border-radius:1.4em;background:rgba(12,17,33,.94);color:var(--bridlica-4)}
+.pole>.napis svg{width:1.25em;height:1.25em;margin-left:auto;color:var(--bridlica-3)}
+.pole>.napis[aria-expanded=true]{border-color:var(--bridlica-2);color:var(--bridlica-3)}
+.moznosti{display:flex;flex-direction:column;align-items:flex-end;gap:.42em;padding:.3em .6em .6em;margin:0 -.6em;max-height:min(24em,58vh,calc(var(--th,200vh) - 12.6em));overflow-y:auto;scrollbar-width:none}
+.moznost{max-width:min(100%,19em);min-height:48px;display:flex;align-items:center;text-align:left;padding:.45em .95em;border-radius:1.05em;border-bottom-right-radius:.15em;background:#0D1428;border:1.5px solid var(--bridlica-4);color:var(--bridlica-2);line-height:1.28;animation:prid 260ms var(--krivka) both}
+.moznost:nth-child(2){animation-delay:45ms}.moznost:nth-child(3){animation-delay:90ms}.moznost:nth-child(4){animation-delay:135ms}.moznost:nth-child(5){animation-delay:180ms}
+@media (hover:hover){.moznost:hover{background:var(--bridlica-4);color:var(--noc)}}
+.ziadost-volby{display:grid;grid-template-columns:1fr 1fr;gap:.45em;padding:.2em 0 .15em}
+.ziadost-volby .tl{padding:.4em .3em;font-weight:400;font-size:.96em}
+
+/* one invisible button lies over the whole message: that is what a keyboard holds */
+.drz{position:absolute;inset:0;width:100%;border-radius:inherit;z-index:1}
+.drz:focus-visible{outline-offset:2px;border-radius:.85em}
+.bub .odkaz,.bub .hrat{z-index:2}
+.bub .hrat{position:relative}
+.popis-hlasu{display:block;font-size:.92em;line-height:1.32;padding-top:.45em;margin-top:.45em;border-top:1px solid rgba(255,255,255,.28)}
+.dolu{flex:none}
+.pole .nic{padding:.5em .4em}
+/* 21:40: nothing more comes, and the one thing left to do is a little lighter than the rest */
+.telefon.stisene .den,.telefon.stisene .plocha{transition:opacity 2600ms;opacity:.55}
+.dole .poloz.uz{color:#fff;font-weight:600;background:rgba(69,85,108,.4)}
+.telefon.rodi{grid-template-rows:minmax(0,1fr)}
+
+/* a phone on its side: the same things, less of everything that is not a message */
+@media (max-height:560px){.den{height:1.9em}.hodiny{top:.2em}.den .dnes{top:.42em}.hlava{min-height:2.7em}.hlava .krok{width:44px;height:44px}.hlava .kto,.zalozky button,.dole button{min-height:44px}.dole,.velke .dole{min-height:calc(44px + var(--bezp-d))}.pole{padding-block:.3em}.pole>.napis{min-height:44px}}
+@media (max-height:480px){:root{--fs:17px}.ziadost-volby{grid-template-columns:repeat(4,1fr)}.ziadost-volby .tl{min-height:44px;padding-inline:.2em}.rozhovor{padding-top:.5em}.cas{margin-top:.3em}.moznosti{max-height:52vh}}
+
+/* ───── What arrives while you are elsewhere ───── */
+.oznamenia{position:absolute;z-index:30;left:.5em;right:.5em;top:calc(2.3em + max(3.2em,51px) + .35em);display:flex;flex-direction:column;gap:.4em;pointer-events:none}
+.oznamenia:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:-.4em -.5em -1.7em;background:linear-gradient(rgba(3,6,20,.94) calc(100% - 1.7em),transparent);animation:objav 260ms linear both}
+.telefon:has(.hovor) .oznamenia{top:.35em}
+/* on a page of the web the address stays in sight, whatever arrives */
+.telefon:has(.riadok-adresy) .oznamenia{top:calc(2.3em + max(3.2em,51px) + max(48px,1.7em) + 1.1em)}
+.telefon:has(.hovor) .oznamenie{min-height:48px;padding-block:.3em}
+.telefon:has(.hovor) .oznamenie span.t{-webkit-line-clamp:1}
+.oznamenie{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65em;align-items:center;width:100%;text-align:left;padding:.55em .8em;border-radius:1.05em;background:#29314A;border:1px solid rgba(202,213,226,.5);animation:zhora 320ms var(--krivka) both;min-height:56px;touch-action:none}
+.oznamenie.dalsia{animation:none}
+.oznamenie.dalsia .t:last-child{animation:prid 260ms var(--krivka) both}
+.oznamenie .t+.t{margin-top:.16em}
+.oznamenie.dalsia .t:not(:last-child){-webkit-line-clamp:1;color:var(--bridlica-3)}
+.oznamenie.prec{animation:hore 220ms var(--krivka) both}
+@keyframes zhora{from{opacity:0;transform:translateY(-1.2em)}}@keyframes hore{to{opacity:0;transform:translateY(-1.2em)}}
+.oznamenie b{display:block;font-weight:600;line-height:1.25;font-size:.92em;color:var(--bridlica-3)}
+.oznamenie span.t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.28}
+
+/* ───── Holding a message ───── */
+.zaclona{position:absolute;inset:0;z-index:32;background:rgba(0,3,18,.78);display:flex;flex-direction:column;justify-content:flex-end;animation:objav 180ms linear both}
+@keyframes objav{from{opacity:0}}
+.zaclona.odchod{animation:von 140ms linear both;pointer-events:none}
+.hrot{position:absolute;inset:0;width:100%;cursor:default}
+.panel{position:relative;margin:.5em;border-radius:1.3em;padding:.4em;background:linear-gradient(165deg,#1B2236,#141A2C);border:1px solid rgba(202,213,226,.42);max-height:calc(100% - 1em);overflow-y:auto;scrollbar-width:none;animation:zdola 280ms var(--krivka) both}
+@keyframes zdola{from{opacity:0;transform:translateY(1.6em)}}
+.panel h3{font-weight:600;padding:.6em .7em .3em;line-height:1.25}
+.panel p{padding:.15em .7em .5em;color:var(--bridlica-3);text-wrap:balance}
+.panel .akcia{display:flex;align-items:center;gap:.85em;width:100%;min-height:max(52px,2.95em);padding:.3em .8em;border-radius:.95em;text-align:left}
+.panel .akcia svg{color:var(--bridlica-3)}
+.panel .akcia+.akcia{border-top:1px solid rgba(202,213,226,.12);border-top-left-radius:0;border-top-right-radius:0}
+.panel .akcia:has(+.akcia){border-bottom-left-radius:0;border-bottom-right-radius:0}
+@media (hover:hover){.panel .akcia:hover{background:rgba(98,116,142,.36)}}
+.panel .akcia:focus-visible{outline-offset:-3px}
+.drzana{position:relative;margin:.2em .5em .1em;pointer-events:none;display:grid}
+.drzana .bub{max-height:9em;overflow:hidden}
+.drzana.ja .bub{justify-self:end}
+.ludia{display:grid;grid-template-columns:repeat(3,1fr);gap:.2em;padding:.2em .2em .4em}
+.ludia button{display:flex;flex-direction:column;align-items:center;gap:.35em;padding:.6em .2em;border-radius:1em;font-size:.95em;line-height:1.2;text-align:center;min-height:5.4em}
+.ludia .tvar{--v:3.1em}
+@media (hover:hover){.ludia button:hover{background:rgba(98,116,142,.36)}}
+.panel p.adresa{text-wrap:wrap;font-size:1.5em;line-height:1.3;font-weight:600;padding:.45em .467em .55em;overflow-wrap:anywhere;color:var(--bridlica-5)}
+.adresa>*{display:inline-block;max-width:100%}
+.adresa mark{background:none;color:#fff;text-shadow:0 0 .5em rgba(226,232,240,.7);box-shadow:inset 0 -2px var(--bridlica-2)}
+.fakty{padding:.1em .7em .5em}
+.fakty li{text-wrap:balance;padding:.5em 0;border-top:1px solid rgba(202,213,226,.14);line-height:1.35}
+.fakty li:first-child{border-top:0}
+.tlacidla{display:flex;flex-wrap:wrap;gap:.5em;padding:.4em .5em .5em}
+.tlacidla .tl{flex:1 1 auto;font-size:.96em}
+.tlacidla.pri-dne{flex:none;padding:.45em .75em .6em}
+.profil-hlava{display:flex;align-items:center;gap:.9em;padding:.9em .7em .5em}
+.profil-hlava .tvar{--v:4.4em}
+.profil-hlava>div b{display:block;font-weight:600;font-size:1.16em;line-height:1.25;overflow-wrap:anywhere}
+.profil-hlava>div span{color:var(--bridlica-4);font-size:.92em;line-height:1.3;display:block}
+
+/* ───── Laid down: the glass is dark, and dark glass mirrors ───── */
+.polozeny{position:absolute;inset:0;z-index:35;background:#00020D;display:grid;grid-template-rows:minmax(0,1fr) auto;animation:objav 280ms linear both}
+.polozeny .zrkadlo,.polozeny .dole{animation:objav 420ms 240ms linear both}
+.polozeny.odchod{animation:von 260ms linear both;pointer-events:none}
+.polozeny.odchod .zrkadlo,.polozeny.odchod .dole{animation:von 110ms linear both}
+.zrkadlo{position:relative;min-height:0;width:100%;text-align:center;cursor:pointer}
+.zrkadlo .odlesk{transition:opacity 500ms}
+.zrkadlo .cislice,.zrkadlo .odlesk{position:absolute;left:0;right:0;font-weight:700;font-size:4.6em;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.zrkadlo .cislice{bottom:calc(62% + .12em)}
+.zrkadlo .odlesk{top:calc(38% + .12em);transform:scaleY(-1);transform-origin:50% 50%;opacity:.17;filter:blur(2px);-webkit-mask-image:linear-gradient(transparent 10%,#000);mask-image:linear-gradient(transparent 10%,#000)}
+.zrkadlo .datum{position:absolute;left:0;right:0;bottom:calc(62% + 5.5em);color:var(--bridlica-4)}
+.zrkadlo::before{content:"";position:absolute;left:0;right:0;top:38%;height:1px;background:var(--udalost,var(--bridlica-2));box-shadow:0 0 .9em .08em var(--udalost,transparent);opacity:.8;transition:background-color 1.6s linear,box-shadow 1.6s linear}
+.polozeny .prislo{position:absolute;left:.7em;right:.7em;top:calc(38% + .9em);bottom:.5em;display:flex;flex-direction:column;gap:.4em;overflow:hidden;pointer-events:none}
+.polozeny .oznamenie{background:rgba(20,26,44,.97);animation-name:prid;flex:none}
+.polozeny:has(.oznamenie) .odlesk{opacity:0}
+
+/* ───── Feed, photos, mail, pages, calls ───── */
+.prispevok{position:relative;padding:.2em 0 .8em;margin-bottom:.9em}
+.prispevok .kto{display:flex;align-items:center;gap:.6em;min-height:48px;text-align:left;width:100%;margin-bottom:.4em}
+.prispevok .kto small{color:var(--bridlica-4);font-size:.84em}
+.dlazdica{display:block;width:100%;border-radius:.8em;overflow:hidden;background:#0D1426;border:1px solid rgba(202,213,226,.2);text-align:left;color:var(--bridlica-3)}
+.dlazdica svg{width:100%;height:auto;aspect-ratio:320/150}
+.dlazdica>span{display:block;padding:.5em .8em .65em;font-size:.94em;line-height:1.35;text-wrap:balance}
+/* one photo: where there is little room, the picture gives way, never the words */
+.telo.jedna{display:flex;flex-direction:column;padding-bottom:1.2em}.jedna>*{flex:none}.jedna>.dlazdica{display:flex;flex-direction:column;flex:0 1 auto;min-height:7em}.jedna>.dlazdica>span{flex:none}
+.jedna>.dlazdica>span:first-child{flex:0 1 auto;min-height:0;aspect-ratio:320/150;padding:0;overflow:hidden}.jedna .dlazdica svg{display:block;height:100%;aspect-ratio:auto}
+@media (max-height:600px),(max-height:700px) and (min-width:761px){.jedna>.dlazdica{flex:none;flex-direction:row;align-items:stretch;min-height:0}.jedna>.dlazdica>span:first-child{flex:0 0 min(42%,11em);min-height:3.9em;aspect-ratio:auto;position:relative}.jedna .dlazdica svg{position:absolute;inset:0}.jedna>.dlazdica>span:last-child{flex:1}.telo.jedna{padding-top:.45em}.jedna>.podnadpis{padding-top:.5em}}
+@media (max-height:560px) and (min-width:761px){.jedna>.podnadpis{display:none}.telo.jedna{padding-bottom:.6em;-webkit-mask-image:linear-gradient(#000 calc(100% - .8em),transparent);mask-image:linear-gradient(#000 calc(100% - .8em),transparent)}.jedna .fakty li{padding-block:.34em}}
+.prispevok .popis{padding:.55em .1em .1em}
+.prispevok .paci{display:inline-flex;align-items:center;gap:.5em;min-height:48px;padding:0 .8em 0 .1em;color:var(--bridlica-3)}
+.prispevok .paci[aria-pressed=true]{color:#fff}.prispevok .paci[aria-pressed=true] svg path{fill:currentColor}
+.koment{line-height:1.36;padding:.1em .1em}.koment b{font-weight:600}
+.fotky{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.fotky .dlazdica>span{font-size:.9em}
+.podnadpis{font-size:.9em;color:var(--bridlica-4);padding:.8em .1em .3em}
+.podnadpis:first-child{padding-top:.1em}
+.list-hlava{position:relative;padding:.3em .1em .8em;margin-bottom:.95em}
+.list-hlava b{display:block;font-weight:600;font-size:1.14em;line-height:1.3;margin-bottom:.3em}
+.list-hlava span:not(.strunka){display:block;color:var(--bridlica-4);font-size:.9em;overflow-wrap:anywhere}
+.list p+p{margin-top:.75em}
+.list-moja{margin-top:1.1em;padding:.5em .9em .6em;border-left:2px solid var(--bridlica-4)}
+.list-moja small{color:var(--bridlica-4);font-size:.84em}
+.upozornenie.cudzie{box-shadow:inset 3px 0 #D06A6A}
+.upozornenie{display:block;width:100%;text-align:left;background:#4F5F77;color:#fff;border-radius:.85em;padding:.55em .9em .65em;line-height:1.32;margin-bottom:.2em}
+.upozornenie small{display:block;font-size:.8em;font-variant-numeric:tabular-nums}
+@media (hover:hover){.upozornenie:hover{background:#5B6C86}}
+.riadok-adresy{flex:none;display:flex;align-items:center;gap:.5em;margin:.55em .6em .2em;min-height:48px;padding:.2em 1em;border-radius:1.4em;border:1px solid rgba(202,213,226,.3);background:#0B1122;color:var(--bridlica-3);font-size:.94em;width:calc(100% - 1.2em)}
+.riadok-adresy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A page comes from elsewhere, so it does not look like the phone. The school has paper, a letterhead and a form to be filled in by
+   hand; the other one has no owner's name anywhere, only a frame whose lines all close in on one button. */
+.telo.web{padding:.5em .6em 0;display:flex;flex-direction:column;overflow-x:hidden;-webkit-mask-image:none;mask-image:none}
+.web-obsah{display:flex;flex-direction:column}
+.web-strana h3{font-weight:700;line-height:1.15}
+.web-strana .male{font-size:.9em}
+.web-papier{flex:1 0 auto;background:var(--bridlica-2);color:#141A2C;border-radius:.35em .35em 0 0;padding:1.05em 1.15em 1.6em}
+.web-papier .web-hlavicka{display:flex;align-items:center;gap:.7em;padding-bottom:.75em;margin-bottom:1em;border-bottom:3px double var(--bridlica-6);font-weight:600;line-height:1.2}
+.web-papier .web-hlavicka svg{display:block;width:2.5em;height:2.7em;color:var(--bridlica-6)}
+.web-papier .web-obsah{gap:.5em}
+.web-papier h3{font-size:1.32em;padding-bottom:.1em}
+.web-papier .male{color:var(--bridlica-6);padding-top:.7em}
+.web-papier .web-riadok{display:flex;justify-content:space-between;gap:1em;padding:.5em 0;border-bottom:1px solid rgba(69,85,108,.4)}
+.web-papier .web-riadok span:last-child{color:var(--bridlica-6);text-align:right;white-space:nowrap}
+.web-papier .web-pole{display:grid;grid-template-columns:5.6em minmax(0,1fr);align-items:baseline;padding:.42em 0 .28em;border-bottom:1.5px dotted var(--bridlica-5)}
+.web-papier .web-pole small{font-size:.84em;color:var(--bridlica-6)}
+.web-papier .web-pole b{font-weight:600}
+.web-tl{display:grid}
+.web-papier .web-tl{display:block;position:sticky;bottom:0;margin:.25em -1.15em 0;padding:.75em 1.15em .7em;background:linear-gradient(rgba(226,232,240,0),var(--bridlica-2) .6em)}
+.web-papier .tl{align-self:start}
+.web-papier .tl.hlavne{border-radius:.4em;background:#141A2C;color:#fff}
+.web-papier .tl.tiche{color:#141A2C;padding-inline:0;text-decoration-color:var(--bridlica-5);font-weight:600}
+.web-papier :focus-visible{outline-color:#141A2C}
+/* a school laptop is wide and low: the form lies in two columns there */
+@media (min-width:761px) and (max-height:900px){.web-papier{padding:.7em 1.15em .5em}.web-papier .web-hlavicka{padding-bottom:.4em;margin-bottom:.6em}.web-papier .web-hlavicka svg{width:1.7em;height:1.84em}.web-papier .web-obsah{gap:.35em}.web-papier .web-obsah:has(.web-pole){display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);column-gap:1em}.web-papier .web-obsah:has(.web-pole)>:not(.web-pole){grid-column:1/-1}.web-papier .web-pole{grid-template-columns:auto minmax(0,1fr);column-gap:.5em}.web-papier .web-pole b{font-size:.92em}}
+@media (hover:hover){.web-papier .tl.hlavne:hover:not([disabled]){background:#33405C}.web-papier .tl.tiche:hover{color:#000}}
+.web-lesk{margin:auto 1.3em;border-radius:1.4em;background:#05081A;text-align:center;padding:1.5em 1.15em 1.35em;box-shadow:0 0 0 1.5px #D5DEFF,0 0 0 6px #05081A,0 0 0 7.500px rgba(188,201,240,1),0 0 0 14px #05081A,0 0 0 15px #8C99C4,0 0 0 24px #04071A,0 0 0 25px #6B77A0,0 0 0 38px #030617,0 0 0 39px #505B80,0 0 0 57px #020516,0 0 0 58px #3A4463,0 0 0 82px #020414,0 0 0 83px #29314A,0 0 0 114px #010413,0 0 0 115px #1C2238,0 0 0 154px var(--noc)}
+.web-lesk .web-obsah{gap:.75em}
+.web-lesk h3{font-weight:800;font-size:2.15em;line-height:1.02;letter-spacing:-.01em;color:#fff;padding-bottom:.15em;text-wrap:balance}
+.web-lesk .web-pole{border:1.5px solid #8C99C4;border-radius:.8em;padding:.42em .9em;min-height:3.4em;text-align:left}
+.web-lesk .web-pole small{display:block;font-size:.8em;color:#A9B4D6}
+.web-lesk .web-pole b{font-weight:400;letter-spacing:.02em}
+.web-lesk .tl.hlavne{min-height:3.3em;background:#D5DEFF;border-radius:.8em}
+.web-lesk p{font-size:1.2em;font-weight:600;padding:.4em 0}
+.ponuka{display:flex;align-items:center;gap:.7em;width:100%;min-height:54px;padding:.4em .9em;border-radius:1em;background:#26304A;border:1px solid rgba(202,213,226,.45);text-align:left}
+.ponuka small{display:block;color:var(--bridlica-3);font-size:.84em}
+.hovor{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:1.4em .9em .7em;text-align:center}
+.hovor>.tvar{--v:5.4em}
+.hovor .stav{color:var(--bridlica-4);min-height:1.5em}
+.hovor h2{font-weight:600;font-size:1.3em;margin-top:.5em}
+.hovor .vlna{width:100%;height:4.2em;margin:.3em 0}
+.hovor .vlna path{stroke:var(--bridlica-3);stroke-width:1.3;fill:none}
+.titulky{flex:1;min-height:0;width:100%;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;justify-content:flex-end;gap:.5em;padding-bottom:.5em}
+.titulky p{font-size:1.12em;line-height:1.34;text-wrap:balance}
+.titulky p.ja{color:var(--bridlica-4)}
+.titulky p:not(:last-child){opacity:.55}
+.hovor .moznosti{align-items:stretch;width:100%}
+.hovor .moznost{max-width:none;justify-content:center;text-align:center;border-radius:1.05em}
+.zavesit{border:1px solid rgba(202,213,226,.55);border-radius:2em;min-height:52px;padding:0 1.6em;display:inline-flex;align-items:center;gap:.6em;margin-top:.3em}
+
+/* choosing whose phone it is: four strings, four names on a sticker */
+.cije{height:100%;display:grid;grid-template-rows:auto .42fr repeat(4,1fr);padding:.6em 0 0}.cije button:nth-of-type(1){grid-row:3}.cije button:nth-of-type(2){grid-row:4}.cije button:nth-of-type(3){grid-row:5}.cije button:nth-of-type(4){grid-row:6}
+.cije h1{padding:.4em 1rem .2em;font-size:1.3em;font-weight:600;text-align:center}
+.cije button{position:relative;font-weight:700;font-size:1.9em;text-align:center;display:grid;place-items:start center;padding-top:calc(var(--rad4,6em)/1.9*.5 - 1.25em)}
+.cije button span{padding:.12em .9em;margin:-.12em 0;background:radial-gradient(closest-side,var(--noc) 58%,transparent)}
+.cije button:focus-visible{outline-offset:-6px}
+@media (hover:hover){.cije button:hover{text-shadow:0 0 .4em rgba(226,232,240,.8)}}
+.jemne{color:var(--bridlica-4)}
+.stred{text-align:center;padding:2em 1em}
+
+/* the phone's reflection in the water: its edge and its light, never its words */
+.pod-telefonom{display:none}
+.velke .javisko:has(>.telefon) .pod-telefonom{display:block;position:absolute;left:50%;top:calc(50% + (var(--th) + var(--tm))/2 + 7px);width:var(--tw);height:calc(var(--th)*.17);margin-left:calc(var(--tw)/-2);font-size:var(--fs);border:1.5px solid rgba(202,213,226,.6);border-bottom:0;border-radius:1.5em 1.5em 0 0;background:linear-gradient(rgba(144,161,185,.2),transparent 80%);filter:blur(1.6px);-webkit-mask-image:linear-gradient(rgba(0,0,0,.8),transparent);mask-image:linear-gradient(rgba(0,0,0,.8),transparent);transition:border-color 600ms,opacity 600ms}

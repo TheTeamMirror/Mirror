@@ -1,0 +1,219 @@
+/* ───────────── The evening. The whole window is the dark glass of the phone. ───────────── */
+.vecer{position:fixed;inset:0;z-index:10;font-size:var(--fv);line-height:1.38;--hore:calc(var(--lista) + var(--bezp-h));--dole:calc(4.7em + var(--bezp-d));-webkit-user-select:none;user-select:none}
+.vecer .scena{position:absolute;inset:0;animation:objav 900ms linear both}
+.vecer .scena.odchod{animation:von 240ms linear both;pointer-events:none}
+.vecer .scena.po{animation-delay:220ms}
+.vecer .scena.az-potom{animation-delay:1100ms}
+.vecer.hra{pointer-events:none}
+.vecer.hra>*{visibility:hidden}
+.vecer h2{font-weight:700;font-size:1.7em;line-height:1.15}
+.vecer h2:focus-visible{outline:none}
+.vecer-dole{position:absolute;left:0;right:0;bottom:0;padding:.7em 1rem calc(1.05em + var(--bezp-d));display:flex;align-items:center;justify-content:center;gap:.5em;pointer-events:none;z-index:6;animation:objav 1200ms 500ms linear both}
+.vecer-dole .tl{pointer-events:auto;min-width:7.2em;transition:background-color 700ms,color 700ms,border-color 700ms}
+@keyframes objav{from{opacity:0}to{opacity:1}}
+@keyframes von{from{opacity:1}to{opacity:0}}
+/* the day is over: there is nothing to pick up any more */
+.telefon.do-noci .polozeny .dole{opacity:0;transition:opacity 500ms;pointer-events:none}
+/* the phone leaves: its glass comes nearer until there is only the glass */
+.telefon.do-zrkadla,.telefon.odlozene{transition:opacity 1200ms linear;opacity:0;pointer-events:none}
+.telefon.odlozene{transition-duration:550ms}
+.telefon.vstava{animation:objav 700ms linear both}
+
+/* ── The axis ── */
+.os-dna{touch-action:none;cursor:ns-resize;overflow:hidden}
+.os-dna.rukou{cursor:grabbing}
+.os-dna::before,.os-dna::after{content:"";position:absolute;left:0;right:0;z-index:3;pointer-events:none}
+.os-dna::before{top:0;height:calc(var(--hore) + 5.4em);background:linear-gradient(var(--noc) calc(var(--hore) + .4em),transparent)}
+.os-dna::after{bottom:0;height:calc(var(--dole) + 3.4em);background:linear-gradient(transparent,var(--noc) 3.4em)}
+.os-stlp{position:absolute;left:50%;top:0;width:min(27em,calc(100% - 2.2em));will-change:transform}
+@media (min-width:761px){.os-dna{font-size:.86em}}
+.os-lic,.os-rub{will-change:transform}
+/* the handle needs its place only beside what stands right at the line */
+.os-lic,.os-rub.spojeny{padding-right:3.1em}
+.os-lic{margin-top:.68em}
+.os-lic.spojeny{margin-top:.12em}
+.os-lic small,.os-rub small{display:flex;gap:.7em;font-size:.72em;line-height:1.3;color:var(--bridlica-4);font-variant-numeric:tabular-nums}
+.os-lic .popis{display:block;color:var(--bridlica-4);font-size:.84em;line-height:1.32}
+/* below: an ordinary message is one line of the water and takes up no more than that */
+.os-ticho{height:.86em}
+.os-ticho.tieto{height:auto;visibility:hidden;padding:.55em 0 .4em}
+.os-ticho.tieto p{font-size:.86em;line-height:1.3;color:var(--bridlica-4);width:fit-content;background:var(--noc);padding-right:.8em}
+.os-rub{visibility:hidden;padding-block:.3em .42em}
+.os-rub.spojeny{padding-top:0}
+.os-rub p,.os-rub small{background:linear-gradient(90deg,transparent,var(--noc) .6em calc(100% - 1em),transparent);width:fit-content;max-width:calc(100% + .8em);padding:0 1.1em 0 .8em;margin-left:-.8em;text-wrap:pretty}
+.os-rub small{padding-left:1.1em;margin-left:-1.1em}
+.os-rub p{color:var(--bridlica-2)}
+.os-nic{padding-block:0 .3em}
+.os-nic p{color:var(--bridlica-4)}
+.os-rub.hrozba p{color:#fff;font-weight:700}
+.os-lic.spolu p,.os-rub.spolu p{color:#A9D3B4;font-weight:600}
+.odlesk{transform-origin:50% 100%;opacity:0;filter:blur(1.6px);-webkit-mask-image:linear-gradient(transparent 30%,#000);mask-image:linear-gradient(transparent 30%,#000);pointer-events:none}
+.os-ciara{position:absolute;left:0;right:0;top:0;height:0;z-index:4;will-change:transform}
+.os-vstup{position:absolute;right:max(.7em,calc(50% - 14.2em));top:-1.4em;width:2.8em;height:2.8em;margin:0;opacity:0;cursor:inherit;pointer-events:none}
+.os-ciara .drzadlo{position:absolute;right:max(.7em,calc(50% - 14.2em));top:-1.4em;width:2.8em;height:2.8em;border-radius:50%;display:grid;place-items:center;background:var(--bridlica-2);color:var(--noc);cursor:grab;box-shadow:0 0 0 .35em rgba(0,3,18,.75)}
+.os-ciara .drzadlo svg{width:1.5em;height:1.5em}
+.os-vstup:focus-visible~.drzadlo{outline:2px solid #fff;outline-offset:.45em}
+.os-ciara .os-navod{position:absolute;right:max(.7em,calc(50% - 14.2em));top:2em;color:#fff;font-weight:600;opacity:0;transition:opacity 700ms;white-space:nowrap;background:var(--noc);box-shadow:0 0 .5em .4em var(--noc);border-radius:.5em}
+.os-navod.svieti{opacity:1}
+.os-navod.prec{opacity:0!important}
+/* calm version: two pages and a switch */
+.os-dna.bez-pohybu{display:flex;flex-direction:column;padding:calc(var(--hore) + .3em) 0 var(--dole);cursor:auto;touch-action:auto}
+.bez-pohybu::before,.bez-pohybu::after{display:none}
+.os-pokoj{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 1.1em calc(100% - 1.5em),transparent);mask-image:linear-gradient(transparent,#000 1.1em calc(100% - 1.5em),transparent)}
+.os-pokoj .os-stlp{position:static;margin:0 auto;padding-bottom:1.7em}
+.os-pokoj .os-rub{visibility:visible}
+.os-pokoj .os-ticho{background:linear-gradient(var(--bridlica-6),var(--bridlica-6)) 0 50%/100% 1px no-repeat}
+.os-pokoj .os-ticho.tieto{visibility:visible;background:none}
+.os-pokoj .os-ticho.povie{height:auto;background:none;padding-block:.4em;color:var(--bridlica-4)}
+.os-prepinac{display:flex;justify-content:center;gap:1.4em;padding:0 1rem;border-top:1px solid var(--bridlica-3)}
+.os-prepinac .tl.druhe{background:none;border-color:transparent;border-radius:0;padding-inline:.3em;color:var(--bridlica-4);font-weight:400}
+.os-prepinac .tl.druhe[aria-pressed=true]{color:#fff;font-weight:600;box-shadow:inset 0 3px 0 var(--bridlica-2)}
+@media (max-width:460px){.os-prepinac{gap:.4em}.os-prepinac .tl{font-size:.94em;flex:1 1 auto}}
+
+/* ── What anybody could see ── */
+.vidno{display:grid;grid-template-rows:minmax(calc(var(--vyska)*.36),1fr) auto minmax(0,auto);padding:calc(var(--hore) + .2em) 1.15rem var(--dole)}
+.vidno-hlava{padding-top:.3em}
+.vidno-hlava h2{font-size:min(1.7em,8.7vw)}
+.vidno-hlava p{font-size:max(16.5px,.92em);color:var(--bridlica-4);padding-bottom:.3em}
+@media (max-height:720px) and (max-width:760px){.vidno{grid-template-rows:minmax(calc(var(--vyska)*.215),1fr) auto minmax(0,auto)}}
+.vidno-miesto{order:-1;min-height:0}
+.vidno-text{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.vidno-text::-webkit-scrollbar{display:none}
+.vidno-text li{text-wrap:balance}
+.vidno-text.viac-hore{-webkit-mask-image:linear-gradient(transparent,#000 1.5em);mask-image:linear-gradient(transparent,#000 1.5em)}
+.vidno-text.viac-dolu{-webkit-mask-image:linear-gradient(#000 calc(100% - 2.2em),transparent);mask-image:linear-gradient(#000 calc(100% - 2.2em),transparent)}
+.vidno-text.viac-hore.viac-dolu{-webkit-mask-image:linear-gradient(transparent,#000 1.5em,#000 calc(100% - 2.2em),transparent);mask-image:linear-gradient(transparent,#000 1.5em,#000 calc(100% - 2.2em),transparent)}
+.vidno-zoznam li{padding:.3em 0;border-bottom:1px solid rgba(202,213,226,.2);visibility:hidden}
+.vidno-zoznam li.je,.vidno-druhy.je,.vidno-cudzie>.tl.je{visibility:visible;animation:pribudne 900ms var(--krivka) both}
+.vidno-druhy{padding-top:.75em;visibility:hidden}
+.vidno h3{font-weight:700;font-size:1.2em;line-height:1.2}
+.vidno-druhy p{padding:.3em 0 .35em;text-wrap:balance;color:#fff}
+.vidno-cudzie>.tl{visibility:hidden;margin:.7em 0 3px}
+@keyframes pribudne{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
+@media (min-width:761px){.vidno{font-size:clamp(20px,2.75vh,.86em);grid-template:1fr auto minmax(0,auto) 1fr/minmax(0,.85fr) minmax(0,1.2fr);padding-inline:6vw;padding-bottom:calc(var(--dole) + 1.4em);column-gap:4vw}.vidno-hlava h2{font-size:1.7em}.vidno-hlava p{font-size:max(20px,.92em)}.vidno-miesto{grid-area:1/1/5/2}.vidno-hlava{grid-area:2/2}.vidno-text{grid-area:3/2}.vidno-cudzie{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.2em}.vidno-cudzie>.tl{grid-area:1/2;align-self:center;margin:.9em 0 0}.vidno-cudzie>.vidno-zoznam{grid-area:2/1/3/3}}
+
+/* ── One word ── */
+.slovo{display:grid;grid-template-rows:1.15fr 1fr;justify-items:center;text-align:center;padding:0 0 4vh}
+.slovo-hore{align-self:end}
+.slovo-pred{font-size:1.25em;padding:0 1.2rem min(1.5em,5vh);text-wrap:balance}
+.slovo h2{font-weight:700;font-size:1em;animation:objav 900ms 1500ms linear both}
+.slovo-male{display:block;font-size:1.25em;font-weight:400;color:var(--bridlica-3);margin-bottom:.1em}
+.slovo-velke,.slovo-odlesk{display:block;width:max-content;margin-inline:auto;font-weight:800;font-size:4rem;line-height:1.12;letter-spacing:-.01em}
+.slovo-odlesk{align-self:start;transform:scaleY(-1);opacity:.2;filter:blur(3px);-webkit-mask-image:linear-gradient(transparent 12%,#000 90%);mask-image:linear-gradient(transparent 12%,#000 90%);margin-top:.045em;animation:odlesk 1200ms 1700ms linear both}
+@keyframes odlesk{from{opacity:0}to{opacity:.2}}
+
+/* ── One question ── */
+.otazka{display:grid;grid-template-rows:auto minmax(0,1fr);padding:calc(var(--hore) + 1.1em) 0 var(--dole);width:min(100%,760px);margin:0 auto}
+.otazka h2{padding:0 1.15rem;text-align:center}
+.otazka-slova{display:grid;grid-auto-rows:1fr;padding-top:.8em;max-height:34em}
+.slovo-struna{display:flex;align-items:flex-end;justify-content:center;font-size:1.3em;font-weight:600;padding:0 1.15rem .55em;transition:opacity 700ms}
+.vybrane .slovo-struna[aria-pressed=false]:not(:hover,:focus-visible){color:#74869F}
+.slovo-struna:focus-visible{outline-offset:-6px}
+
+/* ── Späť: the braid ── */
+.vrkoc-obal{display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:calc(var(--hore) + .6em) 1.15rem var(--dole)}
+.vrkoc-obal>p{color:var(--bridlica-3);margin-top:.15em}
+.vrkoc{display:grid;grid-auto-rows:minmax(48px,1fr);min-height:0;padding:.6em 0 .4em}
+.uzol{position:relative;display:grid;grid-template-columns:7.4em minmax(0,1fr);align-items:center;width:100%;border-radius:1em}
+.uzol .bod{width:2.5em;height:2.5em;border-radius:50%;justify-self:center;border:1px solid transparent;transition:border-color 300ms,background-color 300ms}
+.uzol .meno b{display:block;font-weight:600;font-size:1.12em;line-height:1.2}
+.uzol .meno small{color:var(--bridlica-4);font-size:.8em;font-variant-numeric:tabular-nums}
+.uzol:is(:hover,:focus-visible) .bod{border-color:var(--bridlica-2);background:rgba(226,232,240,.1)}
+.uzol.skusene .bod{border-color:rgba(202,213,226,.55)}
+@media (min-width:761px){
+  .vrkoc-obal{text-align:center}
+  .vrkoc{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:center;width:min(100%,86em);margin:0 auto;padding-bottom:3em}
+  .uzol{grid-template:3.6em 7.6em 3.6em/minmax(0,1fr);justify-items:center;font-size:.92em}
+  .uzol .bod{grid-row:2;grid-column:1}
+  .uzol .bod{align-self:center}
+  .uzol .meno{grid-row:3;grid-column:1;align-self:start}
+  .uzol:nth-child(even) .meno{grid-row:1;align-self:end}
+}
+/* the one sentence with room around it */
+.naostro{display:grid;place-content:center;justify-items:center;gap:clamp(2.6rem,9vmin,6rem);width:100%;height:100%;cursor:default;text-align:center;padding:0 1.4rem 4vh}
+.naostro p{font-weight:700;font-size:clamp(1.7rem,4.6vw,4.4rem);line-height:1.2;text-wrap:balance}
+.naostro .druha{animation:objav 1200ms 1700ms linear both}
+.naostro:focus-visible{outline:none}
+/* messages go back into the line */
+.spadne-okno{position:absolute;z-index:1;left:50%;top:var(--hore);bottom:38%;width:min(24em,calc(100% - 2.2em));transform:translateX(-50%);overflow:hidden}
+.odpadava::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--hore) + 5em);z-index:2;background:linear-gradient(var(--noc) var(--hore),transparent)}
+.spadne-stlp{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;will-change:transform;padding-bottom:.15em}
+.spadne{max-width:84%;padding:.25em 0}
+.spadne small{display:block;font-size:.7em;color:var(--bridlica-4);padding:.25em .3em .1em}
+.spadne small:empty{display:none}
+.spadne>span{display:block;background:var(--bridlica-6);color:#fff;padding:.32em .75em;border-radius:.3em .95em .95em}
+.spadne.ja{align-self:flex-end}
+.spadne.ja>span{background:var(--bridlica-3);color:var(--noc);border-radius:.95em .3em .95em .95em}
+.spadne-cas{position:absolute;left:0;right:0;top:calc(62% + .12em);text-align:center;font-weight:700;font-size:clamp(3.4rem,15vmin,10rem);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--bridlica-4);transition:color 500ms;width:fit-content;margin:0 auto;background:var(--noc);border-radius:.3em;box-shadow:0 0 .35em .22em var(--noc)}
+.spadne-cas.tu{color:#fff}
+
+/* ── Two wings ── */
+.kridla-obal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);inset:calc(var(--hore) + .2em) 0 var(--dole)!important}
+.kridla-obal.lezi{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}
+.k-strana{display:flex;flex-direction:column;min-height:0;min-width:0;width:min(100%,24em);padding:.4em 1.15rem 0;opacity:0}
+.k-strana.l{justify-self:end;padding-right:1.6em}
+.k-strana.p{padding-left:2.4em}
+.k-strana h3{color:var(--bridlica-3);font-weight:600;padding-bottom:.35em}
+.cita .k-strana{opacity:1;transition:opacity 500ms 1050ms linear}
+.k-stlp{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:.6em}
+.k-stlp::-webkit-scrollbar{display:none}
+.k-stlp.vyssie{-webkit-mask-image:linear-gradient(transparent .5em,#000 2.9em);mask-image:linear-gradient(transparent .5em,#000 2.9em)}
+.k-stlp:focus-visible{outline-offset:-3px}
+/* on its side: the names of both versions stand at the line, what followed goes away from them */
+.lezi .k-strana{width:100%;padding:0 1.15rem;justify-content:flex-end}
+.lezi .k-strana.l{padding-bottom:.95em;justify-self:auto}
+.lezi .k-strana.p{padding-top:.95em;justify-content:flex-start}
+.lezi .k-strana h3{padding-bottom:.1em}
+.lezi .k-stlp{padding-bottom:0}
+.lezi .k-nes{font-size:max(17px,.94em)}
+@media (min-width:761px){.k-strana{font-size:.86em}.k-nes{font-size:max(20px,.66em)}}
+.k-kus{padding-top:.42em}
+.k-kus small{display:flex;gap:.7em;font-size:.72em;line-height:1.3;color:var(--bridlica-4);font-variant-numeric:tabular-nums}
+.k-kus p{overflow-wrap:break-word;text-wrap:pretty}
+.k-kus:not(:has(small)){padding-top:.12em}
+.k-kus.spolu p{color:#A9D3B4;font-weight:600}
+.k-kus.je{animation:pribudne 520ms var(--krivka) both}
+/* while both days are the same, both wings carry the same message */
+.k-nes{position:absolute;width:max-content;transform:translate(-50%,-50%);text-align:center;opacity:0}
+.k-nes .k-kus{padding:0}
+.k-nes small{justify-content:center}
+.k-ktory{display:block;font-weight:600;color:var(--bridlica-3);padding-bottom:.1em}
+.k-nes p{text-wrap:balance}
+.k-nes .adr{display:block;white-space:nowrap}
+@media (max-width:349px){.k-nes .adr{white-space:normal}}
+.k-nes.je{animation:nesie 420ms 180ms var(--krivka) both}
+/* the words go first, then the lines close over the place where they stood */
+.cita .k-nes{animation:von 210ms linear both}
+@keyframes nesie{from{opacity:0;transform:translate(-50%,-44%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.kridla-obal.nic{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.k-rovnake{align-self:end;font-weight:700;font-size:1.7em;line-height:1.2;text-align:center;padding:0 1rem .5em;text-wrap:balance}
+
+/* ── Odraz ── */
+.odraz-scena{display:grid;grid-template-rows:minmax(14em,1fr) auto;padding:var(--hore) 1rem calc(1em + var(--bezp-d));overflow-y:auto}
+.odraz-miesto{position:relative;min-height:0;margin-bottom:1em}
+@media (max-width:760px){.odraz-scena h2{font-size:1.32em}}
+.odraz-meno{position:absolute;left:0;top:0;font-size:.82em;line-height:1.2;color:var(--bridlica-3);max-width:4.6em;text-align:center;background:var(--noc);border-radius:.3em;padding:0 .25em}
+.odraz-text{text-align:center;display:flex;flex-direction:column;gap:.35em;align-items:center}
+.odraz-text>p{color:var(--bridlica-3);max-width:26em}
+.odraz-text p{text-wrap:balance}
+.odraz-tlacidla{display:flex;flex-wrap:wrap;gap:.3em .6em;justify-content:center;margin-top:.45em}
+.odraz-stav{min-height:0;font-size:.9em}
+.odraz-stav:empty{display:none}
+.odraz-naozaj{display:flex;flex-direction:column;align-items:center;gap:.6em;margin-top:.9em;padding:.8em 0 .2em;border-top:1px solid rgba(202,213,226,.24)}
+.odraz-koniec{margin-top:.6em}
+.odraz-tlacidla.zas{margin-top:0}
+@media (max-width:760px){.odraz-tlacidla.zas{display:grid;grid-template-columns:auto auto;justify-items:center;gap:0 1.6em}.odraz-miesto{margin-bottom:1.6em}}
+.odraz-scena .tl.tiche{padding-inline:.3em;min-height:44px}
+@media (min-width:761px){.odraz-scena h2{font-size:1.45em}.odraz-text p{text-wrap:pretty}.odraz-scena{font-size:clamp(20px,2.9vh,.86em);grid-template:minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr);align-items:center;padding-inline:4vw;gap:3vw}.odraz-miesto{align-self:stretch}.odraz-text{text-align:left;align-items:flex-start}.odraz-tlacidla{justify-content:flex-start}.odraz-naozaj{align-items:flex-start}.odraz-scena .tl.tiche{padding-inline:0;margin-right:1em}}
+
+/* ── On paper: only lines ── */
+.papier{display:none}
+@media print{
+  html,body{background:#fff!important;height:auto;overflow:visible}
+  body>*:not(.papier){display:none!important}
+  .papier{display:flex;flex-direction:column;align-items:center;color:#000;font-family:'Lexend I',Lexend,sans-serif}
+  .papier svg{width:100%;height:auto;max-height:72vh;margin-top:9mm}
+  .papier b{font-weight:800;font-size:26pt;letter-spacing:.16em;text-indent:.16em;margin-top:6mm}
+  .papier p{font-size:12pt;margin-top:2mm}
+  .papier small{font-size:13pt;margin-top:7mm}
+}

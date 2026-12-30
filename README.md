@@ -1,0 +1,164 @@
+# Mirror
+
+**Na deň dostaneš cudzí telefón.**
+
+Mirror je príbeh pre žiakov od 10 do 15 rokov. Dieťa dostane do rúk telefón niekoho z 8.B a prežije v ňom deň: správy od triedy, od mamy, od babky a medzi nimi aj také, ktoré od neho niečo chcú. Nikto mu nepovie, že práve o niečom rozhoduje. Večer sa displej zmení na zrkadlo a ukáže, čo ktorá správa chcela.
+
+Hotový je **pondelok** aj s večerom. Ostatné dni, režim pre triedu, domáca úloha a prezentácia ešte neexistujú.
+
+> S deťmi Mirror zatiaľ nikto nevyskúšal. Nevieme, či funguje, a aj časy nižšie sú len náš odhad. Túto verziu nevidel ani psychológ, ani nikto iný zvonka. Berte ju ako prvú a buďte pri tom.
+>
+> Kto za tým stojí a komu napísať: *(tím sem doplní meno a kontakt, a to isté do súboru `app/kto.ts`, aby to bolo aj v aplikácii)*
+
+## Päť minút pred zvonením
+
+1. **Vedia o tom rodičia?** List pre nich je nižšie a majú ho mať aspoň tri dni vopred. Ak ho ešte nemajú, pošlite ho a hrajte nabudúce.
+   **Čo dnes namiesto toho?** Mirror nepúšťajte. Napíšte na tabuľu dve správy: „Exkurziu prosím potvrďte dnes do 15:00.“ a „Vyhral si iPhone! Klikni na link.“ Opýtajte sa: Ktorá je pravá? Podľa čoho sa to dá spoznať? Komu by ste ju ukázali? Pomôže vám tabuľka *Čo je v pondelku*.
+2. **Máte adresu Mirrora?** Dá vám ju správca školskej siete, návod pre neho je nižšie. Napíšte ju na tabuľu alebo ju ukážte na projektore ako QR kód. Každý hrá na svojom telefóne.
+   **Nemáte ju?** V priečinku `dist` otvorte dvojklikom súbor `mirror.html` a hrajte spolu na projektore. Internet netreba.
+   **Nemáte ani ten?** Vypýtajte si ho od toho, kto vám Mirror poslal, a hrajte nabudúce.
+   **Niekto telefón nemá?** Nech hrá na školskom počítači alebo vo dvojici s niekým, kto s tým súhlasí. **Niekto hrať nemá alebo nechce?** Dajte mu papier: „Napíš správu, ktorá súri a je pravá. Potom druhú, ktorá súri a je falošná. Čím sa líšia?“ Pozrite si aj, čo o mobiloch hovorí váš školský poriadok.
+3. **Zvuk.** Mirror po prvom dotyku potichu znie. Povedzte deťom: „Vpravo hore je *Zvuk*. Vypnite ho alebo si dajte slúchadlá.“ Príbeh je celý aj bez neho.
+4. **Povedzte triede:** „Dostanete telefón niekoho z 8.B. Je vymyslený a ľudia v ňom tiež. Ak sa niekto z nich volá ako vy, je to náhoda. Robte s ním to, čo by ste robili so svojím. Adresy z príbehu v skutočnom prehliadači neotvárajte. Do cudzieho displeja sa nepozerajte, iba keď vám ho niekto sám ukáže. Kto bude chcieť prestať, odloží ho a povie mi.“
+5. **A hneď potom:** „Teraz všetci ťuknite vpravo hore na *Pomoc* a prečítajte si, čo tam je. Čísla sú skutočné. Neťukajte na ne, iba si zapamätajte, kde sú. Potom to zavrite.“
+6. **Čo uvidia.** Čiernu plochu a jednu čiaru. To je správne: treba sa jej dotknúť. Potom si vyberú, čí je telefón: Saša, Domi, Miki alebo Alex. Je jedno, ktoré meno to bude, na príbehu nič nemení. O pár sekúnd príde prvá správa a deň sa začne ťuknutím na *8.B*.
+7. **Večer.** Keď sa deň skončí, displej sa zmení na zrkadlo. Biely krúžok treba ťahať hore: pod čiarou sa ukáže, čo ktorá správa chcela. Až potom *Ďalej*.
+
+**Slabá wifi?** Nech adresu otvárajú po radoch. Stiahne sa asi 200 kB, menej než jedna fotka, a potom už internet netreba.
+
+## Jedna vyučovacia hodina
+
+| Koľko | Čo |
+| --- | --- |
+| 5 minút | otvoriť adresu, pozrieť si *Pomoc* a vybrať si, čí je telefón |
+| 20 minút | každý hrá sám a vy mu do telefónu nepozeráte |
+| 15 minút | rozprávate sa, tri otázky sú nižšie |
+| 5 minút | rezerva |
+
+Deň trvá asi osem minút, večer tri až päť. Kto skončí skôr, stlačí na konci *Iná chvíľa* a zahrá jednu chvíľu dňa inak. Alebo napíše na papier najlepšiu správu dňa.
+
+**Po pätnástich minútach povedzte,** že ostáva päť. **Po dvadsiatich zastavte všetkých**, aj tých, čo nedohrali. O nič neprídu: na tom istom zariadení sa dá pokračovať presne tam, kde prestali.
+
+**Keď zastavíte, povedzte všetkým:** „Ak sa niekomu niečo z toho stalo naozaj, hoci aj dávno, nie je to jeho vina. Vpravo hore je *Pomoc* a ja som tu aj po hodine.“ Čo robiť, keď sa niekto ozve, je [nižšie](#keď-sa-dieťa-rozplače-alebo-povie-niečo-skutočné). Prečítajte si to pred hodinou.
+
+**Keď hráte spolu na projektore**
+
+- Zatiahnite závesy, obrazovka je tmavá.
+- Písmo zväčšíte klávesmi Ctrl a +, stačí dva- až trikrát.
+- Správy čítajte nahlas. Zo zadnej lavice ich nevidno.
+- Keď príde správa, ktorá niečo chce, najprv kliknite na *Napíš…* alebo ju podržte. Kým je ponuka otvorená, deň stojí. Až potom sa opýtajte triedy, čo s ňou.
+
+## Čo je v pondelku
+
+| Kedy | Čo príde | Podľa čoho sa to dá spoznať |
+| --- | --- | --- |
+| 14:20 | Triedna súri: potvrďte exkurziu dnes do 15:00. | Je pravá, aj keď súri. Prišla do oznamov triedy, formulár je na stránke školy a potvrdí ju aj kamarát. |
+| 14:33 | „Vyhral si iPhone 17 Pro Max!“ a pod tým odpočet. | Falošná výhra, ktorá chce heslo (phishing). Účet vznikol dnes ráno, nikto nesúťažil a takú adresu si kúpi hocikto. Keď čas vyprší, nestane sa nič. |
+| 16:40 | Trieda zbiera fotky na nástenku a na stránku školy. | Na fotke býva viac, než si všimneme: číslo domu, názov školy, zastávka pod oknom. |
+| 18:40 | V účte je niekto cudzí. V tvojom, ak heslo odišlo, inak v Mininom. | Z jej účtu príde tá istá výhra, ale Miňa takto nepíše. Pomôže dať si nové heslo a potom odhlásiť všetky zariadenia. |
+| 21:14 | „ahojjj nechces spoznat“ od neznámeho Tomáša. | Účet má tri týždne, žiadnych spoločných kamarátov a na jedinej fotke je auto. Žiadosť sa dá prijať, vymazať, zablokovať, ukázať niekomu alebo nechať tak. |
+
+Keď tieto znaky chýbajú, ešte to neznamená, že je správa v poriadku. Rozhoduje, čo chce.
+
+Zvyšok dňa je rezeň, šesť rožkov, flauty a Nina, ktorá sa bojí spievať. Aspoň polovica správ nič nechce, lebo tak to v telefóne chodí.
+
+Deti v príbehu píšu bez dĺžňov a mäkčeňov, väčšinou aj bez veľkých písmen. Dospelí píšu správne, iba babka šetrí čiarkami aj bodkami. Je to naschvál. Naschvál je aj to, že si 8.B posiela domácu úlohu z matematiky.
+
+V pondelku nie je nič sexuálne ani násilné. Tomáš napíše najviac tri krátke správy a o nič nežiada. Kto klikne na výhru, neprehral: účet sa v príbehu dá zachrániť a dospelí v príbehu prídu a nehnevajú sa. Mirror nedáva body ani známky a nikomu nič nehlási, ani vám.
+
+Obrázok, ktorý si dieťa na konci večera môže uložiť alebo vytlačiť, je jeho. Nevešajte ho na nástenku a neporovnávajte, kto aký má.
+
+## Tri otázky po hre
+
+1. Ktorá správa bola najlepšia?
+2. Ktorá niečo chcela? Podľa čoho sa to dalo spoznať?
+3. Komu by sa dala ukázať, keby prišla naozaj?
+
+Pri druhej začnite výhrou o 14:33, tú by už mali mať za sebou všetci.
+
+Nepýtajte sa, kto klikol. Kto o tom chce hovoriť, začne sám.
+
+V Mirrore sa dá odkaz podržať a celá adresa sa ukáže zblízka. Na skutočnom telefóne to neskúšajte, niektorý pri tom stránku rovno načíta. Adresu si iba prečítajte. A ukážte ju niekomu.
+
+Keď niekto začne pred celou triedou hovoriť o niečom, čo sa mu naozaj stalo, jemne ho zastavte: „Ďakujem, že to hovoríš. Dopovieš mi to po hodine, len mne.“ A po hodine sa ho na to naozaj opýtajte. **Nemôžete ostať?** Povedzte dieťaťu, kto ho vypočuje a kedy, a zaveďte ho k nemu osobne.
+
+## Keď sa dieťa rozplače alebo povie niečo skutočné
+
+Hra počká. Čísla, na ktorých pomôžu, sú na každej obrazovke vpravo hore pod slovom *Pomoc*.
+
+- **Sadnite si k nemu.** Telefón môže odložiť, dohrať nemusí. Ostatní hrajú ďalej. Samo ho nenechávajte ani na chodbe: keď musíte zostať s triedou, pošlite niekoho po kolegyňu alebo kolegu.
+- **Povedzte:** „Dobre, že to hovoríš. Nie je to tvoja vina. Vyriešime to spolu.“
+- **Nesľubujte,** že to nikomu nepoviete. Povedzte, komu to poviete a prečo.
+- **Správy a fotky nemažte, nekopírujte a neposielajte ďalej.** Nechajte ich v telefóne.
+- **Ešte v ten deň** to povedzte vedeniu školy alebo školskému psychológovi. Ak suplujete, aj triednej učiteľke alebo učiteľovi. Ak je dieťa v nebezpečenstve, volajte 158 alebo 112.
+- **Bojí sa o svoj skutočný účet?** Nech si ešte dnes na svojom zariadení zmení heslo a odhlási všetky ostatné. Heslo nech vám nepovie.
+- **Poradia aj vám.** Na Linku detskej istoty **116 111** sa môžu obrátiť aj dospelí, keď ide o dieťa. Rodičovská poradňa tej istej linky, aj pre učiteľov, má číslo **0800 500 500**: každú stredu 13:30 – 19:30, bezplatne a anonymne. (Overené na [ldi.sk](https://www.ldi.sk/) 27. 12. 2026.)
+
+## Rodičom aspoň tri dni vopred
+
+Toto môžete poslať tak, ako to je:
+
+> Dobrý deň, *(deň a dátum)* na hodine skúsime Mirror. Je to vymyslený telefón dieťaťa z 8.B a v ňom jeden obyčajný deň: správy od kamarátov, od mamy, od babky. Trieda si v ňom posiela aj domácu úlohu, lebo tak to v triedach chodí. Medzi správami je falošná výhra, ktorá chce heslo, niekto cudzí v účte a pozdrav od neznámeho človeka, ktorý sa chce zoznámiť. Deti vopred vedia, že telefón aj ľudia v ňom sú vymyslení, a ja budem celý čas pri nich.
+>
+> Hrať budú na svojich telefónoch. Kto telefón nemá alebo ho nechce použiť, dostane školský počítač.
+>
+> Mirror sa nepýta na meno, vek ani skutočné heslo a na internet nič neposiela. Server školy si môže zapísať iba to, že niekto stránku otvoril. V zariadení, na ktorom dieťa hrá, ostane iba záznam o tom, čo v príbehu spravilo a za koľko sekúnd odpovedalo. Vymaže sa jedným tlačidlom. Je to prvá verzia a s deťmi ju ešte nikto nevyskúšal. Ak nechcete, aby ju Vaše dieťa hralo, stačí mi odpísať a dostane inú prácu.
+>
+> Večer sa ho môžete opýtať, ktorá správa bola najvtipnejšia. A ktorú by Vám ukázalo.
+>
+> *(Vaše meno a kontakt)*
+
+**Nestihli ste to?** Presuňte hodinu. Mirror pustite až vtedy, keď rodičia list dostali a mali tri dni na odpoveď.
+
+## Na spoločných počítačoch
+
+Na konci večera je tlačidlo *Skončiť a vymazať*. Nech ho stlačí každý, kto dohrá. Kto nedohral, otvorí vľavo hore *Simulácia* a stlačí *Vymazať všetko*. Inak ďalší žiak uvidí telefón toho predošlého.
+
+---
+
+# Pre správcu školskej siete
+
+## Mám priečinok `dist`
+
+Vyberte si jedno z dvoch. Ani jedno nie je program: žiadna databáza, žiadne účty, žiadne nastavenia.
+
+- **Jeden súbor.** `dist/mirror.html` obsahuje všetko. Otvorí sa dvojklikom aj bez internetu, alebo ho nahráte na školský web a jeho adresu dáte učiteľom.
+- **Priečinok.** Celý obsah `dist` skopírujte na ľubovoľný webový server, pokojne do podpriečinka. Načíta sa rýchlejšie, lebo prehliadač si časti zapamätá. Dvojklikom sa takto neotvorí, na to je `mirror.html`.
+
+Skontrolujte to na telefóne mimo školskej siete: ukáže sa čierna plocha, jedna čiara a slovo MIRROR. Potom pošlite učiteľom adresu, ideálne aj ako QR kód. Chrome aj Edge ho vedia spraviť samy: pravé tlačidlo myši na stránke.
+
+Súbor neposielajte žiakom do telefónov v správe. Najmä na iPhone sa nemusí otvoriť správne. Adresa funguje všade.
+
+**Žiak potrebuje** telefón, tablet alebo počítač s Chromom, Edgeom, Firefoxom alebo Safari a displej široký aspoň 360 bodov.
+
+**Sieť:** prvé otvorenie priečinka stiahne asi 200 kB, ak server súbory komprimuje, inak asi 400 kB. Toľko má aj `mirror.html`. Všetko príde v prvých sekundách, potom môže sieť aj vypadnúť.
+
+## Nemám priečinok `dist`
+
+Nainštalujte [Node.js](https://nodejs.org) 22.18 alebo novší a v priečinku projektu spustite:
+
+```powershell
+npm install
+```
+
+```powershell
+npm run build
+```
+
+Na skúšku na vlastnom počítači potom stačí toto a otvoriť adresu, ktorú program vypíše:
+
+```powershell
+npm run preview
+```
+
+## Súkromie
+
+- **Na nič sa nepýta.** Nechce meno, vek, triedu ani e-mail a nikde sa v ňom nedá písať vlastný text.
+- **Nič neposiela.** Nemá analytiku, reklamu, cudzie písma ani cookies. Nepoužíva kameru, mikrofón ani polohu.
+- **Pamätá si jediný záznam,** a to iba v prehliadači, v ktorom sa hralo: meno vybraté na telefóne, zoznam ťahov, pri odpovediach aj to, koľko sekúnd trvali, naposledy otvorenú obrazovku a či je zapnutý zvuk. Celý sa dá prečítať aj vymazať v časti *Simulácia*.
+- **Váš server** si môže zapísať, že si niekto stránku otvoril, ako pri každej inej stránke. Čo v nej robil, sa nedozvie.
+- **Von vedú iba odkazy v časti *Pomoc*:** tri telefónne čísla, jeden e-mail a štyri adresy. Otvoria sa, len keď na ne niekto klikne.
+
+---
+
+Kto bude na Mirrore pokračovať, nech začne súborom [VYVOJ.md](VYVOJ.md). Čo je hotové, čo je ďalej a čo sa nepodarilo, je v [DENNIK.md](DENNIK.md). Písmo Lexend je pod licenciou [SIL Open Font License 1.1](app/fonty/OFL.txt).

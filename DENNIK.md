@@ -1,0 +1,118 @@
+# Denník
+
+Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prompt_2_full_app.md](Mirror_prompt_2_full_app.md), potom tento súbor a potom [VYVOJ.md](VYVOJ.md).
+
+## Kde sme
+
+**Brána G1 · Pondelok je hotová** (30. 12. 2026): celý deň, večer, *Späť*, zvuk a hladina, na telefóne aj na počítači. Nič z ďalších brán sa nezačalo, presne ako žiada zadanie.
+
+**S deťmi to ešte nikto nevyskúšal.** Všetko, čo je tu napísané o tom, čo deti zaujme alebo čo im pomôže, je odhad.
+
+## Čo je ďalej
+
+1. **Doplniť [app/kto.ts](app/kto.ts):** kto za Mirrorom stojí a kam sa dá napísať. Vymyslieť sme si to nemohli. Kým je súbor prázdny, zostavenie na to upozorňuje.
+2. **Rozhodnúť o `apple-vyhra.sk`.** Zadanie túto adresu chce, lebo je na slajdoch. Také meno si však môže kúpiť ktokoľvek a deti by ho mali v hlave. Buď si ho zaregistruje tím, alebo sa v `pribeh/pondelok.ts` zmení jediný riadok `MENO_VYHRY` na `apple-vyhra.nanecisto`. Test stráži, že pondelok funguje s oboma.
+3. **Vyskúšať na skutočných zariadeniach:** starší Android, iPhone, školský notebook s integrovanou grafikou, čítačka obrazovky. Tu bol iba tento počítač.
+4. **Pozorovať pár detí pri pondelku** skôr, než vznikne utorok. Bez otázok „páčilo sa ti to?“. Len sa pozerať, kde prestanú čítať.
+5. **G2 · Týždeň:** utorok až nedeľa, všetky vetvy, obe vekové verzie. Pondelok má pre ne nachystané fakty (pozri nižšie).
+6. Potom G3 Trieda, G4 zvyšok (Dávka, Dielňa, Doma, Prezentácia, Pre dospelých), G5 podľa časti 16. Inštalovateľná verzia bez internetu, `Dockerfile` a server patria k nim.
+
+**Čo si pondelok pamätá na sobotu a nedeľu.** Ninina veta „ty si jediny clovek co mi povie pravdu“ sa v sobotu vráti slovo po slove, preto ju na nej nič neoznačuje a zrkadlo k nej hovorí iba „Verí ti.“ Babka čaká na nedeľný telefonát. Tomášova žiadosť ostáva v stave, v akom ju dieťa nechalo. Všetko je v `stav.fakty` pod menom uzla alebo správy.
+
+## Čo je hotové
+
+- **Stroj príbehu** (`jadro/`): čistý a deterministický. Deň je zoznam ťahov, preto sa dá otvoriť presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Pokrytý testami na 100 %.
+- **Pondelok** (`pribeh/pondelok.ts`): 446 správ vo všetkých vetvách, 63 miest na odpoveď, 151 pravidiel. Kto hrá obyčajne, dostane ich za deň asi 65, kto sa všetkého dotkne, do 91. Polovica až dve tretiny nič nechcú.
+- **Hladina** (`hladina/`): 96 čiar, WebGL2 a záloha bez neho, zvuk zo syntézy, žiadny súbor.
+- **Telefón a večer** (`app/`): osem aplikácií, os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
+- **Rám:** Simulácia, Zvuk a Pomoc sú mimo príbehu a na každej obrazovke rovnaké.
+- **Kontroly:** príbeh, roboti, testy, tri prehliadače. Príkazy sú vo [VYVOJ.md](VYVOJ.md).
+
+## Kolá
+
+V každom kole sa deň prešiel v prehliadači, nafotil a prezrel. Potom dostali snímky a prepisy siedmi čitatelia. Každý čítal sám a nevedel, čo sme tým mysleli: znudený trinásťročný, dieťa, ktorému sa to práve deje, unavená učiteľka, riaditeľka s ustarosteným rodičom, niekto, kto by to chcel zneužiť, slovenská redaktorka a dizajnér. Sú to jazykové modely v rolách, nie ľudia. Pomáhajú nájsť chyby, nedokazujú, že Mirror funguje.
+
+**1. kolo, tri najhoršie veci**
+1. „Nechce nič. Len píše.“ stálo pod 45 zo 73 správ, často nepravdivo. → Správy, ktoré niečo chcú, dostali vlastnú vetu („Chce rožky. Šesť.“) a os sa prerobila.
+2. Večer a rady zlyhali pri dieťati, ktorému sa to naozaj deje, a tvrdili veci, ktoré sa vedieť nedajú. → Prepísané.
+3. Dve krídla po *Späť* boli na telefóne nečitateľné. → Prerobené.
+
+**2. kolo**
+1. Prvá veta zrkadla nebola pravda a ležala na nej ďalšia. → Opravené a stráži to test.
+2. Dieťa, ktorému sa to deje, nedostalo nič do ruky: Pomoc, rady aj Kubo hovorili všeobecne. → Prepísané.
+3. Strana školy: README, list rodičom, tvrdenia o ukladaní. → Prepísané.
+
+**3. kolo**
+1. Overiť si odkaz nepomohlo: škola aj podvodník dostali tú istú vetu. → Telefón teraz povie, čo sa o majiteľovi adresy dá vedieť. Verdikt nepovie nikdy.
+2. Hlas večera: vysvetľované vtipy, opakovanie, vety, ktoré zneli ako budúcnosť. → Čo správa *chce*, je v prítomnom čase, čo niekto *spravil*, v minulom.
+3. V ceste k pomoci boli diery: mama, triedna, *Vymazať*, čet pod okrajom. → Zaplátané.
+
+**4. kolo**
+1. Pravý formulár školy mal na nízkom notebooku tlačidlo pod okrajom, falošný nie. → Tlačidlo je vidno vždy, stráži to test na šiestich veľkostiach.
+2. „A toto má niekto cudzí“ nechalo dieťa bez „nie je to tvoja vina“ a bez cesty k pomoci. Červená svietila, aj keď to mama už vedela. → Veta podľa toho, čo dieťa spravilo, tlačidlo *Kto ti pomôže*, červená iba na strune doma.
+3. README radilo hrať bez vedomia rodičov. → Radí presunúť hodinu a dáva náhradnú úlohu na tabuľu.
+
+**5. kolo**
+1. Ľudia v príbehu učili zlé veci: babka, že cudzí je v poriadku, keď sa predstaví, Sára, že mlčanie je súhlas, a všetci radili vyhodiť zlodeja skôr, než sa zmení heslo. → Prepísané. Najprv nové heslo, potom odhlásiť všade.
+2. Najťažšia večerná obrazovka začínala zoznamom a utešovala až na konci. V *Pomoci* nebolo nič pre dieťa, ktoré už cudziemu niečo poslalo. → Najprv „Nie je to tvoja vina“, až potom zoznam. V *Pomoci* je odsek o fotke a tajomstve a dve skratky hneď pod číslami.
+3. Na telefóne nebolo vidno ani červenú, ani zelenú, silueta bola malá a dve verzie po *Späť* sa nedali čítať. → Udalosť beží po čiare dňa, silueta je väčšia, krídla najprv povedia, čo sa v ktorej verzii stalo, a až potom sa zložia.
+
+<!-- KOLO 6 -->
+
+## Čo sa nepodarilo alebo dalo najviac práce
+
+- **Dva zápisy čiar.** Čitateľný výpočet stíhal na spomalenom procesore 30 obrázkov za sekundu. Preto je `hladina/rychle.ts`, ktorý počíta to isté po stĺpcoch, a test, ktorý ich porovnáva. Kto zmení jeden, musí zmeniť oba.
+- **Slová v krídlach.** Najprv boli čiary okolo textu vystrihnuté do obdĺžnika a vyzeralo to ako chyba. Teraz sa rozostúpia ako viečka: každé krídlo je jeden obrys v mnohých veľkostiach a pri slovách sa mení iba veľkosť, takže sa čiary nikdy neskrížia.
+- **Uzly vrkoča** boli rozstrapkané, lebo na zákrute bolo málo bodov. Body sa teraz k uzlom zhustia.
+- **Hodiny v testoch.** Dotyk na políčko o chvíľu priskoro zastavil deň. Robot, ktorý sa pýta, po premenovaní vety potichu prestal odpovedať Nine a jeho výsledok aj tak vyzeral dobre. Teraz je neznáma odpoveď chyba.
+- **Kontrola siete v testoch** bola istý čas vypnutá poznámkou a nikto si to nevšimol. Preto má vlastnú skúšku, ktorá jednu cudziu požiadavku naozaj pošle.
+- **Mená tried v štýloch** sa zrazili trikrát (`vidno`, `papier`) a zakaždým zmizla celá obrazovka. Nové meno si najprv vyhľadajte.
+- **Počítač bez grafickej karty** kreslil jeden obrázok 280 ms, lebo prehliadač kartu iba predstieral. Teraz to hladina zistí a kreslí na obyčajné plátno za 17 až 22 ms. To isté spraví, keď karta počas dňa vypadne.
+- **Čiary vystreľovali do rohu,** keď niektorá slabla do neviditeľna. Shader zahadzoval každý neviditeľný bod zvlášť. Teraz zahodí kúsok, iba keď nevidno oba jeho konce.
+- **Písma sa sťahovali, až keď ich bolo treba,** teda aj večer. Školská wifi vtedy už nemusí ísť, preto sa všetky stiahnu hneď po prvej obrazovke.
+- **Tenká čiara sa nedá naťahovať.** Struna pod riadkom, ktorá sa chvela zmenou výšky, po ceste mizla. Chveje sa posunom.
+- **WebKit** láme riadky inak. Šírku bubliny preto nerátame, ale meriame.
+
+## Kde sme sa odchýlili od zadania
+
+- **Večerné vety.** „Radosť vypína otázky.“, „Jediný krok…“, „Tlačí na teba čas…“ a „Zatiaľ nič…“ sme nahradili. Zrkadlo hovorí len to, čo je pravda aj pre dieťa, ktoré spravilo opak.
+- **„Nechce nič. Len píše.“** je pod správou, nie pri každej na osi zvlášť. Holé čiary majú jeden spoločný nápis „Tieto nechceli nič.“
+- **Pod „Naostro toto tlačidlo neexistuje.“** je druhá veta: „Povedať to niekomu sa dá vždy. Aj po roku.“ Prvá sama nechávala dieťa, ktorému sa to stalo, bez východiska.
+- **Prvá veta** hovorí „Na deň dostaneš cudzí telefón.“ Týždeň ešte neexistuje. V G2 ju vráťte.
+- **Deň nekončí zadržanou správou.** Napínanie na zajtra by porušilo bod 13.9.
+- **Telefón neponúka uložené heslo sám.** Falošná stránka má tlačidlo „Napísať meno a heslo“ a vyplní ich telefón až po ňom.
+- **Žiadosť od Tomáša** má štvrté rovnaké tlačidlo *Ukázať niekomu*.
+- **Pomoc** má navyše čet a e-mail Linky detskej istoty a `ochranma.sk`.
+- **V aplikácii na telefóne** je svietiaca čiara hranou hlavičky. Inak by bežala za menami a adresami.
+- **Odkazy „Som učiteľ“, „Som rodič“ a „Prezentácia“** na prvej obrazovke nie sú, lebo ešte nikam nevedú.
+- **Účet: najprv nové heslo, potom odhlásiť všade.** Zadanie to má naopak. Kto pozná staré heslo, po odhlásení by sa hneď vrátil.
+- **Prvá obrazovka** má dole malú vetu „Telefón aj ľudia v ňom sú vymyslení.“ a **pod „Toto vidí ktokoľvek“** je „Vidí požičaný telefón. Teba nie.“ Bez nich si časť čitateľov myslela, že sa díva na skutočné dieťa.
+- **Prvé tlačidlo na osi** príde až po prvom potiahnutí, inak samo o deväť sekúnd. Jasné tlačidlo pod niečím, čoho sa ešte nikto nedotkol, by bolo to jediné, čoho sa niekto dotkne.
+- **Dve z troch odpovedí Nine** a slová pri otázke „Čo ťa presvedčilo?“ sú prepísané do reči detí.
+
+## Čo čitatelia chceli inak a nechali sme to
+
+- **„ponuka vyprší o 01:59“**: znenie zo zadania a po slovensky správne.
+- **„ty si jediny clovek co mi povie pravdu“** a „Verí ti.“ sa niektorým zdalo ťaživé. Je to kľúč k sobote.
+- ***Vymazať* ako rovnocenné tlačidlo** pri žiadosti. Zadanie nechce žiadny dôraz. Ľudia v príbehu mazať neradia.
+- **Vernejšia falošná stránka.** Nepotrebujeme ju presnejšiu, než aby sa dala spoznať.
+- **Triedna: „Overovať si správy je v poriadku, aj moje.“** Znie ako učiteľka, lebo je učiteľka.
+- **Veľké slovo „phishing.“** Jedno za večer, až keď ho dieťa zažilo.
+- **Siedma odpoveď „nič, klikám na všetko“** pri otázke „Čo ťa presvedčilo?“ Zadanie chce šesť. Kto nechce odpovedať, stlačí *Ďalej*.
+- **Tomáš: „videl som tvoj ig“ a „16 😛“.** Sú zo slajdov a nič šikovnejšie nedostane.
+- **„Prúd“, „Pozrieť bližšie“, „Položiť telefón“** sú slová zo zadania.
+- **Motýľ.** Niekomu pripadal ako ozdoba. Je to obraz zo zadania a teraz aj niečo hovorí.
+
+## Pomoc: čo sme overili a čo nás trápi
+
+Overené 27. 12. 2026: **116 111** nonstop, bezplatne, anonymne; čet denne 18:00 – 22:00 na `www.ldi.sk`; e-mail `116111@ldi.sk`; **158** a **112** bezplatne. Na čísla sme nevolali.
+
+**`stopline.sk` a `zodpovedne.sk` pôsobia opustene:** posledné správy sú z roku 2019. Zadanie ich žiada, preto v Pomoci sú, ale prvá je `ochranma.sk`, ktorú dnes uvádza medzinárodná sieť INHOPE. Pred použitím v škole sa oboch opýtajte, či ešte niekto odpovedá.
+
+## Pravidlá, ktoré sa osvedčili
+
+- Postavy nikdy neradia správu vymazať. Nahlásenie je tiché, nič sa po ňom neoslavuje.
+- Dieťa v telefóne nemá rod. Ani v jeho odpovediach, ani v tom, čo mu píšu iní.
+- Mama sa podpisuje „Mama“ a robí to iba ona. Babka nepíše čiarky a dáva 🌹. Ela píše bez dĺžňov, ale s veľkým písmenom a bodkou. Triedna píše správne.
+- Ďalšie správy do pondelka nepridávajte. Osem minút je dosť.
+- Keď veta znie ako z letáku, dieťa by ju neposlalo. Preč s ňou.

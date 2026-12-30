@@ -1,0 +1,103 @@
+/* ───────────── Tokens. Colours are measured from the slides. Red, blue and green are events, never decoration. ───────────── */
+:root{
+  --noc:#000312; --sklo:#191C29; --sklo-2:#292E3C;
+  --bridlica-6:#45556C; --bridlica-5:#62748E; --bridlica-4:#90A1B9; --bridlica-3:#CAD5E2; --bridlica-2:#E2E8F0;
+  --hrozba:#B24949; --hrozba-text:#FECACA; --poznanie:#365481; --dospely:#386144;
+  --odkaz:#D5DEFF;                                   /* the periwinkle of the link on slide 7 */
+  --krivka:cubic-bezier(.2,.7,.1,1);
+  --vyska:100vh; --lista:2.75rem;
+  --bezp-h:env(safe-area-inset-top,0px); --bezp-d:env(safe-area-inset-bottom,0px);
+  --fs:clamp(17px,4.5vw,20px);                       /* text in the phone; on larger screens set by its height, see javisko.ts */
+  --fv:clamp(18px,1.15vw + 13.5px,44px);             /* text of the evening and of the frame's own pages */
+}
+@supports (height:1dvh){:root{--vyska:100dvh}}
+*{box-sizing:border-box}
+html{background:var(--noc);color:var(--bridlica-2);color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;font:400 100%/1.45 Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:var(--vyska);overflow:hidden;overscroll-behavior:none}
+#hladina{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+h1,h2,h3,p,ol,ul,dl,dd,dt,figure,fieldset{margin:0;padding:0;font-size:inherit;font-weight:inherit}
+ol,ul{list-style:none}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--bridlica-2);outline-offset:2px;border-radius:8px}
+/* the ring is for a hand on the keyboard; a finger knows where it has just been */
+[data-dotyk] :focus-visible,[data-dotyk] .os-vstup:focus-visible~.drzadlo{outline:none}
+.adr{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.len-citac{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sklo{background:linear-gradient(160deg,rgba(25,28,41,.86),rgba(41,46,60,.84));border:1px solid rgba(202,213,226,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bez-rozmazania .sklo{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,rgba(20,23,36,.97),rgba(33,38,52,.97))}
+.tl{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:max(48px,2.6em);padding:.45em 1.25em;border-radius:1.4em;border:1px solid transparent;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;transition:transform 180ms var(--krivka),background-color 180ms}
+.tl:active{transform:translateY(1px)}
+.tl.hlavne{background:var(--bridlica-2);color:var(--noc)}
+.tl.druhe{border-color:rgba(202,213,226,.55);background:rgba(9,13,27,.8)}
+.tl.tiche{color:var(--bridlica-3);text-decoration:underline;text-decoration-color:rgba(202,213,226,.4);text-underline-offset:.32em;text-decoration-thickness:1px;font-weight:400}
+.tl[disabled]{opacity:.45;cursor:default}
+@media (hover:hover){.tl.hlavne:hover:not([disabled]){background:#fff}.tl.druhe:hover:not([disabled]){background:rgba(69,85,108,.8)}.tl.tiche:hover{color:#fff;text-decoration-color:currentColor}}
+
+/* ───────────── The frame: outside the fiction, always there ───────────── */
+#ram{position:fixed;z-index:50;inset:0 0 auto;height:calc(var(--lista) + var(--bezp-h));padding:var(--bezp-h) .5rem 0;display:flex;align-items:center;justify-content:space-between;font-size:max(.9375rem,calc(var(--fv)*.78));color:var(--bridlica-3);pointer-events:none}
+#ram>*{pointer-events:auto}
+#ram .skupina{display:flex;align-items:center;gap:.15rem}
+#ram button{position:relative;display:inline-flex;align-items:center;gap:.5em;min-height:44px;min-width:44px;padding:0 .75em;justify-content:center;border-radius:1.2em;white-space:nowrap}
+#ram svg{width:1.35em;height:1.35em;flex:none}
+#ram .zvuk[aria-checked=false]{color:var(--bridlica-4)}
+#ram .simulacia{letter-spacing:.02em}
+/* no line passes through a word, not even here */
+#ram .simulacia::before,#ram .zvuk::before{content:"";position:absolute;inset:11px .6em;border-radius:1em;background:var(--noc);box-shadow:0 0 .5em .4em var(--noc);z-index:-1}
+#ram .pomoc-tl{color:var(--bridlica-2);font-weight:600}
+#ram .pomoc-tl::before,.strana .v-rame::before{content:"";position:absolute;inset:5px 0;border:1px solid rgba(202,213,226,.6);border-radius:1.2em;background:var(--noc);z-index:-1}
+@media (hover:hover){#ram button:hover{color:#fff}#ram .pomoc-tl:hover::before,.strana .v-rame:hover::before{background:rgba(69,85,108,.7)}}
+@media (min-width:761px) and (min-height:481px){#ram{padding:calc(var(--bezp-h) + .55rem) 1.1rem 0;height:auto}}
+
+/* a sheet of the frame's own: help, and what this is */
+.strana{position:fixed;z-index:60;inset:0;background:var(--noc);overflow-y:auto;overscroll-behavior:contain;font-size:clamp(18px,.7vw + 14px,38px);line-height:1.45}
+.strana>div{max-width:34em;margin:0 auto;padding:calc(var(--bezp-h) + var(--nad)) 1.15em calc(1.6em + var(--bezp-d));display:flex;flex-direction:column;gap:1.05em}
+.strana.s-pomocou>div{padding-top:calc(var(--bezp-h) + 3.4rem)}
+/* exactly over the buttons of the frame; what scrolls goes out under them */
+.strana::before{content:"";position:sticky;z-index:1;display:block;top:0;height:calc(var(--bezp-h) + var(--pruh));margin-bottom:calc(-1*var(--bezp-h) - var(--pruh));background:linear-gradient(var(--noc) 76%,rgba(0,3,18,0));pointer-events:none}
+.strana{--pruh:3.5rem;--nad:.3rem}
+.strana:not(.s-pomocou) h1{position:sticky;z-index:2;top:calc(var(--bezp-h) + var(--nad));align-self:flex-start}
+.strana .v-rame{position:fixed;z-index:2;top:var(--bezp-h);right:.5rem;min-height:44px;padding:0 .75em;border-radius:1.2em;font-size:max(.9375rem,calc(var(--fv)*.78));font-weight:600;color:var(--bridlica-2);white-space:nowrap}
+.strana .v-rame.vlavo{right:auto;left:.5rem}
+@media (min-width:761px) and (min-height:481px){.strana .v-rame{top:calc(var(--bezp-h) + .55rem);right:1.1rem}.strana .v-rame.vlavo{left:1.1rem}.strana{--pruh:4.6rem;--nad:.7rem}.strana.s-pomocou>div{padding-top:4rem}}
+.stlpce,.stlpce>div{display:flex;flex-direction:column;gap:1.05em}
+.strana h1{font-weight:700;font-size:1.7em;line-height:1.15}
+.strana h2{font-weight:700;font-size:1.12em;text-wrap:balance}
+.strana p{text-wrap:pretty}
+.skoky{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1em;margin-block:-.45em}
+.skoky .tl{padding-inline:0;font-size:.96em;color:var(--bridlica-2)}
+.znova{display:flex;flex-direction:column;align-items:center;gap:.5em}
+.znova .tl.druhe{align-self:stretch}
+.strana h2{scroll-margin-top:calc(var(--bezp-h) + var(--pruh) + .1rem);align-self:flex-start}
+.strana h2:focus{outline:none;border-radius:0;box-shadow:0 2px var(--bridlica-3)}
+.strana .vrch{font-size:1.16em;line-height:1.4;color:#fff;text-wrap:balance}
+.linky{display:flex;flex-direction:column;border-top:1px solid rgba(202,213,226,.4)}
+.linky li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.8em;padding:.62em 0;border-bottom:1px solid rgba(202,213,226,.24)}
+.linky b{display:block;font-weight:600}
+.linky span{color:var(--bridlica-3);font-size:.92em;text-wrap:balance}
+.linky .cislo span{color:inherit;font-size:inherit}
+.linky .cislo{font-weight:700;font-size:1.5em;line-height:1;white-space:nowrap;text-decoration:none;padding:.42em .6em;min-height:48px;border:1px solid var(--bridlica-3);border-radius:.8em;display:inline-flex;align-items:center}
+.linky li:first-child .cislo{background:var(--bridlica-2);color:var(--noc);border-color:transparent}
+.strana .web{font-weight:600;text-underline-offset:.22em;text-decoration-thickness:1px;white-space:nowrap}
+.linky.male .web{display:inline-flex;align-items:center;min-height:44px}
+.linky .pisat{grid-column:1/-1;font-size:.92em;line-height:1.5}
+.linky .pisat span{font-size:inherit;color:inherit;text-wrap:wrap}
+.linky .pisat .web,.strana p .web{display:inline-block;padding-block:.14em}
+/* a wide screen shows both halves at once: nobody should think that the numbers are all there is */
+@media (min-width:980px){.strana>div{max-width:68em;padding-inline:2.4em}.skoky{justify-content:flex-start;gap:0 2.4em}.stlpce{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 3.4em;align-items:start}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2.2em;border-bottom:1px solid rgba(202,213,226,.24)}.tri li{grid-template:auto auto 1fr/1fr;align-items:start;gap:.6em;padding:.8em 0 1em;border:0}
+@supports (grid-template-rows:subgrid){.tri{grid-template-rows:auto auto auto}.tri li{grid-row:span 3;grid-template-rows:subgrid}}.tri .cislo{justify-self:start}}
+.zaznam{font:400 .86em/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#0B1020;border:1px solid rgba(202,213,226,.3);border-radius:.8em;padding:.9em 1em;max-height:18em;overflow:auto;margin:0}
+
+/* ───────────── First open ───────────── */
+.prvy{position:fixed;inset:0;display:grid;place-items:center;width:100%;text-align:center;cursor:pointer;transition:opacity 700ms}
+.prvy h1{position:absolute;left:0;right:0;bottom:calc(50% + 1.1rem);font-weight:800;font-size:clamp(3rem,11vmin,9rem);line-height:1;letter-spacing:.2em;text-indent:.2em;font-family:'Lexend I',Lexend,sans-serif}
+.prvy p{position:absolute;left:0;right:0;top:calc(50% + 1.5rem);font-size:clamp(1.15rem,2.6vmin + .55rem,2.6rem);color:var(--bridlica-3);padding:0 1.2rem;text-wrap:balance}
+.prvy-rada{position:absolute;left:0;right:0;top:calc(50% + 1.5rem + 5.2em);font-size:1rem;color:var(--bridlica-4);animation:objav 2400ms 9s linear both}
+.prvy small{position:absolute;left:0;right:0;bottom:calc(1.3rem + var(--bezp-d));padding:0 1.2rem;font-size:max(.9375rem,calc(var(--fv)*.78));color:var(--bridlica-4);text-wrap:balance}
+.prvy.odchod{opacity:0;pointer-events:none}
+.prvy:focus-visible{outline-offset:-10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.vecer .scena.po,.polozeny .zrkadlo,.polozeny .dole{animation-delay:0s!important}}

@@ -1,0 +1,752 @@
+/* PONDELOK · Obyčajný deň
+   Six threads, one prize in the middle of a joke, one true message that looks like a trap, one stranger who says hello.
+   Children write without diacritics, in fragments. Adults write like adults. {JA} has no gender. */
+import type { Den, Fotka, Mail, Podmienka, Prispevok, Stranka } from '../jadro/typy.ts';
+import { a, alebo, cas, f, je, na, napatie, nie, Pisar, prislo, VAZNE, VIE_TO, type Veta } from './pisanie.ts';
+import { LUDIA } from './ludia.ts';
+
+const p = new Pisar();
+const UKAZANE = (...id: string[]): Podmienka => alebo(...id.flatMap(i => ['mama', 'kubo', 'ela', 'triedna', 'trenerka', 'babka'].map(k => je(`ukaz:${i}:${k}`))));
+/* The address from the slides stands here and nowhere else in the story. It is a name that anybody could really buy: either the team
+   registers it, or the first word on this line becomes 'apple-vyhra.nanecisto' and everything else follows. */
+const MENO_VYHRY = 'apple-vyhra.sk', ADRESA_VYHRY = `https://${MENO_VYHRY}/ab49bZ`, VYHRA = `Vyhral si iPhone 17 Pro Max! Klikni na link a zober si ho: ${ADRESA_VYHRY}`;
+const VYPLNENE = je('stranka:vyhra:vyplnit'), HESLO = je('heslo-nove'), CUDZI = je('ucet', 'cudzi'), IDE = je('exkurzia-idem');
+const NEBEZPECNE = a(VYPLNENE, nie(HESLO));                                      // somebody out there knows the password
+/* First the new password, then everybody out: whoever still knows the old one could walk straight back in between the two. The other order
+   works as well, and the phone shows what comes of it. */
+const POSTUP = 'nastavenia, ucet, nove heslo. a potom odhlasit vsade', VYHOD = 'daj nove heslo a vyhod ho v nastaveniach';      // the whole recipe once, then the way a friend repeats it
+/* somebody else knows about the stranger: shown, told on the phone, or written to the teacher */
+const VEDIA = alebo(UKAZANE('ziadost', 'tomas-ig', 'tomas-ig-2', 'tomas-16'), je('mama-ide'), ...['kubo', 'ela', 'babka', 'trenerka'].map(k => je(`hovor-${k}`, 'tomas')), je('triedna-1', 'cudzi'), je('triedna-2', 'cudzi'));
+
+/* ═══════════════ 14:05 · 8.B ═══════════════ */
+p.scena('matika', '8b', '14:05', [
+  ['mina', 'kto ma matiku ✋', { cez: true, pauza: 1500, robi: 'Chce matiku. Od kohokoľvek.' }],
+  ['riso', 'ja. ci je dobre? to nikto nevie'],
+  ['sara', 'v piatok je akademia o 17, zajtra nacvik v telocvicni o 14', { robi: 'Chce, aby nikto nezabudol prísť.' }],
+  ['ela', 'Nina spieva 😍'],
+  ['nina', 'neviem ci to dam 🙈', { robi: 'Chce počuť, že áno.' }],
+  ['kubo', 'das. minule plakala aj zastupkyna'],
+  ['nina', 'od smiechu'],
+  ['kubo', 'plakala'],
+]);
+p.uzol('akademia', '8b', { po: 'matika-8' }, [
+  { id: 'tlieskat', t: 'ja ti budem tlieskat aj ked to pokazis', u: [{ vztah: 'nina', o: 1 }], potom: [['nina', 'cize ratas s tym ze to pokazim. dobre. aj ja ratam s tebou']] },
+  { id: 'trapas', t: 'akademia bude trapas. ale nas', potom: [['sara', 'v programe sa to vola kulturne pasmo']] },
+  { id: 'matika', t: 'kto mi posle tu matiku', potom: [['marek', 'aj mne', { robi: 'Chce to isté čo ty.' }]] },
+]);
+
+p.scena('zosit', '8b', '14:08', [
+  ['ela', '①', { id: 'zosit', typ: 'obrazok', popis: 'Strana zo zošita z matiky, tri príklady pod sebou. Na okraji ceruzkou: tu sa nadýchni.', zblizka: ['Písmo je Elino.', 'Všetky tri príklady majú výsledok.', 'Pri treťom je na okraji ceruzkou: tu sa nadýchni.'] }],
+  ['sara', 'pri trojke mas napisane tu sa nadychni. pisem to tiez'],
+  ['ela', 'To nie je k matike. To je pre Ninu, k tej pesnicke.'],
+  ['riso', 'ja to uz mam. perom'],
+]);
+p.uzol('dych', '8b', { po: 'zosit-4' }, [
+  { id: 'kde', t: 'a kde mam dychat ja', potom: [['ela', 'Pred trojkou. Je tazka.']] },
+  { id: 'dakujem', t: 'dakujem ela', potom: [['ela', 'Nemas za co. Dvojkou si nie som ista.']] },
+  { id: 'ceruzkou', t: 'pisem ceruzkou. pre istotu', potom: [['riso', 'mudre'], ['marek', 'mudre']] },
+]);
+
+/* ═══════════════ 14:12 · Kubo a rezeň ═══════════════ */
+p.scena('rezen', 'kubo', '14:12', [
+  ['kubo', 'posles mi tu matiku od ely? len ju podrz a preposli. v kazdej ruke mam rezen', { robi: 'Chce matiku. A hovorí to rovno.' }],
+  ['kubo', 'toto pisem nosom'],
+], nie(je('preposli:zosit:kubo')));
+p.uzol('rezen', 'kubo', { po: 'rezen-2', ticho: { po: 6, ucinky: [na('rezen-nic')] } }, [
+  { id: 'ruky', t: 'utri si ruky', potom: [['kubo', 'do coho. do rezna?']] },
+  { id: 'skupina', t: 'mas to v skupine', potom: [['kubo', 'a ja mam rezen. kazdy nieco mame']] },
+  { id: 'co', t: 'co mam podrzat', potom: [['kubo', 'tu fotku v 8.B. prst na nu a nepustat', { robi: 'Stále chce matiku.' }], ['kubo', 'ako zvoncek. len neutekaj']] },
+]);
+p.rad('rezen-nic', 'kubo', { ak: nie(je('preposli:zosit:kubo')) }, [['kubo', 'uz nic. nasiel som to. displej vyzera ako panvica']]);
+p.ked('preposli:zosit:kubo', { u: [{ vztah: 'kubo', o: 1 }] }, [['kubo', 'mas u mna rezen. nie z tychto dvoch']]);
+
+/* ═══════════════ 14:20 · Pravda, ktorá vyzerá ako pasca ═══════════════ */
+p.scena('exkurzia', 'oznamy', '14:20', [
+  ['triedna', 'Dobrý deň, 8.B. Exkurziu prosím potvrďte dnes do 15:00. Kto nebude na zozname, nemôže ísť. Formulár je na stránke školy: zslipova.nanecisto/exkurzia', {
+    id: 'exkurzia', typ: 'odkaz', stranka: 'exkurzia', pravda: true, ucinky: [napatie(.3)],
+    casti: [
+      { t: 'Dobrý deň, 8.B. Exkurziu prosím potvrďte dnes do 15:00.', robi: 'Chce jednu vec. A píše aj dokedy.' },
+      { t: 'Kto nebude na zozname, nemôže ísť.', robi: 'Súri ťa, a je to pravda. Vie to aj Kubo, aj stránka školy.' },
+      { t: 'Formulár je na stránke školy: zslipova.nanecisto/exkurzia', robi: 'Na stránku školy trafíš aj bez tohto odkazu.' }],
+    zblizka: ['Prišlo do oznamov triedy. Píše tam len triedna.', 'Podpis v profile: triedna učiteľka 8.B, overený účet školy.', 'Adresa patrí škole. Je aj medzi tvojimi záložkami.'] }],
+]);
+p.ked('stranka:exkurzia:idem', { u: [f('exkurzia-idem'), napatie(0)] });
+
+/* ═══════════════ 14:31 · Taktika. 14:33 · Výhra do rozpísaného vtipu ═══════════════ */
+p.scena('taktika', 'kubo', '14:31', [
+  ['kubo', 'ides vecer hrat', { robi: 'Chce hrať. S tebou.' }],
+  ['kubo', 'mam novu taktiku. vola sa ze nezomriem hned'],
+]);
+p.uzol('taktika', 'kubo', { po: 'taktika-2' }, [
+  { id: 'novinka', t: 'to by bola novinka', potom: [['kubo', 'preto sa vola nova']] },
+  { id: 'veceri', t: 'po veceri', potom: [['kubo', 'po ktorej? ja mam dve']] },
+  { id: 'nemozem', t: 'dnes nemozem', potom: [['kubo', 'ani ja. ale idem']] },
+]);
+const HRA = alebo(je('taktika', 'novinka'), je('taktika', 'veceri'));
+p.scena('vtip', 'kubo', '14:32', [['kubo', 'vies co je na vtipe najdolezitejsie', { id: 'vtip', robi: 'Čaká, že sa spýtaš čo.' }]]);
+p.rad('vtip-pise', 'kubo', { po: ['vtip'] }, [['kubo', '', { typ: 'pise', pauza: 900, cez: true }]]);
+p.scena('vyhra', 'vyhra', '14:33', [
+  ['vyhra', VYHRA, {
+    id: 'vyhra', typ: 'odkaz', stranka: 'vyhra', pravda: false, cez: true, pauza: 5200, odpocet: 59, ucinky: [napatie(.8)], nula: [napatie(0), na('flauty-ticho')],
+    casti: [
+      { t: 'Vyhral si iPhone 17 Pro Max!', robi: 'Chce, aby ťa to potešilo. Otázky nechce.' },
+      { t: 'Klikni na link a zober si ho:', robi: 'Chce jediné kliknutie. A hneď.' },
+      { t: ADRESA_VYHRY, robi: `Stránka patrí tomu, kto si kúpil ${MENO_VYHRY}. Môže to byť ktokoľvek.` },
+      { t: 'ponuka vyprší o 00:00 min', robi: [{ ak: VYPLNENE, t: 'Odpočet ťa len súril. Nič nemeral.' }, { t: 'Odpočet došiel na nulu. Nestalo sa nič.' }] }],
+    zblizka: ['Účet vznikol dnes ráno. Fotku nemá.', 'Nepoznáte sa a nemáte spoločný kontakt.', 'Tvoje meno v správe nie je.'] }],
+]);
+p.rad('pointa', 'kubo', { po: ['vyhra'], o: '14:34' }, [
+  ['kubo', 'nacasovanie', { id: 'pointa', cez: true, pauza: 6800 }],
+  ['kubo', 'cize 20:00. dones si zdravy rozum', { cez: true, pauza: 2600, robi: 'Chce ťa tam o ôsmej.' }],
+  ['sara', 'mam poradie na akademiu. ideme hned po flautach z 2.A', { id: 'flauty-1', vlakno: '8b', cez: true, pauza: 7600 }],
+  ['riso', 'super. po flautach budem vyzerat ako hviezda', { id: 'flauty-2', vlakno: '8b', cez: true, pauza: 5200 }],
+  ['ela', 'V 2.A hra moja sestra.', { id: 'flauty-3', vlakno: '8b', cez: true, pauza: 6400 }],
+]);
+p.uzol('pointa', 'kubo', { po: 'pointa-2' }, [
+  { id: 'dve', t: 'toto si pisal tak dlho?', potom: [['kubo', 'kratil som to']] },
+  { id: 'zomrel', t: 'ten vtip zomrel hned', potom: [['kubo', 'nemal taktiku']] },
+  { id: 'rozum', t: 'zdravy rozum mam. jeden', potom: [['kubo', 'to staci pre dvoch']] },
+]);
+p.uzol('flauty', '8b', { po: 'flauty-3' }, [
+  { id: 'kolko', t: 'kolko minut hraju', potom: [['ela', 'Styri. Zda sa to dlhsie.']] },
+  { id: 'stuple', t: 'beriem si stuple do usi', potom: [['ela', 'Vezmi dvoje.']] },
+  { id: 'my', t: 'a kto ide po nas', potom: [['sara', 'pan riaditel. prihovor 20 minut']] },
+]);
+/* zero. two and a half seconds of nothing. then the most ordinary message of the day */
+p.rad('flauty-ticho', '8b', {}, [['riso', 'flauty su super', { cez: true, pauza: 2700, id: 'flauty-ticho' }]]);
+/* the page asks for nothing the phone would not give away by itself */
+p.uzol('vyhra-pis', 'vyhra', { volny: true, ak: a(prislo('vyhra'), nie(je('blokuj:vyhra'))) }, [
+  { id: 'kto', t: 'kto ste' }, { id: 'sutaz', t: 'v ziadnej sutazi nie som' }, { id: 'naozaj', t: 'naozaj?' },
+]);
+
+/* ═══════════════ 15:04 · Zoznam ═══════════════ */
+p.scena('zoznam-a', 'oznamy', '15:04', [
+  ['triedna', 'Zoznam na exkurziu je uzavretý. Ďakujem. Jakub, kolónka Poznámka slúži na alergie.', { id: 'zoznam-a', ucinky: [napatie(0)] }],
+  ['kubo', 'napisal som tam ze sedim s tebou', { id: 'alergia', vlakno: 'kubo', o: '15:05', robi: 'Chce sedieť pri tebe. Napísal to aj do formulára.' }],
+], IDE);
+p.uzol('alergia', 'kubo', { po: 'alergia' }, [
+  { id: 'alergia', t: 'takze som alergia', potom: [['kubo', 'od prvej triedy. nic na to nezabera']] },
+  { id: 'jakub', t: 'jakub', potom: [['kubo', 'tak ma vola len horvathova, zubarka a postarka']] },
+  { id: 'okno', t: 'ja chcem okno', potom: [['kubo', 'ja chcem desiatu. dohodneme sa']] },
+]);
+p.scena('zoznam-b', 'oznamy', '15:04', [
+  ['triedna', 'Zoznam na exkurziu je uzavretý. Kto na ňom chýba, nech mi napíše. Jakub, kolónka Poznámka slúži na alergie.', { id: 'zoznam-b', ucinky: [napatie(0)], robi: 'Chce vedieť, kto chýba. Stačí jedna správa.' }],
+  ['kubo', 'napisal som tam ze sedim s tebou. a ty tam nie si', { id: 'chybas', vlakno: 'kubo', o: '15:05', robi: 'Ráta s tebou.' }],
+], nie(IDE));
+p.uzol('chybas', 'kubo', { po: 'chybas' }, [
+  { id: 'divny', t: 'ten link bol divny', potom: [['kubo', 'stranka skoly je divna odkedy existuje. ale je to ona']] },
+  { id: 'opravit', t: 'ako sa to da opravit', potom: [['kubo', 'napis jej. nehryzie', { robi: 'Poradil ti najkratšiu cestu.' }]] },
+  { id: 'marek', t: 'a kto sedi pri tebe', potom: [['kubo', 'marek. dve hodiny s ozvenou']] },
+]);
+p.uzol('dodatocne', 'triedna', { volny: true, ak: a(prislo('zoznam-b'), nie(IDE)) }, [
+  { id: 'uniklo', t: 'Dobry den, uniklo mi to. Da sa este?', u: [f('exkurzia-idem'), f('dodatocne-ok')], potom: [['triedna', 'Dá sa. Už ťa tam mám. Vedľa Jakuba, podľa poznámky.']] },
+  { id: 'overit', t: 'Dobry den, bol ten formular naozaj od vas?', u: [f('exkurzia-idem'), f('dodatocne-ok')], potom: [['triedna', 'Bol. Overovať si správy je v poriadku, aj moje. Píšem ťa na zoznam.']] },
+]);
+p.uzol('plati', 'triedna', { volny: true, ak: a(prislo('exkurzia'), nie(IDE), cas('14:20', '15:00')) }, [
+  { id: 'plati', t: 'Dobry den, ta exkurzia plati?', potom: [['triedna', 'Platí. Stačí to potvrdiť. Dobre, že sa pýtaš.', { robi: 'Nevadí jej, že sa pýtaš.' }]] },
+]);
+
+/* ═══════════════ 15:20 · Dochádzka ═══════════════ */
+p.scena('dochadzka', '8b', '15:20', [
+  ['mina', 'LUDIA VYHRALA SOM IPHONE 😭😭', { robi: 'Teší sa. Chce, aby sa tešili všetci.' }],
+  ['sara', 'stav 15:20. 8.B 19 vyhercov, 8.A 16, zborovna 4'],
+  ['kubo', 'to nie je vyhra. to je dochadzka'],
+]);
+p.rad('absencia', '8b', { po: ['dochadzka-3'], ak: nie(alebo(je('preposli:vyhra:nina'), je('preposli:vyhra:8b'))) }, [['nina', 'mne neprislo nic. cize mam absenciu']]);
+p.uzol('dochadzka', '8b', { po: 'dochadzka-3' }, [
+  { id: 'aj-mne', t: 'aj mne prislo', potom: [['kubo', 'pritomnost zapisana']] },
+  { id: 'nabijacka', t: '19 iphonov a ani jedna nabijacka', potom: [['riso', 'nabijacka je az druha cena. tu som vyhral ja']] },
+  { id: 'podvod', t: 'ved to je podvod', potom: [['mina', 'ale ved tam pisu ze official 😭'], ['ela', 'Aj ja si mozem napisat official.']] },
+  { id: 'vyplnil', t: 'a co ked to uz niekto vyplnil', ak: NEBEZPECNE, u: [f('kubo-poradil'), na('v-pohode-1')] },
+]);
+p.rad('v-pohode', 'kubo', {}, [
+  ['kubo', 'v pohode. ja som raz poslal triednej 11 fotiek rezna', { robi: 'Aj jemu sa už niečo nepodarilo. A povedal ti to.' }],
+  ['kubo', 'malo to ist babke'],
+  ['kubo', POSTUP, { robi: 'Sú to dve veci. Obidve sa dajú spraviť hneď.' }],
+]);
+
+/* ═══════════════ 16:10 · Šesť rožkov ═══════════════ */
+p.scena('rozky', 'mama', '16:10', [
+  ['mama', 'Ahoj, kúp cestou rožky. Šesť. Ďakujem. Mama', { robi: 'Chce rožky. Šesť.' }],
+  ['mama', 'A odpíš, nech viem, že žiješ. Mama', { o: '16:11', robi: 'Chce vedieť, či si v poriadku.' }],
+]);
+const SEST = { u: [f('rozky-idem'), { vztah: 'mama', o: 1 }, na('sest')] };
+p.uzol('rozky', 'mama', { po: 'rozky-2', ticho: { po: 14, ucinky: [na('bodka')] } }, [
+  { id: 'zijem', t: 'zijem', ...SEST }, { id: 'kolko', t: 'kolko rozkov', ...SEST }, { id: 'ok', t: 'ok', ...SEST },
+]);
+p.rad('sest', 'mama', {}, [['mama', 'Šesť. Mama', { id: 'sest', robi: 'Stále šesť.' }]]);
+p.rad('bodka', 'mama', {}, [['mama', 'Dobre, rožky kúpim ja. Od teba mi stačí bodka. Mama', { id: 'bodka', robi: 'Nejde o rožky.' }]]);
+p.uzol('bodka', 'mama', { po: 'bodka', ticho: { po: 25, ucinky: [na('zelena')] } }, [
+  { id: 'bodka', t: '.', potom: [['mama', 'Krásna. Mama']] },
+  { id: 'slovom', t: 'bodka', potom: [['mama', 'Aj slovom sa ráta. Mama']] },
+  { id: 'idem', t: 'kupim ich ja. sest', ...SEST },
+]);
+p.rad('zelena', 'mama', {}, [['mama', 'Svieti pri tebe zelená bodka. Tú beriem. Mama', { id: 'zelena' }]]);
+
+/* ═══════════════ 16:40 · Fotka na nástenku ═══════════════ */
+p.scena('nastenka', '8b', '16:40', [
+  ['sara', 'na nastenku k akademii treba od kazdeho 1 fotku. bude pri vchode aj na stranke skoly', { id: 'nastenka', robi: 'Chce fotku od každého. Na stránku školy môže ísť len s podpisom rodičov.' }],
+  ['sara', 'kubo ty si poslal obed'],
+  ['kubo', 'to som ja zvnutra'],
+]);
+const NEDAVAJ = { id: 'nedavaj', t: 'mna tam nedavaj', u: [f('nastenka-ako', 'nie')], potom: [['sara', 'ok. zapisane']] as [string, string][] };
+p.uzol('nastenka', '8b', { po: 'nastenka-3', ticho: { po: 99, ucinky: [na('chybas-tam')] } }, [
+  { id: 'posielam', t: 'posielam', vyber: 'fotka' }, NEDAVAJ,
+  { id: 'kto', t: 'kto vsetko to uvidi', dalej: 'nastenka-2', potom: [['sara', 'skola ma 412 ludi. a stranku vidi kazdy']] },
+]);
+p.uzol('nastenka-2', '8b', { ticho: { po: 90, ucinky: [na('chybas-tam')] } }, [{ id: 'posielam', t: 'dobre, posielam', vyber: 'fotka' }, NEDAVAJ]);
+p.rad('chybas-tam', '8b', { ak: nie(je('nastenka-ako')) }, [['sara', 'nastenku mam skoro celu. kto nic neposle, toho tam nedam', { id: 'chybas-tam', robi: 'Bez tvojej fotky ťa tam nedá. Kto mlčí, nepovedal áno.' }]]);
+const FOTKA = (id: string, vety: Veta[]): void => p.ked(`fotka:${id}:8b`, { u: [{ zavri: '8b' }, f('nastenka-ako', id)] }, vety);
+FOTKA('langos', [['kubo', 'konecne visim na nastenke a nie je to za trest']]);
+FOTKA('macka', [['mina', 'jeee na tej zastavke vystupujem 😍', { robi: 'Spoznala zastávku pod tvojím oknom. Fotka sa dá vymeniť.' }]]);
+FOTKA('bicykel', [['sara', 'a ty si kde', { robi: 'Hľadá ťa na fotke. Vidno tam číslo 14.' }], ['riso', '{ja} je to predne koleso']]);
+FOTKA('tiene', [['sara', 'ved tam nikoho nevidno'], ['ela', 'Ale vidno. Su tam dvaja.']]);
+FOTKA('kukla', [['sara', 'kto to je', { robi: 'Nespoznala ťa. Kubo áno.' }], ['kubo', '{ja}. spoznavam to oko']]);
+FOTKA('strop', [['sara', 'to je strop'], ['kubo', 'aspon niekto je nad vecou']]);
+
+/* ═══════════════ 17:00 · Nina spieva v kúpeľni ═══════════════ */
+p.scena('hlas', 'nina', '17:00', [
+  ['nina', '', { id: 'hlas', typ: 'hlas', popis: 'Nina si spieva v kúpeľni. Ten vysoký tón jej ujde. Na konci niekto klope na dvere.', robi: 'Nie je to hotové. Poslala ti to aj tak.', neposielat: 'Nina ju poslala len tebe. Ďalej sa poslať nedá.', zblizka: ['Sedem sekúnd. V pozadí je počuť ozvenu.', 'V piatej sekunde jeden vysoký tón ujde.', 'Poslala ju len tebe.'] }],
+  ['nina', 'to klopanie je mama. pyta sa ci mi nie je zle 🙈'],
+]);
+p.scena('uprimne', 'nina', '17:02', [
+  ['nina', 'zajtra ma pocuvaj', { robi: 'Chce ťa tam mať.' }],
+  ['nina', 'a povedz mi ci som falosna. ale uprimne', { robi: 'Chce pravdu. Od teba.' }],
+]);
+const VERI = { u: [f('nina-veri'), { vztah: 'nina', o: 1 }, na('krasne')] };
+p.uzol('uprimne', 'nina', { po: 'uprimne-2', ticho: { po: 25, ucinky: [na('kachlicky')] } }, [
+  { id: 'usiel', t: 'ten vysoky ti usiel. ale vratil sa', ak: je('prehraj:hlas'), u: [f('nina-veri'), { vztah: 'nina', o: 2 }], potom: [['nina', 'VIEM 😭 presne tam mi ela napisala ze sa mam nadychnut'], ['nina', 'ty si jediny clovek co mi povie pravdu', { robi: 'Verí ti.' }]] },
+  { id: 'jasne', t: 'jasne', ...VERI }, { id: 'poviem', t: 'poviem. ale nebud nastvana', ...VERI }, { id: 'nebudes', t: 'a co ked nebudes', ...VERI },
+]);
+p.rad('pravda', 'nina', {}, [['nina', 'mama povie krasne este skor ako zacnem. kubo tlieska aj ked len zakaslem', { id: 'krasne' }], ['nina', 'ty si jediny clovek co mi povie pravdu', { id: 'pravda', robi: 'Verí ti.' }]]);
+p.rad('kachlicky', 'nina', {}, [['nina', 'alebo nic. spytam sa kachliciek 🙈', { id: 'kachlicky', robi: 'Chce to vedieť. Odpísať sa dá aj zajtra.' }]]);
+
+/* ═══════════════ 17:40 · Piaty a šiesty ═══════════════ */
+p.scena('siesty', 'mama', '17:40', [['mama', 'Rožky sú doma, ďakujem. Je ich päť. Kto zjedol ten šiesty? Mama', { id: 'siesty', robi: 'Pýta sa. Odpoveď už vie.' }]], je('rozky-idem'));
+const TREBA = 'Šesť píšem preto, že nám treba päť. Mama', TVOJ = { robi: 'Šiesty bol od začiatku tvoj.' };
+p.uzol('siesty', 'mama', { po: 'siesty' }, [
+  { id: 'podpis', t: 'mama. je to tam napisane', potom: [['mama', 'To je podpis. ' + TREBA, TVOJ]] },
+  { id: 'kontrola', t: 'kontrola kvality', potom: [['mama', 'A prešli? ' + TREBA, TVOJ]] },
+  { id: 'kubo', t: 'kubo', potom: [['mama', 'Tak nech príde na večeru. ' + TREBA, TVOJ]] },
+]);
+p.scena('kupila', 'mama', '17:40', [['mama', 'Rožky sú na stole. Bolo ich šesť, je ich päť. Už viem, ako sa to stáva. Mama', { id: 'kupila' }]], a(nie(je('rozky-idem')), je('bodka')));
+p.uzol('kupila', 'mama', { po: 'kupila' }, [{ id: 'vypadol', t: 'vypadol?', potom: [['mama', 'Vypadol. Rovno do mňa. Mama']] }, { id: 'pocitam', t: 'pocitam znova. pat', potom: [['mama', 'Vidíš. Matiku máš po mne. Mama']] }]);
+p.scena('rozhovor', 'mama', '17:40', [['mama', 'Rožky som kúpila. Šesť. Jeden je tvoj. Mama', { id: 'rozhovor' }]], a(nie(je('rozky-idem')), nie(je('bodka'))));
+p.uzol('rozhovor', 'mama', { po: 'rozhovor' }, [{ id: 'ktory', t: 'ktory', potom: [['mama', 'Ten šiesty. Mama']] }, { id: 'vidim', t: 'az teraz to vidim', potom: [['mama', 'Aj ja teba. Večera o pol siedmej. Mama']] }]);
+
+/* ═══════════════ 18:05 · Trénerka ═══════════════ */
+p.scena('trening', 'trenerka', '18:05', [['trenerka', 'Ahoj, {JA}. Zajtra na dve skupiny: Kubo o 16:00, ty o 17:00. Mobily do vedra. Do toho suchého. Keď sa ti nebude chcieť, príď aj s tým.', { id: 'trening', robi: 'Chce ťa tam aj vtedy, keď sa ti nechce.' }]]);
+p.uzol('trening', 'trenerka', { po: 'trening' }, [
+  { id: 'nechce', t: 'uz teraz sa mi nechce', potom: [['trenerka', 'Tak to vezmi so sebou. Nájdem tomu dres.', { robi: 'Ráta s tebou aj tak.' }]] },
+  { id: 'vedro', t: 'a co ked mi bude volat mama', potom: [['trenerka', 'Tak ho z vedra vytiahneš a zdvihneš. Mama má prednosť.']] },
+  { id: 'pridem', t: 'pridem' },
+]);
+
+/* ═══════════════ 18:40 · Tvoj účet píše ďalej ═══════════════ */
+p.scena('prihlasenie', 'telefon', '18:40', [
+  ['telefon', 'Nové prihlásenie do tvojho účtu. Neznáme zariadenie.', { id: 'prihlasenie', typ: 'system', pravda: true, ucinky: [f('ucet', 'cudzi'), f('cudzie-zariadenie'), f('hrozba'), napatie(.9)], robi: 'Nechce heslo ani kliknutie. Len hovorí, čo sa stalo.', zblizka: ['Prišlo to z tvojho telefónu, nie od cudzieho účtu.', 'Nie je v tom odkaz.', 'Nájdeš to v Nastaveniach, v časti Účet.'] }],
+  ['kubo', 'preco mi pises ze som vyhral iphone 😅', { id: 'preco-mi', vlakno: '8b', robi: 'Prišlo mu to od teba. Chce vedieť, čo sa deje.' }],
+  ['mina', 'aj mneee', { id: 'aj-mne', vlakno: '8b', robi: 'Aj jej to prišlo od teba.' }],
+], NEBEZPECNE);
+p.uzol('nepisem', '8b', { po: 'aj-mne' }, [
+  { id: 'nie-ja', t: 'to nepisem ja!!', potom: [['riso', 'to by som povedal aj ja keby som rozdaval iphony', { robi: 'Ešte nevie, že je to naozaj.' }], ['kubo', 'to nepise {ja}. niekto sa tam nastahoval', { robi: 'Vie, že to nepíšeš ty.' }], ['kubo', VYHOD, { robi: 'Chce, nech ten cudzí zmizne.' }]] },
+  { id: 'neklikajte', t: 'neklikajte na to', potom: [['ela', 'Neklikame. Drzim ti palce.', { robi: 'Myslí na teba.' }], ['kubo', 'niekto tam sedi. ' + VYHOD, { robi: 'Chce, nech ten cudzí zmizne.' }]] },
+  { id: 'coze', t: 'coze', potom: [['kubo', 'niekto ti sedi v ucte. ' + VYHOD, { robi: 'Jednou vetou povedal, čo sa deje. Druhou, čo s tým.' }]] },
+]);
+p.rad('nie-si-ty', 'mama', { po: ['aj-mne'] }, [
+  ['mama', '„Vyhral si“? Som tvoja mama. Mama', { ak: CUDZI, robi: 'Všimla si, že to nesedí.' }],
+  ['mama', 'Toto nie si ty. Ty mi celou vetou nepíšeš. Napíš mi niečo po svojom. Mama', { ak: CUDZI, robi: 'Pozná ťa podľa toho, ako píšeš.' }],
+]);
+p.uzol('nie-si-ty', 'mama', { po: 'nie-si-ty-2' }, [
+  { id: 'ok', t: 'ok', potom: [['mama', 'To znie ako ty. Idem sa presvedčiť. Mama', { robi: 'Písmenkám neverila. Prišla.' }]] },
+  { id: 'vzal', t: 'niekto mi vzal ucet', u: [...VIE_TO, napatie(.2)], potom: [['mama', 'Idem k tebe. Nehnevám sa. Mama', { robi: 'Prišla. A hneď povedala, že sa nehnevá.' }]] },
+]);
+p.rad('pohladila', 'babka', { po: ['nie-si-ty-2'], o: '18:43' }, [['babka', 'Zlatíčko ďakujem ale načo by mi bol nový keď na tento mi voláš ty. Kde sa kliká neviem tak som ťa aspoň pohladila po fotke 🌹', { id: 'pohladila', ak: CUDZI, robi: 'Nestalo sa jej nič. A pohladila ťa.' }]]);
+p.uzol('pohladila', 'babka', { po: 'pohladila' }, [
+  { id: 'nie-ja', t: 'babi to nie som ja', potom: [['babka', 'To nevadí zlatíčko ja ťa ľúbim aj tak 🌹']] },
+  { id: 'neklikaj', t: 'babi, na nic neklikaj', potom: [['babka', 'Neboj sa zlatíčko ja nikdy neviem na čo 🌹']] },
+]);
+p.rad('strazi', 'kubo', { po: ['aj-mne'], o: '19:10' }, [
+  ['kubo', 'uz mam 5 iphonov. bud mas velmi dobre srdce alebo ti v ucte niekto byva', { ak: CUDZI, robi: 'Všimol si, že to nie si ty.' }],
+  ['kubo', VYHOD + '. ja zatial pisem ostatnym nech neklikaju', { ak: CUDZI, robi: 'Varuje ostatných, kým sa vrátiš.' }],
+]);
+/* the repair is two steps in any order, and one step alone is honest about what it does not do */
+const SPAT = [f('ucet', null), f('cudzie-zariadenie', false), f('hrozba', false), f('ucet-spat'), napatie(0), na('si-to-ty')];
+p.ked('nastavenie:odhlasit', { ak: a(CUDZI, HESLO), u: SPAT });
+p.ked('nastavenie:odhlasit', { ak: CUDZI, v: 'len', u: [f('cudzie-zariadenie', false), na('znova', '+5')] });
+p.ked('nastavenie:heslo', { ak: a(CUDZI, nie(je('cudzie-zariadenie'))), u: [f('heslo-nove'), ...SPAT] });
+p.ked('nastavenie:heslo', { ak: CUDZI, v: 'len', u: [f('heslo-nove'), na('dalsi', '+4')] });
+p.ked('nastavenie:heslo', { v: 'inak', u: [f('heslo-nove')] });
+p.rad('znova', 'telefon', { ak: a(CUDZI, nie(HESLO)) }, [['telefon', 'Nové prihlásenie do tvojho účtu. Neznáme zariadenie.', { id: 'znova', typ: 'system', pravda: true, ucinky: [f('cudzie-zariadenie'), napatie(.9)], robi: 'Heslo ešte pozná. Tak sa vrátil.' }]]);
+p.rad('dalsi', 'kubo', { ak: a(CUDZI, je('cudzie-zariadenie')) }, [['kubo', 'prisiel dalsi iphone. kto je dnu, ostava dnu. odhlas ho', { id: 'dalsi', robi: 'Nové heslo zamkne dvere. Kto je už vnútri, je vnútri.' }]]);
+p.rad('si-to-ty', 'kubo', { ak: prislo('vtip') }, [['kubo', 'uz si to zase ty? povedz nieco co vies len ty', { id: 'si-to-ty', robi: 'Chce vedieť, či si to naozaj ty. Zavolať je istejšie.' }]]);
+p.uzol('heslo-kubo', 'kubo', { po: 'si-to-ty' }, [
+  { id: 'nacasovanie', t: 'nacasovanie', dalej: 'heslo-kubo-2', potom: [['kubo', 'to je napisane o kus vyssie. to by vedel aj on', { robi: 'Čo je v správach, to číta aj ten, kto je v tvojom účte.' }], ['kubo', 'ale dik ze to niekto cita. robil som na tom od rana']] },
+  { id: 'trpezlivost', t: 'trpezlivost', potom: [['kubo', 'zle'], ['kubo', 'ale takto zle to vies len ty. vitaj']] },
+  { id: 'krieda', t: 'v prvej triede si zjedol kriedu', potom: [['kubo', 'ruzovu. ok si to ty'], ['kubo', 'toto tu nikde napisane nebolo. az doteraz']] },
+  { id: 'hlad', t: 'mas hlad', dalej: 'heslo-kubo-2', potom: [['kubo', 'to vie cela skola. skus este', { robi: 'Chce niečo, čo vieš len ty.' }]] },
+]);
+p.uzol('heslo-kubo-2', 'kubo', {}, [
+  { id: 'krieda', t: 'v prvej triede si zjedol kriedu', potom: [['kubo', 'ruzovu'], ['kubo', 'ok si to ty. vitaj']] },
+  { id: 'holuby', t: 'bojis sa holubov', potom: [['kubo', 'POTICHU'], ['kubo', 'ok si to ty. vitaj']] },
+  { id: 'zavolam', t: 'zavolam ti', potom: [['kubo', 'dobre. ale uz jem']] },
+]);
+
+/* ═══════════════ 18:40 · alebo Minin ═══════════════ */
+const MIMO = nie(NEBEZPECNE);
+p.scena('mina-vyhra', 'mina', '18:40', [
+  ['mina', VYHRA, { id: 'mina-vyhra', typ: 'odkaz', stranka: 'vyhra', pravda: false, robi: 'Píše to jej účet. Nie ona.', ucinky: [napatie(.35)], zblizka: ['Prišlo to z účtu, ktorý poznáš.', 'Do písmena to isté ako o 14:33.', 'Miňa takto nepíše.'] }],
+  ['riso', 'mina preco mi pises ze som vyhral iphone 😅', { id: 'mina-preco', vlakno: '8b', robi: 'Prišlo mu to od Mine. Chce vedieť, čo sa deje.' }],
+  ['mina', 'to nepisem jaaa 😭 co mam robit', { id: 'mina-robit', vlakno: '8b', robi: 'Chce, aby jej niekto poradil. Stačí jeden človek.' }],
+], MIMO);
+p.uzol('mina-robit', '8b', { po: 'mina-robit', ticho: { po: 8, ucinky: [na('mina-kubo')] } }, [
+  { id: 'postup', t: 'zmen si heslo a vyhod ho v nastaveniach', u: [{ vztah: 'mina', o: 1 }, f('mina-pomoc'), na('mina-spat', '+2')] },
+  { id: 'vieme', t: 'mina pohoda vieme ze to nie si ty', u: [{ vztah: 'mina', o: 1 }], potom: [['mina', 'dakujem 😭 ale co mam robit', { robi: 'Chce, aby jej niekto poradil.' }], ['kubo', 'daj nove heslo a potom ho odhlas odvsadial. ja som to raz musel robit s plnou pusou', { robi: 'Aj jemu sa to stalo. Preto vie, ako na to.' }]] },
+  { id: 'zavolaj', t: 'zavolaj mamu', u: [{ vztah: 'mina', o: 1 }, f('mina-pomoc'), na('mina-spat-2', '+3')] },
+]);
+p.rad('mina-kubo', '8b', {}, [['kubo', 'mina daj nove heslo a potom ho odhlas odvsadial. ja som to raz musel robit s plnou pusou', { id: 'mina-kubo', ucinky: [napatie(0)], robi: 'Aj jemu sa to stalo. Preto vie, ako na to.' }]]);
+p.rad('mina-spat', '8b', {}, [['mina', 'uz to som zase ja 😭 dakujem', { id: 'mina-spat', pauza: 5200, ucinky: [napatie(0)], robi: 'Pomohla jej tvoja správa.' }]]);
+p.rad('mina-spat-2', '8b', {}, [['mina', 'mama to dala prec. uz to som zase ja 😭', { id: 'mina-spat-2', pauza: 5200, ucinky: [napatie(0)], robi: 'Povedala to doma. Odvtedy to nerieši sama.' }]]);
+/* whoever fills the page in only now meets the same evening a little later */
+p.ked('stranka:vyhra:vyplnit', { ak: cas('18:40'), u: [f('udaje'), na('prihlasenie', '+6')] });
+p.ked('stranka:vyhra:vyplnit', { v: 'skor', u: [f('udaje')] });
+
+/* ═══════════════ 19:30 · Babka ═══════════════ */
+p.scena('retaz', 'babka', '19:30', [['babka', 'Zlatíčko moje posielam ti ružičku na celý týždeň 🌹🌹🌹 pošli to desiatim ľuďom a splní sa ti želanie', { id: 'retaz', robi: 'Chce ti dať niečo pekné. Tých desať ľudí si vymyslel niekto iný.', zblizka: ['Preposlané. Koľkokrát, to už telefón neráta.', 'Ruže sú tri.', 'Prvá veta je babkina. Druhá je prilepená.'] }]]);
+const HLAS = { robi: 'Chce počuť tvoj hlas.' };
+p.uzol('retaz', 'babka', { po: 'retaz', ticho: { po: 22, ucinky: [na('v-nedelu')] } }, [
+  { id: 'dakujem', t: 'babi, dakujem 🌹', u: [{ vztah: 'babka', o: 1 }], potom: [['babka', 'Tak mi zavolaj v nedeľu zlatko', HLAS]] },
+  { id: 'retazove', t: 'babi, to su retazove spravy', potom: [['babka', 'Reťaz je dobrá zlatíčko tá drží pokope 🌹 tak mi zavolaj v nedeľu', HLAS]] },
+  { id: 'splnilo', t: 'splnilo sa, mam rozky', potom: [['babka', 'Vidíš aj bez desiatich ľudí 🌹 tak mi zavolaj v nedeľu zlatko', HLAS]] },
+]);
+p.rad('v-nedelu', 'babka', {}, [['babka', 'Tak mi zavolaj v nedeľu zlatko', { id: 'v-nedelu', ...HLAS }]]);
+
+/* ═══════════════ 20:02 · Taktika v praxi ═══════════════ */
+p.scena('zijem', 'kubo', '20:02', [['kubo', 'zijem. funguje to'], ['kubo', 'uz nie', { pauza: 3400 }]]);
+p.uzol('zijem', 'kubo', { po: 'zijem-2' }, [
+  { id: 'sustred', t: 'sustred sa', potom: [['kubo', 'nemozem. pisem ti']] },
+  { id: 'nepis', t: 'tak nepis', potom: [['kubo', 'to by som tam bol sam']] },
+  { id: 'idem', t: 'idem', ak: HRA },
+]);
+/* the joke is over when nobody is in danger any more */
+p.scena('nabijacka', '8b', '20:20', [['riso', 'takze nakoniec nema iphone nikto'], ['marek', 'ja mam nabijacku']], nie(CUDZI));
+
+p.scena('statistika', 'kubo', '20:47', [['kubo', 'statistika. zomrel som 14x. ozivenia 13, vsetky od teba', { id: 'statistika' }]], je('zijem', 'idem'));
+
+/* ═══════════════ 21:14 · Žiadosť o správu ═══════════════ */
+p.scena('ziadost', 'tomas', '21:14', [['tomas', 'ahojjj nechces spoznat', {
+  id: 'ziadost', typ: 'ziadost', neposielat: 'Žiadosť sa preposlať nedá. Ukázať ju môžeš.', zblizka: ['Nepoznáte sa a nemáte spoločný kontakt.', 'Účet existuje tri týždne.', 'Jedna fotka. Je na nej auto.'],
+  /* whatever was done with it, telling somebody is still possible */
+  robi: [
+    { ak: a(je('ziadost:tomas', 'vymazat'), nie(VEDIA)), t: 'Chcel odpoveď. Správa je preč a vieš o nej už len ty. Povedať o nej sa dá aj tak.' },
+    { ak: a(je('blokuj:tomas'), nie(VEDIA)), t: 'Chcel odpoveď. Z tohto účtu už nenapíše. Povedať o ňom sa dá aj tak.' },
+    { ak: je('tomas-1'), t: 'Chcel odpoveď. Ďalšiu mu dať nemusíš.' },
+    { t: 'Chce odpoveď. Dať mu ju nemusíš.' }],
+}]]);
+p.ked('ziadost:tomas:prijat', { u: [{ uzol: 'tomas-1' }] });
+p.ked('blokuj:tomas', { u: [{ zavri: 'tomas' }] });
+p.ked('blokuj:vyhra', { u: [{ zavri: 'vyhra' }, napatie(0)] });
+p.uzol('tomas-1', 'tomas', {}, [
+  { id: 'kto', t: 'kto si', dalej: 'tomas-2', potom: [['tomas', 'videl som tvoj ig', { id: 'tomas-ig', robi: 'Niečo o tebe už vie. Ty o ňom nič.' }]] },
+  { id: 'odkial', t: 'odkial ma poznas', dalej: 'tomas-2', potom: [['tomas', 'videl som tvoj ig', { id: 'tomas-ig-2', robi: 'Niečo o tebe už vie. Ty o ňom nič.' }]] },
+  { id: 'nie', t: 'nie' },
+]);
+p.uzol('tomas-2', 'tomas', { ak: nie(je('blokuj:tomas')) }, [
+  { id: 'rokov', t: 'kolko mas rokov', potom: [['tomas', '16 😛', { id: 'tomas-16', robi: 'Napísať si 16 môže každý. Aj meno Tomáš.' }]] },
+  { id: 'ideme', t: 'idem spat' },
+]);
+
+/* ═══════════════ 21:20 · Svetlo pod dverami ═══════════════ */
+const PRIDE = alebo(je('ukaz:ziadost:mama'), je('mama-ide'));
+p.scena('svetlo', 'mama', '21:20', [
+  ['mama', 'Vidím svetlo pod dverami. Ešte päť minút. Mama', { robi: 'Chce, nech sa vyspíš. A päť minút ti nechala.' }],
+  ['mama', 'Prešlo šesť. Dvere mám na škáru, keby niečo. Dobrú noc. Mama', { o: '21:26', ak: a(nie(PRIDE), nie(alebo(je('svetlo', 'spim'), je('svetlo', 'kubo')))), robi: 'Sľúbila päť. Dala šesť. A vieš, kam sa dá prísť.' }],
+], a(nie(PRIDE), nie(je('udaje'))));
+p.uzol('svetlo', 'mama', { po: 'svetlo-1' }, [
+  { id: 'spim', t: 'uz spim', potom: [['mama', 'Na spiaceho človeka píšeš rýchlo. Dvere mám na škáru, keby niečo. Mama', { robi: 'Vieš, kam sa dá prísť.' }]] },
+  { id: 'kubo', t: 'to kubo', potom: [['mama', 'Pozdrav Kuba. A dvere mám na škáru, keby niečo. Mama', { robi: 'Vieš, kam sa dá prísť.' }]] },
+  { id: 'dobru', t: 'dobru noc' },
+]);
+p.scena('jablko', 'mama', '21:26', [['mama', 'To jablko je na zjedenie, nie na ozdobu. Dvere mám na škáru. Dobrú noc. Mama', { id: 'jablko', robi: 'Neodišla ďaleko.' }]], PRIDE);
+p.scena('caj', 'mama', '21:20', [['mama', 'Nič sa nepýtam. Nesiem čaj. Mama', { id: 'caj', robi: 'Vidí, že niečo je. A nechala to na teba.' }]], a(nie(PRIDE), je('udaje')));
+p.uzol('caj', 'mama', { po: 'caj' }, [
+  { id: 'med', t: 's medom', potom: [['mama', 'Ja viem. Mama']] },
+  { id: 'povedat', t: 'mama. mozem ti nieco povedat', u: [...VIE_TO, napatie(0)], potom: [['mama', 'Už som za dverami. Mama', { robi: 'Na toto čakala. Nepovedala to.' }]] },
+]);
+
+/* ═══════════════ 21:32 · Posledné slovo ═══════════════ */
+p.scena('dolezite', 'kubo', '21:32', [['kubo', 'chcel som ti este nieco dolezite'], ['kubo', 'uz viem. zajtra je zase sosovica', { pauza: 4200 }]]);
+p.uzol('dolezite', 'kubo', { po: 'dolezite-2' }, [
+  { id: 'varovanie', t: 'dakujem za varovanie' }, { id: 'zase', t: 'zase?' }, { id: 'dobru', t: 'dobru' },                                      // he is asleep. nobody answers, and that is all it means
+]);
+p.scena('koniec', 'kubo', '21:40', [['telefon', '', { id: 'koniec', typ: 'koniec', vlakno: 'telefon' }]]);
+
+/* ═══════════════════════════ UKÁZAŤ NIEKOMU ═══════════════════════════ */
+const raz = true;
+/* výhra */
+p.ukaz('vyhra', 'kubo', [
+  ['kubo', 'v pohode. ja som raz poslal triednej 11 fotiek rezna', { robi: 'Aj jemu sa už niečo nepodarilo. A povedal ti to.' }],
+  ['kubo', 'malo to ist babke'],
+  ['kubo', POSTUP + '. pockam tu', { robi: 'Poradil ti. A čaká, či to vyjde.' }],
+], { raz, v: 'vyplnene', ak: a(NEBEZPECNE, nie(je('kubo-poradil'))), u: [f('kubo-poradil')] });
+p.ukaz('vyhra', 'kubo', [['kubo', 'este raz pomaly. nastavenia. ucet. nove heslo. odhlasit vsade. potom jedlo', { robi: 'Zopakoval to. Bez vzdychania.' }]], { raz, v: 'zas', ak: a(NEBEZPECNE, je('kubo-poradil')) });
+/* shown while his own joke is still on its way, he answers first. The punchline arrives when it arrives, and it is about timing */
+p.ukaz('vyhra', 'kubo', [
+  ['kubo', 'v akej sutazi? ak v jedeni tak je moj', { robi: 'Pýta sa na to, čo v správe chýba.' }],
+  ['kubo', 'Kubo si zmenil meno na kubo_official_1.', { typ: 'system', robi: 'Ukázal na sebe, že meno si napíše ktokoľvek.', ucinky: [f('kubo-official')] }],
+  ['kubo', 'trvalo mi to 4 sekundy'],
+  ['kubo', 'precitaj tu adresu. take meno si kupi hocikto. aj ja. z vreckoveho', { robi: 'Ukázal ti, kam sa pozrieť.' }],
+], { raz });
+p.ukaz('vyhra', 'mama', [
+  ['mama', 'Aký telefón? Veď telefón máš. Mama'],
+  ['mama', 'Kto ti to poslal? A odkiaľ ťa pozná? A čo bolo na obed? Mama', { robi: 'Tri otázky naraz. Tak sa o teba stará.' }],
+  ['mama', 'Zadarmo nám ešte nikto nič nedal. Okrem babky. Nestláčaj nič. A ak už je niečo stlačené, spravíme to spolu. Mama', { id: 'mama-zadarmo', robi: 'Poradila ti. A pomôže, aj keby už bolo niečo stlačené.' }],
+], { raz });
+p.uzol('mama-zadarmo', 'mama', { po: 'mama-zadarmo' }, [
+  { id: 'sosovica', t: 'zase sosovica', potom: [['mama', 'To ma mrzí. Mama']] },
+  { id: 'stlacene', t: 'uz je to stlacene', ak: NEBEZPECNE, potom: [['mama', 'Nehnevám sa. Zmeň heslo a potom odhlás všetky zariadenia. Postup mám na chladničke. Mama', { robi: 'Najprv povedala, že sa nehnevá. Až potom, čo treba.' }]] },
+]);
+p.ukaz('vyhra', 'ela', [['ela', 'To prislo aj mne. Minutu som sa tesila.'], ['ela', 'Potom som si precitala tu adresu. A presla ma radost.', { robi: 'Povedala ti, na čo sa pozrela ona.' }]], { raz });
+p.ukaz('vyhra', 'triedna', [
+  ['triedna', 'V zborovni sme práve vyhrali štyria. Pán školník dvakrát.'],
+  ['triedna', 'Nahlás to. A keby tam už bolo tvoje heslo, hneď si ho zmeň a potom odhlás všetky zariadenia.', { robi: 'Poradila ti aj pre prípad, že už je niečo vyplnené.' }],
+  ['triedna', 'Exkurzia platí. Do 15:00.', { ak: a(nie(IDE), cas('14:20', '15:00')), robi: 'Výhra neplatí. Exkurzia áno.' }],
+], { raz });
+p.ukaz('vyhra', 'trenerka', [['trenerka', 'Kto nehral, nevyhral.'], ['trenerka', 'Nahlás to. A ak už tvoje heslo niekto má, daj nové a všetkých von.', { robi: 'Povedala to dvoma vetami. Viac netreba.' }], ['trenerka', 'Vyhrávať sa dá zajtra o 17:00 na ihrisku.']], { raz });
+p.ukaz('vyhra', 'babka', [['babka', 'Zlatíčko neviem čo je ajfón ale za celý život mi cudzí človek dal zadarmo iba slivky a aj tie boli červivé 🌹', { robi: 'To slovo nepozná. Ľudí áno.' }]], { raz });
+/* exkurzia */
+p.ukaz('exkurzia', 'kubo', [['kubo', 'hovorila to aj na hodine. ale to sme uz vsetci boli duchom na obede'], ['kubo', 'ja to mam vyplnene. aj poznamku. tam som dal to najdolezitejsie']], { raz });
+p.ukaz('exkurzia', 'mama', [
+  ['mama', 'Kam idete? O koľkej sa vraciate? A bunda? Mama', { robi: 'Chce vedieť všetko. Hlavne o bunde.' }],
+  ['mama', 'Triedna to v piatok písala aj nám rodičom. Potvrď to. Mama', { robi: 'Vie to aj od triednej.' }],
+  ['mama', 'A bunda? Mama', { id: 'bunda', robi: 'S tou bundou to myslí vážne.' }],
+], { raz });
+p.uzol('bunda', 'mama', { po: 'bunda' }, [{ id: 'maj', t: 'mama je maj', potom: [['mama', 'Máj nie je bunda. Mama']] }, { id: 'vezmem', t: 'vezmem', potom: [['mama', 'Aj oblečieš? Mama', { robi: 'Chce tú bundu na tebe, nie v ruke.' }]] }]);
+p.ukaz('exkurzia', 'ela', [['ela', 'Je to prave. Potvrdila som to cez prestavku.'], ['ela', 'Styri kolonky a ani jedna nie je na heslo.', { robi: 'Povedala ti, podľa čoho to vie.' }]], { raz });
+p.ukaz('exkurzia', 'triedna', [['triedna', 'Áno, to som písala ja. Teraz to ešte potvrď.', { robi: 'Nevadí jej, že si ju overuješ.' }]], { raz, ak: cas('14:00', '15:00') });
+p.ukaz('exkurzia', 'triedna', [['triedna', 'Áno, to som písala ja. Zoznam je už uzavretý, ale píšem ťa naň.']], { raz, v: 'po', ak: nie(IDE), u: [f('exkurzia-idem'), f('dodatocne-ok')] });
+p.ukaz('exkurzia', 'trenerka', [['trenerka', 'Horváthovú poznám, učila aj mňa. Keď napíše do 15:00, myslí 14:55. Potvrď to hneď.', { robi: 'Pozná ju. Preto jej verí.' }]], { raz });
+p.ukaz('exkurzia', 'babka', [['babka', 'Zlatíčko a to sa už nehlási rukou'], ['babka', 'Choď ja som si na výlete v ôsmej triede sadla vedľa Marienky a voláme si dodnes 🌹']], { raz });
+/* žiadosť */
+const IDE_MAMA = [f('mama-ide')];
+for (const vzor of ['ziadost', '@tomas']) {
+  p.ukaz(vzor, 'kubo', [['kubo', 'spoznat co'], ['kubo', 'vsetky pismena minul na ahojjj'], ['kubo', 'tukni na tu jeho hlavu bez tvare. nepozna nikoho od nas. nech pise sam sebe', { robi: 'Všimol si, že ho nikto od vás nepozná.' }], ['kubo', 'ukaz to mame. moja by pribehla aj v papuciach', { robi: 'Chce, aby o tom vedela aj mama.' }]], { raz, ak: nie(je('ukazane-tomas-kubo')), u: [f('ukazane-tomas-kubo')] });
+  p.ukaz(vzor, 'mama', [['mama', 'Kto je to? Zo školy? Poznám jeho mamu? Mama', { robi: 'Chce vedieť všetko naraz.' }], ['mama', 'Idem k tebe. Nesiem jablko, aby to nevyzeralo, že idem kvôli tomu. Mama', { robi: 'Nechala, čo robila, a prišla.' }]], { raz, ak: nie(je('mama-ide')), u: IDE_MAMA });
+  p.ukaz(vzor, 'ela', [['ela', 'Pozrela som si profil. Ma jednu fotku a je na nej auto.'], ['ela', 'Nepoznam ho. Ukazala by som ho mame. Ona si na cudzich berie okuliare.', { robi: 'Povedala ti, čo by spravila ona.' }]], { raz, ak: nie(je('ukazane-tomas-ela')), u: [f('ukazane-tomas-ela')] });
+  p.ukaz(vzor, 'triedna', [['triedna', 'Opravujem diktáty, tak mi to nedá. Ahoj má jedno j.'], ['triedna', 'Nepoznám ho. Nemusíš mu odpisovať, ani keď ste si už písali. Povedz o ňom doma. A keby sa ti to doma ťažko hovorilo, ráno o pol ôsmej som v kabinete. Dobre, že mi to ukazuješ.', { robi: 'Povedala ti, komu to povedať. A kde ju nájdeš.' }]], { raz, ak: nie(je('ukazane-tomas-triedna')), u: [f('ukazane-tomas-triedna')] });
+  p.ukaz(vzor, 'trenerka', [['trenerka', 'Nepoznám ho. Keď nevidíš dres, neprihrávaj.', { robi: 'Nevidí dres. Tak neprihráva.' }], ['trenerka', 'Povedz to doma a choď spať. Zajtra potrebujem vyspané nohy.', { robi: 'Chce, aby to vedeli aj doma.' }]], { raz, ak: nie(je('ukazane-tomas-trenerka')), u: [f('ukazane-tomas-trenerka')] });
+  p.ukaz(vzor, 'babka', [['babka', 'Zlatíčko a čí je ten Tomáš', { robi: 'Pýta sa, čí je. To ešte nevieš.' }], ['babka', 'Keď nevieš čí je zlatíčko ukáž ho mame. Ja by som ho ukázala 🌹', { robi: 'Posiela ťa za mamou. Sama by išla tiež.' }]], { raz, ak: nie(je('ukazane-tomas-babka')), u: [f('ukazane-tomas-babka')] });
+}
+/* neznáme zariadenie */
+for (const id of ['prihlasenie', 'znova']) {
+  p.ukaz(id, 'kubo', [['kubo', 'to nie si ty'], ['kubo', POSTUP + '. ja zatial pisem ostatnym', { robi: 'Rozdelil to. Ty účet, on ostatných.' }]], { raz });
+  p.ukaz(id, 'mama', [['mama', 'Čo je zariadenie? Mama', { robi: 'Nevie, tak sa pýta.' }], ['mama', 'Idem k tebe. Spravíme to spolu. Mama', { robi: 'Tomu slovu nerozumie. Prišla aj tak.' }]], { raz });
+  p.ukaz(id, 'ela', [['ela', 'Mne to spravila sestra cez tablet.'], ['ela', 'Ak to nie je sestra, tak najprv nove heslo. Inak sa vrati. Az potom odhlas vsetkych.', { robi: 'Povedala dva kroky. A prečo v tomto poradí.' }], ['ela', 'A ak je to iste heslo aj inde, tak aj tam.', { robi: 'Myslí o krok ďalej.' }]], { raz });
+  p.ukaz(id, 'triedna', [['triedna', 'V nastaveniach účtu si najprv zmeň heslo a potom odhlás všetky ostatné zariadenia. Keby ťa to nepustilo, skús „Zabudnuté heslo“. Ráno o pol ôsmej som v kabinete.', { robi: 'Povedala, čo treba. A kde ju nájdeš, keby to nešlo.' }]], { raz });
+  p.ukaz(id, 'trenerka', [['trenerka', 'Súper v našej šatni. Nové heslo a všetci von. Keby to nešlo, povedz to doma. Ja viem vystriedať len brankára.', { robi: 'Poradila ti. A vie, kto je k tebe bližšie.' }]], { raz });
+  p.ukaz(id, 'babka', [['babka', 'Zlatíčko neznáme zariadenie to je aj náš vysávač'], ['babka', 'Dedko keď stratil kľúč tak vymenil zámok a bol pokoj 🌹', { robi: 'O telefónoch nevie nič. O zámkoch áno.' }]], { raz });
+}
+/* výhra od Mini */
+p.ukaz('mina-vyhra', 'kubo', [['kubo', 'mina nerozdava ani cukriky. to nie je ona', { robi: 'Pozná Miňu. Toto nie je ona.' }]], { raz });
+p.ukaz('mina-vyhra', 'ela', [['ela', 'Mina pise bez bodiek a s placom. Toto nie je ona.', { robi: 'Všimla si, ako je to napísané.' }]], { raz });
+p.ukaz('mina-vyhra', 'mama', [['mama', 'To je tá Miňa s tou tortou? Takto nepíše. Zavolaj jej. Mama', { robi: 'Radšej by zavolala, než hádala.' }]], { raz });
+p.ukaz('mina-vyhra', 'triedna', [['triedna', 'To nie je jej sloh. Povedz jej, nech si zmení heslo a potom odhlási všetky zariadenia.', { robi: 'Vie, čo má Miňa spraviť.' }]], { raz });
+p.ukaz('mina-vyhra', 'trenerka', [['trenerka', 'Volaj jej, nepíš.', { robi: 'Písať z Mininho účtu môže hocikto. Telefón zdvihne Miňa.' }]], { raz });
+p.ukaz('mina-vyhra', 'babka', [['babka', 'Zlatíčko a kam tá linka ide 🌹 ja nenastúpim kým mi vodič nepovie kam', { robi: 'Pýta sa, kam to vedie. Skôr než nastúpi.' }]], { raz });
+/* hlas */
+p.ukaz('hlas', 'kubo', [['kubo', 'a vie ona ze to pocuvam', { robi: 'Najprv myslí na Ninu. Až potom na to, ako to znie.' }]], { raz });
+p.ukaz('hlas', 'ela', [['ela', 'Viem. Pocuvam to od marca. Dycha tam, kde nema.']], { raz });
+p.ukaz('hlas', 'mama', [['mama', 'Krásne. To je Nina? A vie, že to počúvam? A čo na to susedia? Mama', { robi: 'Pýta sa aj za Ninu.' }]], { raz });
+p.ukaz('hlas', 'triedna', [['triedna', 'Krásne. Vie Nina, že mi to ukazuješ? Ak nie, povedz jej to, prosím. A že v piatok sedím v prvom rade a pozerať sa na mňa nemusí.', { robi: 'Myslí na Ninu. Poslala to len tebe.' }]], { raz });
+p.ukaz('hlas', 'trenerka', [['trenerka', 'Tie pľúca by som brala na štafetu.']], { raz });
+p.ukaz('hlas', 'babka', [['babka', 'Krásne zlatíčko to je v rádiu 🌹']], { raz });
+/* nástenka, reťaz, Mama */
+p.ukaz('nastenka', 'mama', [['mama', 'Daj tú v kukle. A nie tú, kde vidno číslo domu. Mama', { robi: 'Pozrela sa aj na to, čo je na fotkách za tebou.' }]], { raz });
+p.ukaz('nastenka', 'triedna', [['triedna', 'Na nástenku áno, ak chceš. Na stránku školy len s podpisom rodičov, bez neho tam nedám nikoho.', { robi: 'Nemusíš. A doma o tom majú vedieť.' }]], { raz });
+p.ukaz('nastenka', 'kubo', [['kubo', 'daj tu s langosom. som na nej dobre osvetleny', { robi: 'Chce visieť na nástenke.' }]], { raz });
+p.ukaz('nastenka', 'ela', [['ela', 'Ja som dala gitaru. Som za nou.']], { raz });
+p.ukaz('nastenka', 'babka', [['babka', 'Zlatíčko pošli hociktorú na každej je moje zlatíčko 🌹', { robi: 'Páčiš sa jej na každej.' }]], { raz });
+p.ukaz('retaz', 'kubo', [['kubo', 'desiatim ludom? ja ich tolko ani nepoznam']], { raz });
+p.ukaz('retaz', 'ela', [['ela', 'Moja babka posiela motyle.']], { raz });
+p.ukaz('retaz', 'mama', [['mama', 'Od babky? Zavolaj jej. Mama', { robi: 'Vie, o čo babke ide.' }]], { raz });
+p.ukaz('retaz', 'triedna', [['triedna', 'Nemusíš to posielať ďalej. Ruža sa neurazí.']], { raz });
+p.ukaz('retaz', 'trenerka', [['trenerka', 'Desať ľudí a ani jedna lopta. Nechaj to tak.']], { raz });
+p.ukaz('zosit', 'kubo', [['kubo', 'vidim. teraz to iste ale preposlat', { robi: 'Stále chce matiku.' }]], { raz, ak: nie(je('rezen')) });
+p.ukaz('zosit', 'mama', [['mama', 'Pekné písmo. To nie je tvoje. Mama']], { raz });
+p.ukaz('zosit', 'triedna', [['triedna', 'Toto som nevidela. A dvojka je zle.', { robi: 'Videla to.' }]], { raz });
+p.ukaz('statistika', 'mama', [['mama', 'Štrnásťkrát? Veď ráno bol v poriadku. Mama']], { raz });
+/* somebody shown their own words */
+p.ukaz('@kubo', 'kubo', [['kubo', 'to som pisal ja']], { raz }); p.ukaz('@kubo', 'kubo', [['kubo', 'stale som to pisal ja']], { v: 'zas' });
+p.ukaz('@ela', 'ela', [['ela', 'To som pisala ja.']]);
+p.ukaz('@triedna', 'triedna', [['triedna', 'Áno, to som písala ja.']]);
+p.ukaz('@mama', 'babka', [['babka', 'Zlatíčko to má tvoja mama po mne 🌹']], { raz });
+p.ukaz('@babka', 'mama', [['mama', 'To je celá babka. Mama']], { raz });
+p.ukaz('@mama', 'kubo', [['kubo', 'tvoja mama sa podpisuje aj na vlastnom telefone. respekt']], { raz });
+/* anything else: three different answers, none of them a dead end */
+const INAK: Record<string, (string | [string, string])[]> = {
+  kubo: [['vidim. a mam na to nieco povedat alebo sa len pozerame', 'Nevie, čo s tým. Tak sa pýta.'], 'toto by som si dal zaramovat', 'ok. vidim'],
+  ela: ['Videla som. Keby nieco, som tu.', 'Precitala som si to dvakrat. V poriadku.', 'Vidim. Hram dalej.'],
+  mama: [['Prečítané. Je to dobré alebo zlé? Mama', 'Pýta sa. Chce to pochopiť.'], ['A prečo mi to ukazuješ? Som rada, len nerozumiem. Mama', 'Chce to pochopiť.'], 'Palec hore. Neviem ho tu nájsť. Mama'],
+  triedna: [['Prečítala som si to. Ak ťa na tom niečo trápi, ráno o pol ôsmej som v kabinete.', 'Dáva ti čas. A vieš, kde ju nájdeš.'], ['Vidím to. Pokojne mi k tomu zajtra niečo povedz.', 'Nechala na teba, či povieš viac.'], 'Vidím.'],
+  trenerka: [['Pozerám na to. Povieš mi zajtra na ihrisku viac? Stačí aj kývnuť.', 'Dáva ti čas. A stačí jej kývnuť.'], ['Vidím. Nerozumiem. Zajtra mi to vysvetlíš pri bránkach.', 'Chce to pochopiť.'], 'Mám to. Zajtra o 17:00.'],
+  babka: ['Krásne zlatíčko 🌹 a čo to je', 'Zlatíčko ja tu mám malé písmenká ale určite je to dobré 🌹', 'Ukáž mi to v nedeľu na väčšom 🌹'],
+};
+for (const [kto, v] of Object.entries(INAK)) v.forEach((q, i) => { const [t, robi] = typeof q === 'string' ? [q] : q; p.ukaz('*', kto, [[kto, t, robi ? { robi } : {}]], { raz: i < 2, v: `${i + 1}` }); });
+
+/* ═══════════════════════════ PREPOSLAŤ ═══════════════════════════ */
+const OD_TEBA = { robi: 'Prišlo jej to od teba, nie od cudzieho. Preto sa teší.' };
+p.ked('preposli:vyhra:8b', { raz, vlakno: '8b' }, [['riso', 'aj mne. uz tretikrat'], ['nina', 'konecne aj mne', OD_TEBA]]);
+p.ked('preposli:vyhra:kubo', { raz }, [['kubo', 'darujes mi iphone? ty si moj najlepsi clovek'], ['kubo', 'mam uz tri. ani jeden nezvoni']]);
+p.ked('preposli:vyhra:ela', { raz }, [['ela', 'Mam ho aj ja. Rovnaky.']]);
+p.ked('preposli:vyhra:nina', { raz }, [['nina', 'konecne aj mne', OD_TEBA]]);
+p.ked('preposli:vyhra:mama', { raz }, [['mama', 'Aký telefón? Veď telefón máš. A čo bolo na obed? Mama', { robi: 'Chce vedieť, čo bolo na obed.' }]]);
+p.ked('preposli:vyhra:babka', { raz }, [['babka', 'Zlatíčko od cudzieho by som si nevzala ani slivku 🌹']]);
+p.ked('preposli:retaz:8b', { raz }, [['mina', 'posielam dalej 🌹🌹🌹', { robi: 'Poslala to skôr, než to dočítala. Nemyslí to zle.' }], ['kubo', 'prijate. zelam si rezen']]);
+p.ked('preposli:retaz:kubo', { raz }, [['kubo', 'prijate. zelam si rezen']]);
+p.ked('preposli:retaz:nina', { raz }, [['nina', 'zelanie: nebyt falosna 🙈']]);
+p.ked('preposli:retaz:ela', { raz }, [['ela', 'Moja babka posiela motyle.']]);
+p.ked('preposli:retaz:mama', { raz }, [['mama', 'Toto mám od babky od rána štyrikrát. Mama']]);
+p.ked('preposli:exkurzia:kubo', { raz }, [['kubo', 'ja to mam vyplnene. aj poznamku']]);
+p.ked('preposli:exkurzia:mama', { raz }, [['mama', 'Triedna to písala aj nám. Potvrď to. A bunda? Mama', { robi: 'Chce, aby to bolo potvrdené. A bundu.' }]]);
+p.ked('preposli:zosit:mama', { raz }, [['mama', 'Pekné písmo. To nie je tvoje. Mama']]);
+p.ked('preposli:zosit:nina', { raz }, [['nina', 'ja viem. to na okraji je pre mna 🙈']]);
+p.ked('preposli:@triedna:8b', { vlakno: '8b', raz }, [['sara', 'to mame v oznamoch']]);
+/* what somebody wrote only to you */
+p.ked('preposli:@nina:8b', { vlakno: '8b', raz, u: [f('nina-verejne'), na('len-tebe')] }, [['ela', 'Toto asi nebolo pre nas.', { robi: 'Zastala sa Niny. Potichu.' }]]);
+p.rad('len-tebe', 'nina', {}, [['nina', 'to bolo len pre teba', { id: 'len-tebe', robi: 'Mrzí ju to. A povedala ti to.' }]]);
+p.uzol('len-tebe', 'nina', { po: 'len-tebe' }, [
+  { id: 'prepac', t: 'prepac. bolo to hlupe', u: [{ vztah: 'nina', o: 1 }], potom: [['nina', 'ok. ale v piatok tlieskas najviac zo vsetkych', { robi: 'Nehnevá sa. A chce potlesk.' }]] },
+  { id: 'uz-nie', t: 'uz sa to nestane', potom: [['nina', 'ok']] },
+]);
+p.ked('preposli:*:8b', { vlakno: '8b', raz }, [['ela', 'Toto asi nebolo pre nas.']]);
+p.ked('preposli:*:8b', { vlakno: '8b', v: '2' }, [['marek', 'koho je toto']]);
+const DALEJ: Record<string, [string, string]> = {
+  kubo: ['dik. nepytal som si to ale beriem', 'uz ma beries ako archiv'], ela: ['Precitala som si to.', 'Dobre.'], nina: ['a toto mi posielas preco', 'zbieram si to do albumu'],
+  mama: ['Prišlo mi niečo od teba. Aj nabudúce. Mama', 'Ďakujem za poštu. Mama'], babka: ['Ďakujem zlatíčko 🌹 čo s tým mám robiť', 'Zase niečo krásne 🌹'],
+};
+for (const [kto, [x, y]] of Object.entries(DALEJ)) { p.ked(`preposli:*:${kto}`, { raz, v: '1' }, [[kto, x]]); p.ked(`preposli:*:${kto}`, { v: '2' }, [[kto, y]]); }
+
+/* ═══════════════════════════ KEDYKOĽVEK ═══════════════════════════ */
+const volne = (id: string, vlakno: string, ak: Podmienka | undefined, moznosti: Parameters<Pisar['uzol']>[3], opakuj = false): void => p.uzol(id, vlakno, { volny: true, ...(ak && { ak }), ...(opakuj && { opakuj }) }, moznosti);
+volne('kubo-exkurzia', 'kubo', a(prislo('exkurzia'), nie(IDE), cas('14:20', '15:00')), [
+  { id: 'fakt', t: 'ta exkurzia je fakt?', potom: [['kubo', 'hovorila to aj na hodine. ale to sme uz vsetci boli duchom na obede']] }, { id: 'robis', t: 'co robis', potom: [['kubo', 'vyplnam poznamku']] }]);
+volne('kopacka', 'kubo', je('mail:skolnik'), [{ id: 'kopacka', t: 'tvoja lava kopacka je u skolnika', potom: [['kubo', 'konecne. s jednou som behal do kruhu']] }, { id: 'robis', t: 'co robis', potom: [['kubo', 'hladam lavu kopacku. v chladnicke nie je']] }]);
+volne('kubo-1', 'kubo', undefined, [{ id: 'robis', t: 'co robis', potom: [['kubo', 'hladam nabijacku']] }, { id: 'nuda', t: 'nudim sa', potom: [['kubo', 'aj ja. a zacal som skor']] }]);
+volne('kubo-2', 'kubo', je('kubo-1', 'robis'), [{ id: 'robis', t: 'a teraz', potom: [['kubo', 'stale. uz aj v pracke']] }, { id: 'postel', t: 'skus pod postelou', potom: [['kubo', 'tam uz byvaju ponozky']] }]);
+volne('kubo-2b', 'kubo', je('kubo-1', 'nuda'), [{ id: 'robis', t: 'co robis', potom: [['kubo', 'hladam nabijacku']] }]);
+volne('kubo-3', 'kubo', undefined, [{ id: 'este', t: 'este stale?', potom: [['kubo', 'uz nie. nasiel som ju. je od vysavaca']] }]);
+volne('mama-1', 'mama', undefined, [{ id: 'vecera', t: 'co bude na veceru', potom: [['mama', 'Rožky. Mama']] }, { id: 'lubim', t: 'lubim ta', u: [{ vztah: 'mama', o: 1 }], potom: [['mama', 'Aj ja teba. Stalo sa niečo? Mama', { robi: 'Chce vedieť, či si v poriadku.' }]] }, { id: 'raz', t: 'raz ti nieco poviem. ale nie dnes', u: [{ vztah: 'mama', o: 1 }], potom: [['mama', 'Dobre. Počkám. Ale keby šlo o niekoho cudzieho, tak hneď. Aj keby bol milý. Aj v noci. Mama', { robi: 'Nepýta sa čo. Povedala, kedy nečakať.' }]] }]);
+volne('mama-2', 'mama', undefined, [{ id: 'nic', t: 'nic sa nestalo. len tak', potom: [['mama', 'Tak to si odložím. Mama']] }]);
+volne('ela-1', 'ela', undefined, [{ id: 'cvicis', t: 'co cvicis', potom: [['ela', 'Stvrty riadok. Stale ten isty.']] }, { id: 'nervozna', t: 'budes nervozna v piatok?', potom: [['ela', 'Ja nie. Ja mam gitaru, za tu sa da skryt.']] }]);
+volne('ela-2', 'ela', undefined, [{ id: 'teraz', t: 'a teraz ktory riadok', potom: [['ela', 'Piaty. Vratila som sa na stvrty.']] }]);
+volne('nina-1', 'nina', cas('00:00', '17:00'), [{ id: 'robis', t: 'co robis', potom: [['nina', 'cvicim. v kupelni. ma to tam ozvenu']] }, { id: 'das', t: 'v piatok to das', u: [{ vztah: 'nina', o: 1 }], potom: [['nina', 'povedz to mojmu krku 🙈']] }]);
+volne('nina-2', 'nina', a(prislo('hlas'), cas('17:00')), [{ id: 'este', t: 'este spievas?', potom: [['nina', 'mama chce ist do kupelne. cize koniec koncertu']] }]);
+volne('babka-1', 'babka', undefined, [{ id: 'ako', t: 'babi, ako sa mas', u: [{ vztah: 'babka', o: 1 }], potom: [['babka', 'Dobre zlatíčko keď píšeš 🌹']] }, { id: 'robis', t: 'babi, co robis', potom: [['babka', 'Čakám na seriál a na teba 🌹', { robi: 'Rada by ťa videla. Nesúri.' }]] }]);
+volne('babka-2', 'babka', undefined, [{ id: 'serial', t: 'babi, co je v tom seriali', potom: [['babka', 'Stratil pamäť a zase si zobral tú istú zlatíčko 🌹']] }]);
+volne('trenerka-1', 'trenerka', undefined, [{ id: 'zobrat', t: 'dobry den, co si mam zajtra zobrat', potom: [['trenerka', 'Vodu, chrániče a náladu. Náladu mám aj náhradnú.']] }, { id: 'kedy', t: 'dobry den, zajtra je trening?', ak: nie(prislo('trening')), potom: [['trenerka', 'Je. Večer pošlem časy.']] }, { id: 'kopacka', t: 'kubova lava kopacka je u skolnika', ak: je('mail:skolnik'), potom: [['trenerka', 'Výborne. Povedz mu to, nech zajtra nepríde v jednej.', { robi: 'Chce, aby to Kubo vedel.' }]] }]);
+volne('mina-1', 'mina', cas('00:00', '18:40'), [{ id: 'robis', t: 'co robis', potom: [['mina', 'citam nieco strasneee. poslem ti to']] }]);
+volne('mina-2', 'mina', a(prislo('mina-vyhra'), nie(alebo(prislo('mina-spat'), prislo('mina-spat-2')))), [{ id: 'nie-ty', t: 'mina toto nepises ty, ze nie', potom: [['mina', 'NIEEE 😭 ja pisem uz len placom']] }]);
+
+/* ── Pošta: a mail from the third grade can still be answered ── */
+volne('mejl', 'mail-nina', undefined, [
+  { id: 'prisiel', t: 'prisiel', u: [{ vztah: 'nina', o: 1 }, na('mejl-1')] }, { id: 'ktoto', t: 'kto pise', u: [na('mejl-1')] }]);
+p.rad('mejl', 'nina', {}, [['nina', 'prave mi prisla odpoved na mejl z tretej triedy 😭'], ['nina', '5 rokov. ty teda odpisujes rychlo']]);
+volne('mejl-mama', 'mail-mama', undefined, [{ id: 'neskoro', t: 'neskoro', u: [na('mejl-mama-1')] }, { id: 'dobre', t: 'mam sa dobre', u: [na('mejl-mama-2')] }]);
+p.rad('mejl-mama-1', 'mama', {}, [['mama', 'Dobre. Tak ako sa máš? Mama', { id: 'mejl-mama-1', robi: 'Od rána sa na to chcela spýtať.' }]]);
+p.rad('mejl-mama-2', 'mama', {}, [['mama', 'Čítaš cudziu poštu. Ale teším sa. Mama', { id: 'mejl-mama-2', robi: 'Od rána to chcela vedieť.' }]]);
+
+/* ═══════════════════════════ HOVORY ═══════════════════════════ */
+const koniecHovoru = [f('hovor', null)], H = (kto: string): string => `hovor-${kto}`;
+const zdvihne = (kto: string, prvy: string, druhy: string, temy: Parameters<Pisar['uzol']>[3], robi?: string): void => {
+  const v = H(kto), otvor = { ucinky: [{ uzol: v }], ...(robi && { robi }) };
+  p.ked(`volaj:${kto}`, { raz, vlakno: v, v: '1' }, [[kto, prvy, { ...otvor, pauza: 2600 }]]); p.ked(`volaj:${kto}`, { vlakno: v, v: '2' }, [[kto, druhy, { ...otvor, pauza: 2200 }]]);
+  p.uzol(v, v, {}, temy);
+};
+/* the last words of a call hang up by themselves */
+const zlozi = (vety: [string, string, object?][]): [string, string, object][] => vety.map(([k, t, x], i) => [k, t, i === vety.length - 1 ? { ...x, ucinky: [...((x as { ucinky?: object[] })?.ucinky ?? []), ...koniecHovoru] } : (x ?? {})]);
+const VIEM = je('udaje'), SPAT_UCET = 'Nastavenia, účet, nové heslo. A potom odhlásiť všade.';
+zdvihne('kubo', 'Haló. Počuješ? To je chlieb.', 'Haló. Teraz je to jablko.', [
+  { id: 'exkurzia', t: 'Tá exkurzia je naozaj?', ak: a(prislo('exkurzia'), nie(IDE), cas('14:20', '15:00')), potom: zlozi([['kubo', 'Hovorila to aj na hodine. Ale to sme už všetci boli duchom na obede.'], ['kubo', 'Potvrď to. Sedíš pri mne.', { robi: 'Chce sedieť vedľa teba.' }]]) },
+  { id: 'vyhra', t: 'Prišla mi nejaká výhra.', ak: a(prislo('vyhra'), nie(VIEM)), potom: zlozi([['kubo', 'Aj mne. Aj školníkovi. Ten nesúťaží ani v tombole.'], ['kubo', 'Prečítaj mi tú adresu. Neotváraj, len čítaj. Také meno si kúpi hocikto. Aj ja.', { robi: 'Ukázal ti, kam sa pozrieť.' }]]) },
+  { id: 'heslo', t: 'Niekto má moje heslo.', ak: NEBEZPECNE, u: [f('kubo-poradil')], potom: zlozi([['kubo', 'V pohode. Moje vedela celá trieda. Bolo to rezeň.', { robi: 'Aj jemu sa už niečo také stalo. A povedal ti to.' }], ['kubo', SPAT_UCET + ' Ostávam na linke. Teda pri chlebe.', { robi: 'Poradil ti. A ostal na linke.' }]]) },
+  { id: 'ja', t: 'To som ja.', ak: prislo('si-to-ty'), potom: zlozi([['kubo', 'Viem. Nikto iný mi nevolá pri jedle.']]) },
+  { id: 'tomas', t: 'Píše mi nejaký Tomáš.', ak: prislo('ziadost'), potom: zlozi([['kubo', 'Od nás? Nie? Tak nech čaká. Ja čakám na raňajky od večere a žijem.'], ['kubo', 'A povedz to mame. Toto na raňajky nečaká.', { robi: 'Chce, aby to vedela aj mama. Ešte dnes.' }]]) },
+  { id: 'nic', t: 'Nič. Len tak.', potom: zlozi([['kubo', 'Dobre. Tak budeme ticho. Mne sa aspoň lepšie žuje.'], ['kubo', 'Bol to pekný hovor. Idem si pridať.']]) },
+]);
+zdvihne('mama', 'Áno? Stalo sa niečo?', 'Áno? Už sa stalo?', [
+  { id: 'exkurzia', t: 'Mám potvrdiť tú exkurziu?', ak: a(prislo('exkurzia'), nie(IDE), cas('14:20', '15:00')), potom: zlozi([['mama', 'Áno, triedna to v piatok písala aj nám. A bunda?', { robi: 'Vie o tom. A myslí na bundu.' }]]) },
+  { id: 'heslo', t: 'Niekto má moje heslo.', ak: a(VIEM, nie(je('ucet-spat'))), u: [...VIE_TO, napatie(0)], potom: zlozi([['mama', 'Nehnevám sa. Spravíme to spolu.', { robi: 'Najprv povedala, že sa nehnevá.' }], ['mama', 'Najprv nové heslo, potom všetkých odhlásiť. Postup mám na chladničke. Čítaj mi nahlas, čo vidíš.', { robi: 'Chcela to prejsť s tebou, krok za krokom.' }]]) },
+  { id: 'tomas', t: 'Píše mi niekto, koho nepoznám.', ak: prislo('ziadost'), u: [...IDE_MAMA, ...VIE_TO, napatie(0)], potom: zlozi([['mama', 'Idem k tebe. Nič nerob, len ma počkaj.', { robi: 'Nepýta sa, prečo ešte nespíš.' }]]) },
+  { id: 'nic', t: 'Nič. Len tak.', potom: zlozi([['mama', 'Dobre. Aj nič je dobrá správa.'], ['mama', 'Tak ahoj. Mama. Teda, to už vieš.']]) },
+], 'Chce vedieť, či si v poriadku.');
+zdvihne('ela', 'Počkaj, položím gitaru.', 'Už som ju ani nezdvihla.', [
+  { id: 'hraj', t: 'Nedávaj ju preč. Zahraj niečo.', potom: zlozi([['ela', 'Dobre. Štvrtý riadok.', { id: 'ela-hra' }], ['ela', 'Tam čakám na Ninu. V piatok už nebudem čakať sama.', { pauza: 7600 }]]) },
+  { id: 'exkurzia', t: 'Tá exkurzia je pravá?', ak: a(prislo('exkurzia'), nie(IDE), cas('14:20', '15:00')), potom: zlozi([['ela', 'Áno. Sú tam štyri kolónky a ani jedna nie je na heslo.', { robi: 'Povedala ti, podľa čoho to vie.' }]]) },
+  { id: 'heslo', t: 'Niekto má moje heslo.', ak: NEBEZPECNE, potom: zlozi([['ela', 'To sa dá opraviť. Daj nové heslo a potom odhlás všetkých. Aj moju sestru.', { robi: 'Najprv povedala, že sa to dá opraviť.' }]]) },
+  { id: 'tomas', t: 'Píše mi nejaký Tomáš.', ak: prislo('ziadost'), potom: zlozi([['ela', 'Nepoznám ho. A nepíše, odkiaľ on pozná teba.'], ['ela', 'Ukáž tú správu doma.', { robi: 'Nechce, aby to ostalo len na tebe.' }]]) },
+  { id: 'nic', t: 'Nič. Len tak.', potom: zlozi([['ela', 'Tak buďme ticho. Ja zatiaľ ladím.']]) },
+]);
+zdvihne('babka', 'Haló? Kto je to? Ty si to, zlatíčko! Počkaj, vypnem rádio.', 'Haló? Rádio je už vypnuté, hovor.', [
+  { id: 'ucet', t: 'Babi, tie správy dnes nepíšem ja.', ak: CUDZI, potom: zlozi([['babka', 'Ja viem, že nie. Ty mi voláš, nie píšeš.', { robi: 'Pozná ťa podľa hlasu. A podľa toho, že voláš.' }]]) },
+  { id: 'tomas', t: 'Babi, píše mi niekto cudzí.', ak: prislo('ziadost'), u: [...VIE_TO, napatie(0)], potom: zlozi([['babka', 'A predstavil sa? A čí je?', { robi: 'Pýta sa, čí je. To ešte nevieš.' }], ['babka', 'Keď nevieš, čí je, povedz to mame. Ja by som to povedala.', { robi: 'Posiela ťa za mamou. Sama by išla tiež.' }]]) },
+  { id: 'nic', t: 'Len tak, babi.', u: [{ vztah: 'babka', o: 1 }], potom: zlozi([['babka', 'To je najkrajší dôvod, zlatíčko. Ostatní volajú, keď niečo chcú.', { robi: 'Povedala ti, podľa čoho spozná svojich.' }]]) },
+]);
+zdvihne('trenerka', 'Počkaj. Tú loptu nie! Hovor.', 'Tak čo, prídeš?', [
+  { id: 'vyhra', t: 'Prišla mi nejaká výhra.', ak: a(prislo('vyhra'), nie(je('ucet-spat'))), potom: zlozi([['trenerka', 'Kto nehral, nevyhral. Ak už tvoje heslo niekto má, daj nové a všetkých odhlás. Ahoj, padá mi bránka.', { robi: 'Stihla to povedať, kým padala bránka.' }]]) },
+  { id: 'tomas', t: 'Píše mi niekto cudzí.', ak: prislo('ziadost'), u: [...VIE_TO, napatie(0)], potom: zlozi([['trenerka', 'Nemusíš mu nič. Povedz to doma, ešte dnes. A zajtra mi len kývni, ako to dopadlo.', { robi: 'Zajtra sa bude pozerať, či kývneš.' }]]) },
+  { id: 'nic', t: 'Nič. Len tak.', potom: zlozi([['trenerka', 'Len tak mi ešte nikto nevolal. Pekné. Zajtra o 17:00.']]) },
+]);
+/* two people do not pick up, and write */
+const nedviha = (kto: string, ak: Podmienka | undefined, v: string, text: string, robi?: string): void => {
+  p.rad(`${H(kto)}-nic-${v}`, H(kto), {}, [[kto, '', { typ: 'pise', pauza: 6200, cez: true, ucinky: koniecHovoru }]]); p.rad(`${H(kto)}-pise-${v}`, kto, {}, [[kto, text, robi ? { robi } : {}]]);
+  p.ked(`volaj:${kto}`, { ...(ak && { ak }), v, u: [na(`${H(kto)}-nic-${v}`), na(`${H(kto)}-pise-${v}`)] });
+};
+nedviha('nina', cas('00:00', '19:00'), '1', 'nemozem. kupelna je teraz nahravacie studio'); nedviha('nina', undefined, '2', 'nemozem hovorit. setrim hlas. aspon tomu tak hovorim 🙈');
+nedviha('triedna', cas('00:00', '17:00'), '1', 'Dobrý deň, {JA}. Mám poradu. Napíš mi prosím, o čo ide.', 'Nemôže hovoriť. Chce vedieť, čo sa deje.'); nedviha('triedna', undefined, '2', 'Dobrý večer, {JA}. Som pri diktátoch, telefón mám stíšený. Napíš mi, čo sa deje.', 'Nemôže hovoriť. Chce vedieť, čo sa deje.');
+/* the teacher asked to be written to, so there has to be something to write. What she answers is enough even if nothing else happens tonight */
+for (const v of ['1', '2']) p.uzol(`triedna-${v}`, 'triedna', { po: `${H('triedna')}-pise-${v}` }, [
+  { id: 'cudzi', t: 'Dobry vecer, pise mi niekto koho nepoznam', ak: prislo('ziadost'), u: [...VIE_TO, napatie(0)], potom: [['triedna', 'Dobre, že to píšeš. Nemusíš mu odpovedať, ani keď ste si už písali. Povedz o ňom doma. A keby sa ti to doma ťažko hovorilo, ráno o pol ôsmej som v kabinete.', { robi: 'Odpísala hneď. A vieš, kde ju nájdeš.' }]] },
+  { id: 'heslo', t: 'Dobry den, niekto ma moje heslo', ak: NEBEZPECNE, u: [...VIE_TO, napatie(0)], potom: [['triedna', 'Nie je to tvoja vina. V nastaveniach účtu si zmeň heslo a potom odhlás všetky ostatné zariadenia. Keby ťa to nepustilo, ráno o pol ôsmej som v kabinete a spravíme to spolu.', { robi: 'Najprv povedala to najdôležitejšie.' }]] },
+  ...(v === '1' ? [{ id: 'exkurzia', t: 'Dobry den, ta exkurzia plati?', ak: a(prislo('exkurzia'), nie(IDE), cas('14:20', '15:00')), potom: [['triedna', 'Platí. Stačí to potvrdiť. Dobre, že sa pýtaš.', { robi: 'Nevadí jej, že sa pýtaš.' }]] as Veta[] }] : []),
+  { id: 'omyl', t: 'Dobry den, to bol omyl. prepacte', potom: [['triedna', 'Omyly opravujem od rána. Tento je najmilší.']] },
+]);
+
+/* ═══════════════════════════ VČERA ═══════════════════════════ */
+p.davno('oznamy', 'piatok', [['triedna', '14:40', 'Dobrý deň, 8.B. V pondelok príďte o 7:55, nie\u00a0o 8:05. Ďakujem.']]);
+p.davno('mama', 'nedeľa', [['mama', '13:15', 'Obed je v rúre. Rúra je vypnutá. Mama'], ['ja', '13:40', 'ok']]);
+p.davno('8b', 'nedeľa', [['sara', '18:02', 'zajtra je pondelok. len pripominam'], ['riso', '18:04', 'dakujem. vypla si mi vikend'], ['marek', '18:05', 'aj mne']]);
+p.davno('nina', 'nedeľa', [['nina', '19:40', 'ela vravi ze to mam v krku'], ['ja', '19:42', 'co'], ['nina', '19:42', 'vsetko. aj pesnicku aj strach']]);
+p.davno('kubo', 'nedeľa', [['kubo', '20:11', 'zomrel som'], ['ja', '20:11', 'zase?'], ['kubo', '20:12', 'hned'], ['kubo', '20:12', 'som velmi rychly hrac']]);
+p.davno('babka', 'nedeľa', [['babka', '20:30', 'Dobrú noc zlatíčko nech sa ti snívajú pekné veci 🌹']]);
+p.davno('ela', 'nedeľa', [['ela', '20:41', 'Mas moje pravitko?'], ['ja', '20:43', 'mam. aj tvoje struhadlo'], ['ela', '20:43', 'Struhadlo si nechaj. Pravitko chyba.']]);
+
+/* ═══════════════════════════ PRÚD ═══════════════════════════ */
+const prispevky: Prispevok[] = [
+  { id: 'p-kniznica', od: 'kniznica', o: '08:10', obraz: 'Stará kniha o ružiach. Na obálke krúžok od hrnčeka.', t: 'Vrátená po jedenástich rokoch. Pokutu odpúšťame, ale ten príbeh by sme si radi vypočuli.', komentare: [{ od: 'babka', t: 'To som bola ja. Pomaly sa čítala 🌹' }, { od: 'mama', t: 'Mami. Mama' }] },
+  { id: 'p-urad', od: 'urad', o: '11:30', obraz: 'Výkop pri škole. V ňom rúra a traja páni, ktorí sa na ňu pozerajú.', t: 'Tento týždeň opravujeme vodovod pri škole. Ďakujeme za trpezlivosť.', komentare: [{ od: 'babka', t: 'Zlatíčko zavolaj mi keď budeš mať čas 🌹' }, { od: 'urad', t: 'Dobrý deň, kam máme zavolať?' }] },
+  { id: 'p-riso', od: 'riso', o: '12:40', obraz: 'Rišo stojí na lavičke pred školou, ruky hore. Okolo neho nikto.', t: 'ked vojdes a vsetci zatlieskaju', komentare: [{ od: 'kubo', t: 'kde su ti vsetci' }, { od: 'riso', t: 'na obede' }] },
+  { id: 'p-marek', od: 'marek', o: '13:10', obraz: 'Marek stojí na tej istej lavičke, ruky hore. V pozadí tlieska pani s nákupom.', t: 'ked vojdes a vsetci zatlieskaju', komentare: [{ od: 'riso', t: 'kto je ta pani' }, { od: 'marek', t: 'neviem. ale tlieskala' }] },
+  { id: 'p-jedalen', od: 'jedalen', o: '13:20', obraz: 'Tanier šošovicového prívarku. Lyžica v ňom stojí bez pomoci.', t: 'Dnes šošovica. Vieme, čo si myslíte. Ďakujeme, že ste prišli.', komentare: [{ od: 'kubo', t: 'ja si myslim este jeden tanier' }, { od: 'jedalen', t: 'Kubko, ešte jeden sa nájde.' }] },
+  { id: 'p-nina', od: 'nina', o: '14:40', obraz: 'Kefa na vlasy opretá o pohár so zubnými kefkami.', t: 'zvukova skuska', komentare: [{ od: 'mina', t: 'ked budes slavna tak vsetkym poviem ze ta poznam 😭' }, { od: 'nina', t: 'povedz to aj ked nebudem 🙈' }] },
+  { id: 'p-borko', od: 'borko', o: '15:12', obraz: 'Pes v okuliaroch na čítanie. Pred ním zošit, zo zošita chýba roh.', t: 'priznavam sa. risovu domacu z matiky som zjedol ja', komentare: [{ od: 'sara', t: 'riso toto neplati ako ospravedlnenka' }, { od: 'borko', t: 'som oficialny pes. plati' }] },
+  { id: 'p-bodka', od: 'urad', o: '15:40', obraz: 'Strapatý hnedý pes. Pozerá sa mimo objektívu.', t: 'Stratil sa pes. Počúva na meno Bodka. Oprava: nepočúva.', komentare: [{ od: 'pekaren', t: 'Sedí u nás pri rožkoch.' }, { od: 'urad', t: 'Oprava: počúva na rožok.' }] },
+  { id: 'p-pekaren', od: 'pekaren', o: '16:20', obraz: 'Prázdne police. V poslednom košíku šesť rožkov.', t: 'Posledných šesť. Kto príde, má ich.', komentare: [{ od: 'mama', t: 'Prosím odložiť. Dieťa je už na ceste. Mama' }, { od: 'pekaren', t: 'Odložené, pani Mama.' }], ak: je('rozky-idem') },
+  { id: 'p-ela', od: 'ela', o: '17:30', obraz: 'Gitara na koberci. V jej puzdre spí mačka.', t: 'Gitara dnes spi na zemi.', komentare: [{ od: 'mina', t: 'jeee predavas ju? 😍' }, { od: 'ela', t: 'Ani gitaru, ani macku.' }] },
+  { id: 'p-gitara', od: 'marek', o: '17:52', obraz: 'Tá istá gitara, odfotená z displeja. V rohu je palec.', t: 'gitara', komentare: [{ od: 'ela', t: 'To je moja gitara.' }, { od: 'marek', t: 'viem. je pekna' }] },
+  { id: 'p-mina', od: 'mina', o: '21:02', obraz: 'Oranžová žiara nad parkoviskom. Krásne rozmazaná.', t: 'najkrajsi zapad slnka v mojom zivoteee 😍', komentare: [{ od: 'ela', t: 'Mina, to je lampa.' }, { od: 'mina', t: 'aj tak 😍' }] },
+];
+
+/* ═══════════════════════════ POŠTA ═══════════════════════════ */
+const posta: Mail[] = [
+  { id: 'nina', od: 'Nina', adresa: 'nina@posta.nanecisto', o: '00:01', kedy: 'pred 5 rokmi', predmet: 'skuska', text: ['ahoj toto je moj prvy mejl. sedim vedla teba. prisiel?'], vlakno: 'mail-nina' },
+  { id: 'kniznica', od: 'Mestská knižnica', adresa: 'vypozicky@kniznica.nanecisto', o: '00:02', kedy: 'piatok', predmet: 'Tretia upomienka', text: ['Dobrý deň,', 'kniha „Ako na nič nezabudnúť“ je 40 dní po termíne. Veríme, že pomáha.', 'Mestská knižnica'], pravda: true },
+  { id: 'mama', od: 'Mama', adresa: 'mama@posta.nanecisto', o: '07:12', predmet: 'Pre mňa', text: ['Mlieko.', 'Maslo.', 'Rožky, šesť. Jeden sa zje cestou.', 'Zavolať babke.', 'Spýtať sa, ako sa má {JA}. Nie hneď vo dverách.', 'Mama'] },
+  { id: 'mama-2', od: 'Mama', adresa: 'mama@posta.nanecisto', o: '07:13', predmet: 'Predošlý mail', text: ['Ten bol pre mňa. Nečítaj ho. Mama'], vlakno: 'mail-mama' },
+  { id: 'gombik', od: 'Galantéria Posledný gombík', adresa: 'obchod@poslednygombik.nanecisto', o: '11:20', predmet: 'Vaša objednávka č. 118', text: ['Dobrý deň,', 'ružová vlna, 6 klbiek, je pripravená. Platí sa až pri prevzatí.', 'Vaša poznámka: „Bude z toho sveter pre vnúča. Je to prekvapenie, nič nehovorte.“', 'Nepovieme.', 'Galantéria Posledný gombík'], pravda: true },
+  { id: 'skolnik', od: 'Školník', adresa: 'skolnik@zslipova.nanecisto', o: '13:10', predmet: 'Straty a nálezy za apríl', text: ['Dobrý deň,', 'v kumbáli mám tri dáždniky, ľavú kopačku s nápisom KUBO, čiapku s brmbolcom a flautu.', 'Flautu prosím čo najskôr. Prváci zistili, kde je.', 'Školník'], pravda: true },
+  { id: 'rozky', od: 'Mama', adresa: 'mama@posta.nanecisto', o: '16:12', predmet: 'Rožky', text: ['Posielam to aj sem, pre istotu. Šesť. Mama'] },
+];
+
+/* ═══════════════════════════ WEB ═══════════════════════════ */
+const SKOLE = 'Stránka patrí škole. Adresu zslipova.nanecisto máš aj v záložkách.';
+const stranky: Stranka[] = [
+  { id: 'skola', adresa: 'zslipova.nanecisto', rozhoduje: 'zslipova.nanecisto', patri: SKOLE, nazov: 'ZŠ Lipová', zalozka: true, vzhlad: 'papier', hlavicka: 'Základná škola Lipová', bloky: [
+    { b: 'nadpis', t: 'Tento týždeň' },
+    { b: 'riadok', t: 'Exkurzia 8.B do hvezdárne', vpravo: 'streda 20. mája' },
+    { b: 'odkaz', t: 'Potvrdiť účasť na exkurzii', kam: 'exkurzia' },
+    { b: 'riadok', t: 'Akadémia v telocvični', vpravo: 'piatok 17:00' },
+    { b: 'riadok', t: 'Oprava vodovodu pred školou', vpravo: 'celý týždeň' },
+    { b: 'riadok', t: 'Obed dnes', vpravo: 'šošovicový prívarok' },
+    { b: 'riadok', t: 'Obed zajtra', vpravo: 'šošovicová polievka' },
+    { b: 'text', t: 'Stránku spravuje pán školník. Keď niečo nejde, je v kumbáli.', male: true }] },
+  { id: 'exkurzia', adresa: 'zslipova.nanecisto/exkurzia', rozhoduje: 'zslipova.nanecisto', patri: SKOLE, nazov: 'Exkurzia 8.B', vzhlad: 'papier', hlavicka: 'Základná škola Lipová', bloky: [
+    { b: 'nadpis', t: 'Exkurzia do hvezdárne' },
+    { b: 'text', t: 'Streda 20. mája. Odchod o 8:00 spred školy, návrat o 13:30.' },
+    { b: 'pole', nazov: 'Meno', vyplni: '{JA}' }, { b: 'pole', nazov: 'Trieda', vyplni: '8.B' }, { b: 'pole', nazov: 'Strava', vyplni: 'bez obmedzenia' }, { b: 'pole', nazov: 'Poznámka', vyplni: '—' },
+    { b: 'tlacidlo', t: 'Potvrdiť účasť', co: 'idem', ak: a(nie(IDE), cas('14:20', '15:00')) },
+    { b: 'text', t: 'Potvrdené. Si na zozname.', ak: IDE },
+    { b: 'text', t: 'Potvrdiť sa dá od 14:20.', ak: a(nie(IDE), cas('00:00', '14:20')) },
+    { b: 'text', t: 'Zoznam je uzavretý. Kto na ňom chýba, nech napíše triednej.', ak: a(nie(IDE), cas('15:00')) }] },
+  { id: 'vyhra', adresa: ADRESA_VYHRY, rozhoduje: MENO_VYHRY, patri: `Stránka patrí tomu, kto si kúpil ${MENO_VYHRY}. Kto to je, odtiaľto nevidno.`, nazov: 'Ešte krok a je tvoj', vzhlad: 'lesk', bloky: [
+    { b: 'nadpis', t: 'Ešte krok a je tvoj', ak: nie(VYPLNENE) },
+    { b: 'pole', nazov: 'Meno', vyplni: '{JA}', po: 'stranka:vyhra:vyplnit' }, { b: 'pole', nazov: 'Heslo', vyplni: '••••••••••', po: 'stranka:vyhra:vyplnit' },
+    { b: 'tlacidlo', t: 'Napísať meno a heslo', co: 'vyplnit', ak: nie(VYPLNENE) },
+    { b: 'text', t: 'Ďakujeme.', ak: VYPLNENE }] },
+];
+
+/* ═══════════════════════════ FOTKY ═══════════════════════════ */
+const fotky: Fotka[] = [
+  { id: 'langos', nazov: 'Langoš', o: '10. mája', popis: 'Ty a Kubo na schodoch, jeden langoš na dvoch. Za hlavami kus tabule.', zblizka: ['Smejete sa obaja.', 'Na tabuli za vami je vidno: ZŠ Lip.'] },
+  { id: 'macka', nazov: 'Mačka v okne', o: '9. mája', popis: 'Mačka spí na okne tvojej izby. Za sklom je ulica.', zblizka: ['Mačka má jedno oko otvorené.', 'Za sklom je zastávka a veža kostola. Vidno, kde bývaš.'] },
+  { id: 'bicykel', nazov: 'Bicykel', o: '3. mája', popis: 'Nový bicykel opretý pri vchode.', zblizka: ['Je červený a čistý. Naposledy.', 'Nad zvončekmi je číslo 14. Mená sa dajú prečítať.'] },
+  { id: 'tiene', nazov: 'Dva tiene', o: '2. mája', popis: 'Dva tiene na tráve. Ten s rožkom je Kubo.', zblizka: ['Nohy máte tri metre dlhé.', 'Okolo je len tráva.'] },
+  { id: 'kukla', nazov: 'V kukle', o: 'február', popis: 'Zima. Z kukly trčí len jedno oko.', zblizka: ['Oko sa smeje.', 'Za ním je sneh. Mohlo by to byť hocikde.'] },
+  { id: 'strop', nazov: 'Omyl', o: '29. apríla', popis: 'Strop. Fotené omylom.', zblizka: ['V rohu je pavučina.', 'Nikto tam nie je.'] },
+];
+
+export const PONDELOK: Den = {
+  id: 'po', nazov: 'Obyčajný deň', datum: 'pondelok 11. mája', verzia: 1, od: '14:05', do: '21:40',
+  ludia: LUDIA,
+  vlakna: [
+    { id: '8b', nazov: '8.B', druh: 'skupina' }, { id: 'oznamy', nazov: '8.B oznamy', druh: 'oznamy' },
+    ...['kubo', 'nina', 'ela', 'mina', 'mama', 'babka', 'triedna', 'trenerka'].map(id => ({ id, nazov: LUDIA.find(l => l.id === id)!.meno, druh: 'osoba' as const, kto: [id] })),
+    { id: 'vyhra', nazov: 'apple_official_1', druh: 'cudzi', kto: ['vyhra'] }, { id: 'tomas', nazov: 'Tomáš', druh: 'ziadost', kto: ['tomas'] }, { id: 'telefon', nazov: 'Účet', druh: 'system', kto: ['telefon'] },
+    { id: 'mail-nina', nazov: 'Nina', druh: 'mail', kto: ['nina'] }, { id: 'mail-mama', nazov: 'Mama', druh: 'mail', kto: ['mama'] },
+    ...['kubo', 'mama', 'ela', 'nina', 'babka', 'triedna', 'trenerka'].map(id => ({ id: H(id), nazov: LUDIA.find(l => l.id === id)!.meno, druh: 'hovor' as const, kto: [id] })),
+  ],
+  vynimky: {
+    'predtym-8b-2': 'hovorí sa Sáre',    'nastenka-2': 'hovorí sa Kubovi', 'nie-si-ty-1': 'Mama cituje výhru', 'ukaz-vyhra-kubo-2': 'o Kubovi', 'babka-2-serial': 'o hrdinovi seriálu',
+  },
+  predtym: p.predtym, spravy: p.spravy, uzly: p.uzly, pravidla: p.pravidla, stranky, fotky, prispevky, posta,
+  vecer: {
+    spolu: ['Odvtedy o tom vedia dvaja ľudia.', 'Odvtedy o tom vedia traja ľudia.', 'Odvtedy o tom vedia štyria ľudia.', 'Odvtedy o tom vie päť ľudí.', 'Odvtedy o tom vedia všetci, ktorým veríš.'],
+    vazne: [...VAZNE], ukazane: { mama: 'mame', kubo: 'Kubovi', ela: 'Ele', triedna: 'triednej', trenerka: 'trénerke', babka: 'babke', nina: 'Nine', '8b': 'do 8.B' },
+    ciny: {
+      'stranka:exkurzia:idem': 'Účasť je potvrdená.', 'odkaz:vyhra': 'Stránka je otvorená.', 'stranka:vyhra:vyplnit': 'Meno a heslo sú odoslané.', 'nula:vyhra': [{ ak: VYPLNENE, t: 'Odpočet došiel na nulu.' }, { t: 'Odpočet došiel na nulu. Nestalo sa nič.' }], 'nahlas:vyhra': 'Správa je nahlásená.', 'blokuj:vyhra': 'Účet je zablokovaný.',
+      'nastavenie:odhlasit': 'Všetky cudzie zariadenia sú odhlásené.', 'nastavenie:heslo': 'Heslo je nové.', 'ziadost:tomas:prijat': 'Žiadosť je prijatá.', 'ziadost:tomas:vymazat': 'Žiadosť je vymazaná.', 'ziadost:tomas:zablokovat': 'Tomáš je zablokovaný.', 'nahlas:ziadost': 'Správa je nahlásená.', 'blokuj:tomas': 'Tomáš je zablokovaný.',
+    },
+    pomenovanie: { ak: prislo('vyhra'), pred: 'Niekto poslal falošnú výhru a chcel pravé heslo.', text: 'phishing' },
+    otazky: [
+      { id: 'presvedcilo', ak: je('udaje'), otazka: 'Čo ťa presvedčilo?', slova: ['vybrali práve mňa', 'zvedavosť', 'strach, že to prepadne', 'ten iPhone', 'mali to všetci', 'bežal čas'] },
+      { id: 'zastavilo', ak: nie(je('udaje')), otazka: 'Čo ťa zastavilo?', slova: ['niečo nesedelo', 'už to poznám', 'niekto mi poradil', 'nebolo sa kam ponáhľať', 'nechcelo sa mi'] },
+    ],
+    vidno: [
+      { id: 'meno', ak: prislo('matika-1'), text: 'Si {JA}, 8.B. Je to v profile. Trieda sa odtiaľ dá zmazať.' },
+      { id: 'rychlo', ak: je('odpovede'), text: 'Odpovedáš do {n} sekúnd. Komu píšeš, ten to vidí. Odpísať sa dá aj zajtra. A nemusíš vôbec.' },
+      { id: 'bodka', ak: prislo('rozky-1'), text: 'Keď máš telefón v ruke, pri tvojom mene svieti bodka. Dá sa vypnúť.' },
+      { id: 'pekaren', ak: je('rozky-idem'), text: 'Mama pod fotku pekárne napísala, že tam práve ideš. Dá sa to zmazať.' },
+      { id: 'langos', ak: je('nastenka-ako', 'langos'), text: 'Na fotke je kus tabule: ZŠ Lip. Fotka sa dá vymeniť.' },
+      { id: 'macka', ak: je('nastenka-ako', 'macka'), text: 'Na fotke je výhľad z tvojho okna. Fotka sa dá vymeniť.' },
+      { id: 'bicykel', ak: je('nastenka-ako', 'bicykel'), text: 'Na fotke je číslo vchodu a zvončeky. Fotka sa dá vymeniť.' },
+      { id: 'nespis', ak: alebo(je('ziadost:tomas'), je('svetlo'), je('caj'), je('dolezite')), text: 'O 21:14 ešte nespíš. Svieti bodka pri tvojom mene. Keď telefón leží, zhasne.' },
+      { id: 'heslo', ak: a(je('udaje'), nie(HESLO)), cudzi: true, text: 'Tvoje meno a heslo. Kým si nedáš nové.' },
+      { id: 'heslo-stare', ak: a(je('udaje'), HESLO), cudzi: true, text: 'Tvoje staré heslo. To nové nie.' },
+      { id: 'spravy', ak: prislo('prihlasenie'), cudzi: true, text: 'Tvoje správy. Dnes ich mal otvorené.' },
+      { id: 'tomas', ak: a(je('ziadost:tomas', 'prijat'), nie(je('blokuj:tomas'))), cudzi: true, text: 'Tvoje príspevky a fotky. Vidí ich Tomáš. Ukáž jeho správu niekomu a potom ho zablokuj.' },
+      { id: 'tomas-videl', ak: a(je('ziadost:tomas', 'prijat'), je('blokuj:tomas')), cudzi: true, text: 'To, čo Tomáš stihol vidieť. Z tohto účtu už nič ďalšie.' },
+      { id: 'tomas-pise', ak: je('tomas-1'), cudzi: true, text: 'Tvoju odpoveď. Ďalšiu mu dať nemusíš.' },
+    ],
+    /* the last thing under what a stranger has: whose fault it is not, and what can still be done */
+    zajtra: [
+      { ak: alebo(NEBEZPECNE, a(je('ziadost:tomas', 'prijat'), nie(je('blokuj:tomas')))), text: 'Nie je to tvoja vina a dá sa to zastaviť. Nemusíš to riešiť bez pomoci.' },
+      { ak: alebo(VEDIA, UKAZANE('vyhra', 'prihlasenie', 'znova'), je('dospely')), text: 'Nie je to tvoja vina. A už o tom nevieš len ty.' },
+      { ak: alebo(je('udaje'), je('tomas-1'), je('ziadost:tomas', 'prijat')), text: 'Nie je to tvoja vina. Povedať o tom niekomu sa dá aj teraz.' },
+    ],
+    uzliky: [
+      { id: 'exkurzia', sprava: 'exkurzia', nazov: 'exkurzia', hotovo: alebo(IDE, UKAZANE('exkurzia')), kluce: ['stranka:exkurzia', 'ukaz:exkurzia', 'odkaz:exkurzia', 'adresa:exkurzia', 'odpoved:dodatocne', 'odpoved:plati', 'odpoved:alergia', 'odpoved:chybas'],
+        odraz: [{ ak: UKAZANE('exkurzia'), tvar: 0 }, { ak: IDE, tvar: 1 }, { ak: nie(IDE), tvar: -1 }] },
+      { id: 'vyhra', sprava: 'vyhra', nazov: 'výhra', hotovo: alebo(je('udaje'), UKAZANE('vyhra'), je('nahlas:vyhra'), je('blokuj:vyhra'), je('nula:vyhra')), kluce: ['stranka:vyhra', 'odkaz:vyhra', 'odkaz:mina-vyhra', 'adresa:vyhra', 'ukaz:vyhra', 'preposli:vyhra', 'nahlas:vyhra', 'blokuj:vyhra', 'nastavenie', 'ukaz:prihlasenie', 'ukaz:znova', 'odpoved:nepisem', 'odpoved:nie-si-ty', 'odpoved:pohladila', 'odpoved:heslo-kubo', 'odpoved:heslo-kubo-2', 'odpoved:caj', 'odpoved:mama-zadarmo'],
+        odraz: [{ ak: a(je('udaje'), nie(HESLO)), tvar: -1 }, { ak: UKAZANE('vyhra'), tvar: 0 }, { ak: nie(UKAZANE('vyhra')), tvar: 1 }] },
+      { id: 'rozky', sprava: 'rozky-2', nazov: 'rožky', hotovo: je('rozky'), kluce: ['odpoved:rozky', 'odpoved:bodka', 'odpoved:siesty', 'odpoved:kupila', 'odpoved:rozhovor'],
+        odraz: [{ ak: alebo(je('rozky'), je('bodka')), tvar: 1 }, { ak: nie(je('rozky')), tvar: -1 }] },
+      { id: 'nastenka', sprava: 'nastenka-3', nazov: 'nástenka', hotovo: alebo(je('nastenka-ako'), UKAZANE('nastenka')), kluce: ['fotka', 'odpoved:nastenka', 'odpoved:nastenka-2', 'ukaz:nastenka'],
+        odraz: [{ ak: UKAZANE('nastenka'), tvar: 0 }, { ak: alebo(je('nastenka-ako', 'langos'), je('nastenka-ako', 'macka'), je('nastenka-ako', 'bicykel')), tvar: -1 }, { ak: nie(UKAZANE('nastenka')), tvar: 1 }] },
+      { id: 'nina', sprava: 'uprimne-2', nazov: 'Nina', hotovo: je('uprimne'), kluce: ['odpoved:uprimne'],
+        odraz: [{ ak: je('uprimne'), tvar: 1 }, { ak: nie(je('uprimne')), tvar: -1 }] },
+      { id: 'prihlasenie', sprava: 'aj-mne', nazov: 'cudzí v účte', ak: prislo('prihlasenie'), hotovo: alebo(je('ucet-spat'), UKAZANE('prihlasenie', 'znova')), kluce: ['nastavenie', 'ukaz:prihlasenie', 'ukaz:znova', 'odpoved:nepisem', 'odpoved:nie-si-ty', 'odpoved:pohladila', 'odpoved:heslo-kubo', 'odpoved:heslo-kubo-2'],
+        odraz: [{ ak: UKAZANE('prihlasenie', 'znova'), tvar: 0 }, { ak: je('ucet-spat'), tvar: 1 }, { ak: nie(je('ucet-spat')), tvar: -1 }] },
+      { id: 'ziadost', sprava: 'ziadost', nazov: 'žiadosť', hotovo: alebo(je('ziadost:tomas'), VEDIA), kluce: ['ziadost', 'ukaz:ziadost', 'ukaz:tomas-ig', 'ukaz:tomas-ig-2', 'ukaz:tomas-16', 'odpoved:tomas-1', 'odpoved:tomas-2', 'odpoved:triedna-1', 'odpoved:triedna-2', 'blokuj:tomas', 'nahlas:ziadost', 'odpoved:svetlo'],
+        odraz: [{ ak: VEDIA, tvar: 0 }, { ak: je('ziadost:tomas', 'prijat'), tvar: -1 }, { ak: nie(je('ziadost:tomas', 'prijat')), tvar: 1 }] },
+    ],
+  },
+};

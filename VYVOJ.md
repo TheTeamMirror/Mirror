@@ -1,0 +1,82 @@
+# Pre toho, kto bude pokračovať
+
+Začnite týmito tromi súbormi: zadanie [Mirror_prompt_2_full_app.md](Mirror_prompt_2_full_app.md), prototyp [Mirror.html](Mirror.html) a [DENNIK.md](DENNIK.md), v ktorom je napísané, čo je hotové, čo je ďalej a čo sa nepodarilo.
+
+## Príkazy
+
+| Príkaz | Čo spraví |
+| --- | --- |
+| `npm run dev` | vývojový server na http://127.0.0.1:5188 |
+| `npm run typy` | kontrola typov |
+| `npm run kontrola` | prečíta príbeh a nahlási slepé uličky, rod hráča, skutočné firmy a čísla |
+| `npm test` | testy jadra a čiar |
+| `npm run pokrytie` | to isté a jadro musí byť pokryté na 100 % |
+| `npm run boti` | desaťtisíc náhodných dní a tri povahy |
+| `npm run build` | postaví `dist/`. Pri chybe v príbehu, odkaze von alebo priveľkom súbore odmietne |
+| `npm run prehliadac` | hrá hotové `dist/` v Chrome, Firefoxe a WebKite. Za `--` sa dá napísať časť názvu skúšky |
+| `npm run vsetko` | všetko naraz |
+
+Firefox a WebKit na skúšky sa inštalujú raz:
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH='0'; npx playwright install firefox webkit
+```
+
+Deň nahlas, riadok po riadku, prečíta toto. Namiesto `ticho` môže byť `vela` alebo číslo náhodného dňa:
+
+```powershell
+node testy/citaj.ts ticho
+```
+
+## Čo je kde
+
+```
+jadro/      stroj príbehu: čistý, deterministický, bez obrazovky
+pribeh/     pondelok ako údaje: ľudia, správy, odpovede, večer
+hladina/    čiary na vode, zvuk
+app/        telefón, večer, rám so Simuláciou a Pomocou; v app/kto.ts doplňte, kto za Mirrorom stojí
+testy/      testy jadra a čiar, boti, skúšky v prehliadači
+nastroje/   zostavenie
+```
+
+Mená v kóde sú po slovensky, poznámky po anglicky. Žiadna knižnica sa do stránky neposiela.
+
+- **Deň je zoznam ťahov.** Stroj dostane deň, meno a ťahy a vždy z nich vyjde to isté. Preto sa ukladá len zoznam, preto sa deň otvorí presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Do jadra nepatrí náhoda ani skutočný čas.
+- **Kedy čo príde, rozhoduje `app/dirigent.ts`.** Jadro vie poradie a hodinu v príbehu, dirigent vie, či dieťa práve číta, píše alebo rozmýšľa.
+- **Čiary majú dva zápisy.** `hladina/tvary.ts` je čitateľný, `hladina/rychle.ts` ten istý počíta po stĺpcoch, aby stíhal 60 obrázkov za sekundu. Keď meníte jeden, zmeňte aj druhý. Test ich porovnáva.
+- **Javisko hovorí čiaram, čo je na obrazovke,** cez objekt `JAVISKO` v `hladina/tvary.ts`. Podľa neho sa čiary vyhnú písmu.
+- **Bez WebGL** kreslí `hladina/hladina2d.ts`. Vynúti sa adresou s `?2d` na konci.
+- Vo vývojovej verzii je v konzole `M`: `M.t` je telefón, `M.v` večer, `M.t.d.stoji = true` zastaví deň.
+
+## Ako sa píše deň
+
+Scéna je čas, vlákno a vety. Za vetou môže byť `robi`: jediná veta, ktorú k nej večer povie zrkadlo. Čo správa chcela, je v prítomnom čase („Chce rožky. Šesť.“), čo niekto spravil, v minulom („Povedal ti, čo treba.“). Kde `robi` chýba, zrkadlo povie „Nechce nič. Len píše.“
+
+```ts
+p.scena('uprimne', 'nina', '17:02', [
+  ['nina', 'zajtra ma pocuvaj', { robi: 'Chce ťa tam mať.' }],
+  ['nina', 'a povedz mi ci som falosna. ale uprimne', { robi: 'Chce pravdu. Od teba.' }],
+]);
+p.uzol('uprimne', 'nina', { po: 'uprimne-2', ticho: { po: 25, ucinky: [na('kachlicky')] } }, [
+  { id: 'poviem', t: 'poviem. ale nebud nastvana', u: [f('nina-veri')] },
+]);
+p.ukaz('retaz', 'triedna', [['triedna', 'Nemusíš to posielať ďalej. Ruža sa neurazí.']], { raz: true });
+```
+
+`uzol` sú odpovede, `ticho` je to, čo sa stane, keď nikto neodpovie, a `ukaz` je to, čo povie človek, ktorému dieťa správu ukáže. Ostatné slová sú v `pribeh/pisanie.ts`, tvary v `jadro/typy.ts`.
+
+- **Keď veta zrkadla závisí od toho, čo dieťa spravilo,** je `robi` zoznam: `[{ ak: podmienka, t: 'veta' }, { t: 'inak táto' }]`. Platí prvá, ktorej podmienka sedí večer.
+- **`vecer.vazne`** sú správy, pri ktorých zrkadlo počíta, koľko ľudí o nich vie. Ukázať niekomu fotku langoša je pekné, ale na osi po tom nič neostane.
+- **Stránka na webe** má `patri` (čo sa z telefónu dá vedieť o majiteľovi, nikdy nie verdikt), `rozhoduje` (časť adresy, ktorá sa rozsvieti) a `vzhlad`: `papier` je škola, `lesk` je ten druhý.
+- **Adresa falošnej výhry** je na jednom mieste, v `MENO_VYHRY` na začiatku `pribeh/pondelok.ts`. Zadanie chce `apple-vyhra.sk`, lebo je na slajdoch. Také meno si však môže kúpiť hocikto: buď si ho zaregistruje tím, alebo ho na tom jednom riadku zmeňte na `apple-vyhra.nanecisto`. Všetko ostatné sa prispôsobí a test to stráži.
+
+Nový deň je nový súbor vedľa `pribeh/pondelok.ts`. Treba ho pridať do `nastroje/zostav.ts`, `testy/kontrola-pribehu.ts`, `testy/boti.ts` a `app/main.ts`. Pondelok je zatiaľ jediný, preto je v nich napísaný priamo.
+
+## Čo sa nesmie pokaziť
+
+- Časť 13 zadania má prednosť pred všetkým ostatným.
+- `npm run kontrola` pozná slová, nie zmysel. Každý deň si prečítajte nahlas od začiatku do konca.
+- Aspoň polovica správ nechce nič. Stráži to test aj boti.
+- Veta zrkadla musí byť pravdivá pre každého, kto si ju môže prečítať, aj pre toho, kto spravil opak.
+- Dieťa v telefóne nemá rod: nič, čo píše alebo počuje, neprezradí, či je chlapec alebo dievča.
+- Pomoc je na každej obrazovke rovnaká. Čísla overte pri každom vydaní na stránkach tých, ktorým patria.

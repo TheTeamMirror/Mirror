@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Mirror: Pozri sa na seba online</title>
+<meta name="description" content="Na týždeň dostaneš cudzí telefón. Príbeh pre žiakov od 10 do 15 rokov.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#000312">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000312'/%3E%3Cg fill='none' stroke='%2390A1B9' stroke-width='1.6'%3E%3Cpath d='M4 9h24M4 12.500h24M4 19.500h24M4 23h24'/%3E%3C/g%3E%3Cpath d='M4 16h24' stroke='%23E2E8F0' stroke-width='2.600'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="hladina" aria-hidden="true"></canvas>
+<div id="ram"></div>
+<main id="obsah"></main>
+<noscript><p style="color:#E2E8F0;font:1.2rem/1.5 system-ui;padding:2rem">Mirror potrebuje JavaScript. Ak sa ti deje niečo naozaj, zavolaj Linku detskej istoty: 116 111.</p></noscript>
+<!-- a double click on the page meant for a server: browsers do not let it load its own parts -->
+<script>if (location.protocol === 'file:' && document.querySelector('script[src]')) { document.body.style.background = '#000312'; document.body.insertAdjacentHTML('beforeend', '<p style="color:#E2E8F0;font:1.2rem/1.5 system-ui;padding:2rem">Tento súbor patrí na webový server. Dvojklikom sa otvára súbor vedľa neho: <a style="color:#fff" href="mirror.html">mirror.html</a></p>'); }</script>
+<script type="module" src="/app/main.ts"></script>
+</body>
+</html>

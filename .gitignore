@@ -1,0 +1,14 @@
+node_modules/
+dist/
+pokrytie/
+testy/snimky/
+*.log
+.DS_Store
+Thumbs.db
+
+# Zdrojové súbory tímu ostávajú v priečinku, do repozitára nejdú (22 MB). Na zostavenie aplikácie ich netreba.
+Mirror.pptx
+Mirror_scenar.pdf
+Scenar.odt
+Návrh tímu Mirror (Odpovede na otázky).docx
+~$*

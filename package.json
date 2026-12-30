@@ -1,0 +1,31 @@
+{
+  "name": "mirror",
+  "version": "2.0.0-g1",
+  "private": true,
+  "description": "Mirror: Pozri sa na seba online. Na deň dostaneš cudzí telefón.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node nastroje/zostav.ts",
+    "preview": "vite preview",
+    "typy": "tsc --noEmit",
+    "test": "vitest run",
+    "pokrytie": "vitest run --coverage",
+    "kontrola": "node testy/kontrola-pribehu.ts",
+    "boti": "node testy/boti.ts",
+    "prehliadac": "node testy/prehliadac/vsetko.ts",
+    "vsetko": "npm run typy && npm run kontrola && npm run pokrytie && npm run boti && npm run build && npm run prehliadac"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
