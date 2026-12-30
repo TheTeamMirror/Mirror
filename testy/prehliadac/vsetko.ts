@@ -21,6 +21,15 @@ const vidno = (s: Strana, t: string): Locator => s.locator('.sprava .bub > span:
 const naBublinu = async (b: Locator): Promise<void> => { const r = (await b.boundingBox())!; await b.click({ position: { x: r.width / 2, y: Math.max(2, r.height * .05) } }); };
 const kluc = (s: Strana, k: string, n = 1): Promise<void> => (async () => { for (let i = 0; i < n; i++) await s.keyboard.press(k); })();
 const druh = (s: Strana): Promise<string> => s.evaluate(() => { const v = document.querySelector<HTMLElement>('.vecer'); return v ? `vecer:${v.dataset.krok}` : document.querySelector('.telefon') ? 'telefon' : 'prvy'; });
+/* the way on in the evening. Where nothing moves, what a stranger has is a second page of the same scene; it must say at once that nobody is to blame, and who can help */
+async function dalej(s: Strana): Promise<void> {
+  const k = (await druh(s)).slice(6), druha = await s.locator('.vidno-cudzie[hidden]').count(), tl = s.locator('.vecer-dole .tl').last(); await tl.click();
+  if (druha) {
+    await s.po('.vidno-cudzie h2'); const [prva, pomoc, vina, zamer] = await s.evaluate(() => { const r = document.querySelector('.vidno-druhy button')!.getBoundingClientRect(); return [document.querySelector('.vidno-hlava')!.checkVisibility(), r.top > 0 && r.bottom < innerHeight, /Nie\sje\sto\stvoja\svina/.test(document.querySelector('.vidno-druhy')!.textContent!), !!document.activeElement?.closest('.vidno-druhy')]; });
+    tvrd(!prva && pomoc && vina && zamer, `druhá strana v „vidno“: prvá ostala ${prva}, pomoc na obrazovke ${pomoc}, vina ${vina}, zameranie ${zamer}`); await tl.click();
+  }
+  await s.waitForFunction(q => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== q, k);
+}
 const pocka = async (s: Strana, f: () => boolean, co: string, ms = 20000): Promise<void> => { await s.waitForFunction(f, null, { timeout: ms, polling: 60 }).catch(() => { throw new Error(`nedočkal sa: ${co}`); }); };
 
 /* what the eye would catch at once: a page that scrolls sideways, a button outside the screen, a word cut in half, letters too small,
@@ -65,7 +74,7 @@ const TESTY: Test[] = [
     for (const a of ['Prúd', 'Fotky', 'Pošta', 'Web', 'Hovory', 'Nastavenia', 'Správy']) { await s.locator('.dole button', { hasText: 'Plocha' }).first().click(); await s.locator('.struna', { hasText: a }).first().click(); await s.po('.obraz:not(.odchod) h2'); }
     await pocka(s, () => !!document.querySelector('.telefon.stisene'), '21:40', 40000); await s.tempo(1); await s.locator('.telefon .poloz').first().click(); await s.tempo(6); await s.po('.os-dna', 15000);
     await s.locator('.os-vstup').focus(); await kluc(s, 'Home'); await s.po('.vecer-dole .hlavne', 9000); const kroky: string[] = [];
-    for (let i = 0; i < 6; i++) { const k = await druh(s); kroky.push(k.slice(6)); if (k === 'vecer:odraz') break; await s.locator('.vecer-dole .tl').last().click(); await s.waitForFunction(b => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== b, k.slice(6)); await s.spi(120); }
+    for (let i = 0; i < 6; i++) { const k = await druh(s); kroky.push(k.slice(6)); if (k === 'vecer:odraz') break; await dalej(s); await s.spi(120); }
     tvrd(kroky.at(-1) === 'odraz' && kroky.includes('vidno') && kroky.includes('spat'), `večer prešiel iba cez ${kroky.join(', ')}`); await s.po('.odraz-text h2'); void meno; return `prvá správa ${prva.toFixed(1)} s po mene; večer: ${kroky.join(' → ')}`;
   } },
 
@@ -138,10 +147,20 @@ const TESTY: Test[] = [
   } },
 
   { nazov: 'bez pohybu', ms: 45000, async f({ strana }) {
-    const s = await strana({ reducedMotion: 'reduce', save: ulozene(VECER, null, vecer('os')) }); await s.po('.os-pokoj'); await s.spi(300); const [a, b] = await s.evaluate(async () => { const v = (): string => { const c = document.querySelector<HTMLCanvasElement>('#hladina')!; return c.toDataURL().slice(-4000); }; const x = v(); await new Promise(o => setTimeout(o, 700)); return [x, v()]; }); tvrd(a === b, 'hladina sa hýbe, aj keď nemá');
+    const s = await strana({ velkost: [360, 640], reducedMotion: 'reduce', save: ulozene(VECER, null, vecer('os')) }), zle: string[] = []; await s.po('.os-pokoj'); await s.spi(300); const [a, b] = await s.evaluate(async () => { const v = (): string => { const c = document.querySelector<HTMLCanvasElement>('#hladina')!; return c.toDataURL().slice(-4000); }; const x = v(); await new Promise(o => setTimeout(o, 700)); return [x, v()]; }); tvrd(a === b, 'hladina sa hýbe, aj keď nemá');
     const bezi = await s.evaluate(() => document.getAnimations().filter(q => q.playState === 'running' && ((q.effect?.getComputedTiming().duration as number) ?? 0) > 100).length); tvrd(!bezi, `beží ${bezi} animácií`);
-    await s.locator('.os-prepinac button').nth(1).click(); await s.po('.os-pokoj .os-stlp.dno:not([hidden]) .os-rub'); const kroky = ['os']; for (let i = 0; i < 6; i++) { const k = (await druh(s)).slice(6); if (k === 'odraz') break; await s.locator('.vecer-dole .tl').last().click(); await s.waitForFunction(q => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== q, k); kroky.push((await druh(s)).slice(6)); }
-    tvrd(kroky.at(-1) === 'odraz', `skončil pri ${kroky.at(-1)}`); await s.locator('button', { hasText: 'Iná chvíľa' }).click(); await s.locator('.uzol').first().click(); await s.locator('.naostro').click(); await s.po('.telefon', 9000); await s.locator('.poloz').first().click(); await s.po('.kridla-obal .k-kus', 9000); return kroky.join(' → ');
+    await s.locator('.os-prepinac button').nth(1).click(); await s.po('.os-pokoj .os-stlp.dno:not([hidden]) .os-rub'); const kroky = ['os']; for (let i = 0; i < 6; i++) { const k = (await druh(s)).slice(6); if (k === 'odraz') break; await dalej(s); await s.spi(150); kroky.push((await druh(s)).slice(6)); zle.push(...(await pohlad(s)).map(x => `${kroky.at(-1)}: ${x}`)); }
+    tvrd(kroky.at(-1) === 'odraz', `skončil pri ${kroky.at(-1)}`); tvrd(!zle.length, zle.join('\n      ')); await s.locator('button', { hasText: 'Iná chvíľa' }).click(); await s.locator('.uzol').first().click(); await s.locator('.naostro').click(); await s.po('.telefon', 9000); await s.locator('.poloz').first().click(); await s.po('.kridla-obal .k-kus', 9000); return kroky.join(' → ');
+  } },
+
+  /* two versions in two wings: the words have room on every shape of screen, and a phone turned over in the middle of it loses none of them */
+  { nazov: 'dve krídla', ms: 50000, async f({ strana }) {
+    const von: string[] = []; await Promise.all(([[390, 844], [320, 568], [844, 390], [1366, 768]] as [number, number][]).map(async (velkost, i) => {
+      const s = await strana({ velkost, save: ulozene(VECER, null, vecer('spat', {}, true)) }), kde = velkost.join('×'), stoji = velkost[0] < 760 && velkost[1] > velkost[0]; await s.po('.uzol'); await s.spi(700); await s.locator('.uzol').nth(1).click(); await s.tempo(5); await s.po('.telefon', 15000); await s.tempo(1); await s.locator('.telefon .poloz').first().click(); await s.po('.k-nes.je', 15000); await s.spi(750);
+      const pozri = async (uzko: boolean): Promise<void> => { const x = await s.evaluate(() => { const o = document.querySelector('.kridla-obal')!, r = o.getBoundingClientRect(), k = [...o.querySelectorAll('.k-nes p,.k-nes b,.k-pod p')].map(e => e.getBoundingClientRect()); return { uzko: o.classList.contains('uzko'), slova: k.length, mimo: k.filter(q => q.left < 0 || q.right > innerWidth || q.top < r.top - 2 || q.bottom > r.bottom + 2).length }; }); tvrd(x.uzko === uzko && x.slova >= 3 && !x.mimo, `${kde}: ${JSON.stringify(x)}`); };
+      await pozri(stoji); if (!i) { await s.setViewportSize({ width: 844, height: 390 }); await s.spi(350); await pozri(false); await s.setViewportSize({ width: 390, height: 844 }); await s.spi(350); await pozri(true); }
+      await s.tempo(4); await s.po('.kridla-obal.cita', 15000); await pocka(s, () => [...document.querySelectorAll('.k-stlp')].every(x => x.querySelector('.k-kus')), `${kde}: obe verzie`, 15000); await s.locator('.kridla-obal h2').evaluate(e => (e.parentElement as HTMLElement).click()); await s.tempo(1); await s.spi(1900); const zle = await pohlad(s); tvrd(!zle.length, `${kde}: ${zle.join('\n      ')}`);
+      von.push(`${kde} ${(await s.locator('.k-stlp').evaluateAll(x => x.map(e => e.children.length))).join('/')}`); })); return `správ v dvoch verziách: ${von.sort().join(', ')}`;
   } },
 
   /* the watch over the network is itself watched: one request to another address must be noticed */
@@ -154,7 +173,7 @@ const TESTY: Test[] = [
     const von: string[] = []; await Promise.all([[ulozene(doMomentu('vyhra', { exkurzia: VERI.exkurzia }).vstupy, { a: 'plocha' }), ''], [ulozene(VECER, null, vecer('vidno')), 'vecer']].map(async ([save, k]) => { const s = await strana({ save, hodiny: false }); await s.po(k ? '.vecer' : '.struna'); await s.waitForFunction(() => [...document.fonts].length > 6 && [...document.fonts].every(f => f.status === 'loaded'), null, { timeout: 9000 }); await s.spi(300);
       s.on('request', q => { if (q.url().startsWith(url)) von.push(q.url().slice(url.length)); }); await s.context().setOffline(true);
       if (!k) for (let i = 0; i < 8; i++) { await s.locator('.struna').nth(i).click(); await s.spi(300); await s.locator('.dole button').first().click(); await s.po('.struna'); await s.spi(200); }
-      else for (let i = 0; i < 6 && await druh(s) !== 'vecer:odraz'; i++) { const teraz = await druh(s); await s.locator('.vecer-dole .tl').last().click(); await s.waitForFunction(q => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== q, teraz.slice(6)); await s.spi(700); }
+      else for (let i = 0; i < 6 && await druh(s) !== 'vecer:odraz'; i++) { await dalej(s); await s.spi(700); }
       await s.getByRole('button', { name: 'Pomoc' }).first().click(); await s.po('.linky a'); })); tvrd(!von.length, `po odpojení si pýta ${[...new Set(von)].join(', ')}`); return 'telefón, večer aj Pomoc idú bez siete';
   } },
 

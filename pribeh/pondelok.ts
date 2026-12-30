@@ -746,7 +746,7 @@ export const PONDELOK: Den = {
       { id: 'tomas-videl', ak: a(je('ziadost:tomas', 'prijat'), je('blokuj:tomas')), cudzi: true, text: 'To, čo Tomáš stihol vidieť. Z tohto účtu už nič ďalšie.' },
       { id: 'tomas-pise', ak: je('tomas-1'), cudzi: true, text: 'Tvoju odpoveď. Ďalšiu mu dať nemusíš.' },
     ],
-    /* the last thing under what a stranger has: whose fault it is not, and what can still be done */
+    /* stands above what a stranger has: whose fault it is not, and what can still be done */
     zajtra: [
       { ak: alebo(NEBEZPECNE, a(je('ziadost:tomas', 'prijat'), nie(je('blokuj:tomas')))), text: 'Nie je to tvoja vina. A dá sa to zastaviť. Povedz to niekomu.' },
       { ak: alebo(VEDIA, UKAZANE('vyhra', 'prihlasenie', 'znova'), je('dospely')), text: 'Nie je to tvoja vina. A už o tom nevieš len ty.' },

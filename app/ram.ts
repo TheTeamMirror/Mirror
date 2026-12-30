@@ -35,11 +35,11 @@ export class Ram {
     const spolu = (...x: (string | HTMLElement)[]): HTMLElement => el('span', { style: 'white-space:nowrap' }, ...x);       // a comma never stands alone on the next line
     const pisat = el('div.pisat', null, el('p', null, 'Radšej písať? Čet: ', spolu(odkaz('www.ldi.sk'), ','), ' každý deň ', spolu('18:00 – 22:00')), el('p', null, 'E-mail: ', odkaz('116111@ldi.sk')));
     /* on a small screen the advice lies below the numbers, so the two reasons why somebody comes here are named right under them */
-    const cudzi = el('h2', { tabindex: -1 }, 'Keď ti píše niekto cudzí'), ucet = el('h2', { tabindex: -1 }, 'Keď ti niekto vzal účet'), kam = (h: HTMLElement, t: string): HTMLElement => el('button.tl.tiche', { type: 'button', onclick: () => { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }, t);
-    this.otvor('Pomoc', false, el('p.vrch', null, 'Deje sa niečo naozaj? Tu ti pomôžu skutoční ľudia. Nie je to tvoja vina.'),
+    const cudzi = el('h2', { tabindex: -1 }, 'Keď ti píše niekto cudzí'), ucet = el('h2', { tabindex: -1 }, 'Keď ti niekto ukradol účet'), kam = (h: HTMLElement, t: string): HTMLElement => el('button.tl.tiche', { type: 'button', onclick: () => { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }, t);
+    this.otvor('Pomoc', false, el('p.vrch', null, 'Deje sa ti niečo také naozaj? Tu ti pomôžu skutoční ľudia. Nie je to tvoja vina.'),
       el('ul.linky.tri', null, cislo('Linka detskej istoty', 'nonstop, bezplatne, anonymne', '116 111', pisat), cislo('Polícia', 'keď ti niekto ubližuje, vyhráža sa ti alebo ťa okradol, aj cez internet', '158'), cislo('Tiesňová linka', 'keď je niekto v nebezpečenstve práve teraz', '112')),
-      el('div.skoky', null, kam(cudzi, 'Píše mi niekto cudzí'), kam(ucet, 'Niekto mi vzal účet')),
-      el('div.stlpce', null, el('div', null, el('p', null, 'Volať sa dá aj vtedy, keď ti niekto vzal účet. Aj vtedy, keď ti píše niekto cudzí a je milý. Aj keď nevieš, či je to dosť vážne.'),
+      el('div.skoky', null, kam(cudzi, 'Píše mi niekto cudzí'), kam(ucet, 'Niekto mi ukradol účet')),
+      el('div.stlpce', null, el('div', null, el('p', null, 'Volať sa dá aj vtedy, keď ti niekto ukradol účet. Aj vtedy, keď ti píše niekto cudzí a je milý. Aj keď nevieš, či je to dosť vážne.'),
       el('p', null, 'Ak sa ti nechce volať, ukáž to niekomu, komu veríš. Stačí podať telefón a nemusíš hovoriť nič. Alebo len: „Potrebujem ti niečo ukázať.“'),
       cudzi, el('p', null, 'Nemusíš mu odpovedať. Ani vtedy, keď si už píšete dlho. Nič si tým nepokazíš. Nič mu neposielaj a nikam za ním nechoď. Správy nemaž, ukáž ich niekomu dospelému. Potom ho zablokuj.'),
       el('p', null, 'Ak už od teba niečo má, fotku alebo tajomstvo, nie je to tvoja vina a nie je neskoro. Nič ďalšie mu neposielaj. Keď sa vyhráža, nič mu neplať. Zavolaj ', spolu(el('a.web', { href: 'tel:116111', text: '116\u00a0111' }), '.'))),
@@ -52,7 +52,8 @@ export class Ram {
     const kroky = udaje.vstupy?.length ?? 0, slovo = kroky === 1 ? 'krok' : kroky > 1 && kroky < 5 ? 'kroky' : 'krokov';
     const vymaz = el('button.tl.tiche', { type: 'button', disabled: !s, onclick: () => { this.zavri(false); this.o.vymaz(); } }, 'Vymazať všetko');
     this.otvor('Simulácia', true, el('div.stlpce', null, el('div', null, el('p.vrch', null, 'Tento telefón nie je skutočný. Ľudia, škola, správy aj stránky v ňom sú vymyslené.'),
-      el('p', null, 'Firma Apple nemá s Mirrorom nič spoločné.'),
+      el('p', null, 'Ak sa niekto alebo niečo volá rovnako, je to náhoda. Firma Apple nemá s Mirrorom nič spoločné.'),
+      el('p', null, 'Adresy z príbehu nepíš do skutočného prehliadača. Môžu patriť hocikomu.'),
       el('p', null, 'Nič, čo v ňom spravíš, sa nikomu nepošle. Mirror nechce tvoje meno, vek ani účet a nič neposiela na internet.'),
       el('p', null, 'Je to prvá verzia. S deťmi v škole ju zatiaľ nikto nevyskúšal.'), KTO.meno ? el('p', null, `Kto za tým stojí: ${KTO.meno}`, KTO.kontakt ? `, ${KTO.kontakt}` : '') : null),
       el('div', null, el('h2', null, 'Čo o tebe Mirror vie'),
