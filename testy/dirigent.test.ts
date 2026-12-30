@@ -1,0 +1,45 @@
+/* The conductor decides when things land. Whoever has been asked answers at once; only a new scene waits for the child. */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PONDELOK } from '../pribeh/pondelok.ts';
+import { Hra } from '../app/hra.ts';
+import { Dirigent } from '../app/dirigent.ts';
+import { LUDIA } from './bot.ts';
+import type { Udalost } from '../jadro/typy.ts';
+
+beforeEach(() => { vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] }); vi.stubGlobal('window', globalThis); vi.stubGlobal('document', { hidden: false }); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+/* The day up to a message (`cestou`: what the child does right after some of them), then a conductor over a phone without a screen */
+function telefon(po: string, cestou: Record<string, Udalost[]> = {}) {
+  const h = new Hra(PONDELOK, 'Miki'); let je = false;
+  while (!je) for (const d of h.urob({ u: 'dalej' })) if (d.d === 'prislo') { for (const e of cestou[d.zapis.id] ?? []) h.urob(e); je ||= d.zapis.id === po; }
+  const oci = { otvorene: null as string | null, mysli: false }, prislo: { id: string; vlakno: string; ms: number }[] = []; let od = 0;
+  h.pocuvaj(deje => { for (const d of deje) if (d.d === 'prislo') prislo.push({ id: d.zapis.id, vlakno: d.zapis.vlakno, ms: performance.now() - od }); });
+  const d = new Dirigent(h, { mysli: () => oci.mysli, vRozhovore: () => oci.otvorene, inde: () => false, pise: () => {}, plynie: () => {} }); d.spusti();
+  return { h, oci, prislo, urob(e: Udalost) { d.cinnost(); prislo.length = 0; od = performance.now(); return h.urob(e); }, cas(ms: number) { vi.advanceTimersByTime(ms); } };
+}
+const ODPOVEDE = (vlakno: string, prislo: { vlakno: string; ms: number }[]): number[] => prislo.filter(p => p.vlakno === vlakno).map((p, i, a) => p.ms - (a[i - 1]?.ms ?? 0));
+const VYPLN: Udalost[] = [{ u: 'urob', co: 'odkaz:vyhra' }, { u: 'urob', co: 'stranka:vyhra:vyplnit' }];
+
+describe('kto dostane otázku, odpovie hneď', () => {
+  /* in every one of these threads something old is still waiting for an answer */
+  for (const komu of LUDIA) for (const [kedy, po, cestou] of [['po obyčajnom dni', 'svetlo-1', {}], ['po čaji', 'caj', { vyhra: VYPLN }]] as const) it(`Tomáš ukázaný: ${komu}, ${kedy}`, () => {
+    const t = telefon(po, cestou); t.oci.otvorene = komu; t.urob({ u: 'otvor', vlakno: komu }); t.urob({ u: 'ukaz', sprava: 'ziadost', komu }); t.cas(12000);
+    const o = ODPOVEDE(komu, t.prislo); expect(o.length).toBeGreaterThan(komu === 'mama' ? 1 : 0); for (const ms of o.slice(0, 2)) expect(ms).toBeLessThan(3000);
+  });
+  it('aj keď je otvorená ďalšia otázka, ktorá príde po odpovedi', () => {
+    const t = telefon('si-to-ty', { vyhra: VYPLN, 'aj-mne': [{ u: 'urob', co: 'nastavenie:heslo' }, { u: 'urob', co: 'nastavenie:odhlasit' }] }); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' });
+    t.urob({ u: 'odpoved', uzol: 'heslo-kubo', odpoved: 'nacasovanie', za: 4 }); t.cas(8000); const o = ODPOVEDE('kubo', t.prislo); expect(o.length).toBe(2); for (const ms of o) expect(ms).toBeLessThan(3000);
+  });
+});
+
+describe('nová scéna čaká na dieťa', () => {
+  const PRED = { 'rezen-2': [] as Udalost[] };
+  it('najdlhšie, keď je pred ním otvorená otázka', () => { const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(12500); expect(t.prislo).toEqual([]); t.cas(2000); expect(t.prislo.length).toBeGreaterThan(0); });
+  it('kratšie, keď otázku prešlo a ukázalo tam niečo iné', () => {
+    const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.urob({ u: 'ukaz', sprava: 'zosit', komu: 'kubo' }); t.cas(12500);
+    expect(t.prislo.map(p => p.id)).toContain('rezen-nic');
+  });
+  it('a kým dieťa niečo vyberá, deň stojí', () => { const t = telefon('rezen-2', PRED); t.oci.mysli = true; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(60000); expect(t.prislo).toEqual([]); });
+  it('dieťa, ktoré stále niečo robí, nikto neruší', () => { const t = telefon('rezen-2', PRED); for (let i = 0; i < 20; i++) { t.urob({ u: 'otvor', vlakno: i % 2 ? 'kubo' : '8b' }); t.cas(3000); } expect(t.prislo).toEqual([]); });
+});

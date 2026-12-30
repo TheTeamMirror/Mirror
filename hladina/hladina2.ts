@@ -46,8 +46,8 @@ export class Hladina2 implements Kreslic {
   constructor(cv: HTMLCanvasElement) {
     const g = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true }); if (!g) throw Error('webgl2');   // none, or only pretended by the processor: the caller takes the 2D class
     this.cv = cv; this.g = g; this.p = this.priprav(); this.size();
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.strata = true; });
-    cv.addEventListener('webglcontextrestored', () => { this.U = {}; this.p = this.priprav(); this.strata = false; this.size(); this.kresli(); });
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.strata = true; cv.style.visibility = 'hidden'; });       // without a context it would be a black hole in the water
+    cv.addEventListener('webglcontextrestored', () => { this.U = {}; this.p = this.priprav(); this.strata = false; this.size(); this.kresli(); cv.style.visibility = ''; });
   }
   priprav(): WebGLProgram {
     const g = this.g, sh = (t: number, x: string): WebGLShader => { const h = g.createShader(t)!; g.shaderSource(h, x); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(h) ?? 'shader'); return h; };

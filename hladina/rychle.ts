@@ -102,7 +102,7 @@ export const RYCHLE: { [K in MenoTvaru]?: Cele } = {
     const O = J.kridla, z = zlozene(), w = (1 - .05 * (1 + Math.sin(t * 1.1))) * 1.12 * O.sirka; for (let j = 0; j < M; j++) { const b = w * (V[j] > .5 ? O.l : O.p); oko(j, b, kus); sir[j] = BFX[j] * (V[j] > .5 ? -b : b); mensie[j] = kus[0]; odkial[j] = kus[1]; hustejsie[j] = kus[2]; }
     for (let i = 0, n = 0; i < N; i++) {
       const u = i / (N - 1), S = (.03 + (i === 24 ? mix(1, u, z) : u) * .46) * O.s, dnu = S < O.okoS, a = i === 24 ? 1 : z;
-      for (let j = 0; j < M; j++, n += 4) { const h = dnu ? S * mensie[j] : odkial[j] + (S - O.okoS) * hustejsie[j], bok = sir[j] * h, dl = BFY[j] * h; P[n] = O.lezi ? (O.x + dl) * O.uzke : O.x + bok; P[n + 1] = O.y + (O.lezi ? bok : dl); P[n + 3] = a; }
+      for (let j = 0; j < M; j++, n += 4) { const h = dnu ? S * mensie[j] : odkial[j] + (S - O.okoS) * hustejsie[j], bok = sir[j] * h, dl = BFY[j] * h; P[n] = O.x + bok; P[n + 1] = O.y + dl; P[n + 3] = a; }
     }
   },
 };

@@ -12,7 +12,7 @@ function javisko(seed: number): void {
   J.os = nah(-.3, .3); kus(J.zaves, -.5, .5); if (seed % 2) J.zaves.fill(J.os, 0, 40); J.nepokoj = nah(); J.polka = nah(.3, .9);
   kus(J.silueta, 0, 1); J.siluetaX = nah(-.3, .3); J.siluetaY = nah(-.1, .1); J.siluetaS = nah(.6, 1.2);
   Object.assign(J.vrkoc, { x: nah(-.8, 0), y: nah(-.4, .1), dl: nah(.8, 1.7), sirka: nah(.05, .15), zvislo: seed % 2 === 0, uzly: seed % 3 ? [.08, .21, .4, .66, .9].slice(0, 1 + seed % 5) : [] }); J.vrkoc.sila.fill(0); if (seed % 4 === 1) J.vrkoc.sila[1] = nah();
-  Object.assign(J.kridla, { l: nah(), p: nah(), s: nah(.6, 1.2), x: nah(-.2, .2), y: nah(-.2, .2), sirka: nah(.6, 1), lezi: seed % 2 === 1, oko: seed % 3 ? nah() : 0, okoA: nah(.08, .2), okoB: nah(.05, .12) }); pripravOko(nah(.08, .3), nah(-.2, .1)); J.hlavicka = seed % 2 ? nah(-.4, -.2) : null; Object.assign(J.odraz, { s: nah(.5, 1.2), x: nah(-.2, .2), y: nah(-.2, .2) });
+  Object.assign(J.kridla, { l: nah(), p: nah(), s: nah(.6, 1.2), x: nah(-.2, .2), y: nah(-.2, .2), sirka: nah(.6, 1), oko: seed % 3 ? nah() : 0, okoA: nah(.08, .2), okoB: nah(.05, .12) }); pripravOko(nah(.08, .3), nah(-.2, .1)); J.hlavicka = seed % 2 ? nah(-.4, -.2) : null; Object.assign(J.odraz, { s: nah(.5, 1.2), x: nah(-.2, .2), y: nah(-.2, .2) });
   pripravOdraz(Array.from({ length: seed % 7 }, () => Math.round(nah(-1, 1))));
 }
 describe('čiary po stĺpcoch sú tie isté ako po bodoch', () => {
@@ -27,7 +27,7 @@ describe('slová v krídle', () => {
   /* a wing as on a computer and as on a phone, words of two sizes, at rest and in the middle of a beat */
   const KDE = [{ s: .76, sirka: 1.25, x: .3, y: -.19, a: .19, b: .075 }, { s: .76, sirka: 1.25, x: .3, y: -.19, a: .12, b: .05 }, { s: .48, sirka: 1.05, x: .15, y: .01, a: .09, b: .19 }, { s: .47, sirka: 1.33, x: .175, y: -.036, a: .135, b: .19 }];
   for (const [n, q] of KDE.entries()) for (const l of [1, .87]) for (const t of [1.4, 4.3]) it(`čiary ich obídu a nikde sa nedotknú (${n}, ${l}, ${t})`, () => {
-    Object.assign(J.kridla, { l, p: l, s: q.s, x: 0, y: 0, sirka: q.sirka, lezi: false, oko: 1, okoA: q.a, okoB: q.b }); pripravOko(q.x, q.y); RYCHLE.wings!(t, P);
+    Object.assign(J.kridla, { l, p: l, s: q.s, x: 0, y: 0, sirka: q.sirka, oko: 1, okoA: q.a, okoB: q.b }); pripravOko(q.x, q.y); RYCHLE.wings!(t, P);
     for (const i of cary) for (let j = 0; j < M - 1; j++) for (let f = 0; f < 1; f += .125) {                                  // also between two points of a line
       const o = (i * M + j) * 4, x = Math.abs(P[o] + (P[o + 4] - P[o]) * f), y = P[o + 1] + (P[o + 5] - P[o + 1]) * f; expect(((x - q.x) / q.a) ** 2 + ((y - q.y) / q.b) ** 2, `čiara ${i}, stĺpec ${j}`).toBeGreaterThan(.96);
     }

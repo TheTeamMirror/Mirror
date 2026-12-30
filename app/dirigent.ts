@@ -40,19 +40,24 @@ export class Dirigent {
   }
   /* how many milliseconds until the next thing, and whether it belongs to what is already going on */
   private treba(p: Planovane): [number, boolean] {
-    const { stav, den } = this.h, blizko = p.o - stav.cas < BURST;
+    const { stav } = this.h, blizko = p.o - stav.cas < BURST;
     if (stav.polozeny) return this.lezi === 1 ? [1500, true] : blizko && p.druh === 'sprava' ? [1100, true] : [Infinity, false];
     if (p.druh === 'nula') return [this.odpocty.get(p.id) ? 1e9 : 0, true];     // real seconds, and only a manipulator has them
     if (this.navrat && !this.o.mysli()) return [1300, true];
     if (p.druh === 'ticho') return blizko ? [600, true] : [this.pokoj(), false];
-    const m = this.h.sprava(p.id), v = this.o.vRozhovore(), otazka = !!v && v === m.vlakno && !!stav.uzly[v] && !den.uzly.find(u => u.id === stav.uzly[v])?.volny;
-    if (m.cez || (blizko && !otazka)) return [m.pauza ?? PISE([...m.text].length), true];
+    const m = this.h.sprava(p.id);
+    if (m.cez || (blizko && (p.prv || this.o.vRozhovore() !== m.vlakno || !this.otazka()))) return [m.pauza ?? PISE([...m.text].length), true];
     return [this.pokoj(), false];
+  }
+  /* a question in front of the child: asked in the conversation that is open, and nothing said or shown there since. An answer on its way never waits for it */
+  private otazka(): boolean {
+    const { stav, den } = this.h, v = this.o.vRozhovore(), u = v ? den.uzly.find(x => x.id === stav.uzly[v]) : undefined; if (!u || u.volny) return false;
+    const r = stav.zaznam.filter(z => z.vlakno === v), ja = r.map(z => z.od).lastIndexOf('ja'); return ja < (u.po ? r.findIndex(z => z.id === u.po) : r.length - 1);
   }
   /* the quiet a new scene waits for: longest while a question is open in front of the child */
   private pokoj(): number {
-    if (this.o.mysli()) { this.naposledy = performance.now(); return 13000; } const v = this.o.vRozhovore(), { stav, den } = this.h;
-    if (v && stav.uzly[v]) return 13000; if (this.o.inde()) return 11000; return this.h.neprecitane(...den.vlakna.map(x => x.id)) ? 9000 : 5200;
+    if (this.o.mysli()) { this.naposledy = performance.now(); return 13000; }
+    if (this.otazka()) return 13000; if (this.o.inde()) return 11000; return this.h.neprecitane(...this.h.den.vlakna.map(x => x.id)) ? 9000 : 5200;
   }
   private ukazPisanie(id: string | null): void {
     if ((id ?? '') === this.pisane) return; this.pisane = id ?? ''; const m = id ? this.h.sprava(id) : null;

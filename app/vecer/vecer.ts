@@ -20,16 +20,16 @@ export interface Okolie {
   pamat: { krok: KrokVecera; odpovede: Record<string, string>; naostro: boolean };
   uloz(): void; odznova(): void; vymaz(): void; pomoc(): void; telefon(t: Telefon | null): void;            // Späť borrows a phone for a while; the frame must know about it
 }
-/* dalej: what the button at the bottom says; null when the scene has none */
-export interface Scena { el: HTMLElement; dalej: string | null; ohnisko?(): HTMLElement | null; rozmer?(): void; zrus?(): void }
+/* dalej: what the button at the bottom says; null when the scene has none. este: the scene has one more page of its own and has just turned to it */
+export interface Scena { el: HTMLElement; dalej: string | null; este?(): boolean; ohnisko?(): HTMLElement | null; rozmer?(): void; zrus?(): void }
 
 const SCENY: Record<KrokVecera, (v: Vecer) => Scena> = { os: scenaOsi, vidno: scenaVidno, slovo: scenaSlova, otazka: scenaOtazky, spat: scenaSpat, odraz: scenaOdrazu };
 
 export class Vecer {
   el = el('section.vecer', { 'aria-label': 'Večer' }); o: Okolie; scena: Scena | null = null; tl: HTMLButtonElement; tl2: HTMLButtonElement; dole: HTMLElement; private f2: () => void = () => {}; hlas = el('div.len-citac', { role: 'status', 'aria-live': 'polite' });
   constructor(o: Okolie, kam: HTMLElement) {
-    this.o = o; this.tl = el('button.tl.druhe', { type: 'button', onclick: () => { o.zv.tuk(); this.dalsi(); } }, 'Ďalej'); this.tl2 = el('button.tl.tiche', { type: 'button', hidden: true, onclick: () => { o.zv.tuk(); this.f2(); } }); this.dole = el('div.vecer-dole', null, this.tl2, this.tl); this.el.append(this.dole, this.hlas); kam.append(this.el);
-    let i = 0; addEventListener('resize', () => { clearTimeout(i); i = window.setTimeout(() => this.scena?.rozmer?.(), 90); });
+    this.o = o; this.tl = el('button.tl.druhe', { type: 'button', onclick: () => { o.zv.tuk(); if (!this.scena?.este?.()) this.dalsi(); } }, 'Ďalej'); this.tl2 = el('button.tl.tiche', { type: 'button', hidden: true, onclick: () => { o.zv.tuk(); this.f2(); } }); this.dole = el('div.vecer-dole', null, this.tl2, this.tl); this.el.append(this.dole, this.hlas); kam.append(this.el);
+    let i = 0; addEventListener('resize', () => { clearTimeout(i); i = window.setTimeout(() => this.scena?.rozmer?.(), 90); }); document.fonts?.addEventListener?.('loadingdone', () => this.scena?.rozmer?.());      // opened again in the middle of the evening, the letters arrive after the scene
   }
   kroky(): KrokVecera[] { const { den, h } = this.o; return ['os', 'vidno', ...(slovo(den, h.stav) ? ['slovo' as const] : []), ...(otazka(den, h.stav) ? ['otazka' as const] : []), 'spat', 'odraz']; }
   dalsi(): void { const k = this.kroky(), i = k.indexOf(this.o.pamat.krok); if (i < k.length - 1) this.chod(k[i + 1]); }

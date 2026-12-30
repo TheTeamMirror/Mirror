@@ -11,7 +11,7 @@ export const LUDIA: Clovek[] = [
   { id: 'riso', meno: 'Rišo', kde: '8.B', kontakt: 'V kontaktoch od piatej triedy.', spolocne: 'Spoločné kontakty: 24.', fotky: 'Fotky sú jeho. Na všetkých je on.' },
   { id: 'mina', meno: 'Miňa', kde: '8.B', kontakt: 'V kontaktoch od druhej triedy.', spolocne: 'Spoločné kontakty: 26.', fotky: 'Jej fotky sú štyri. Ostatné niekto zdieľal pred ňou.' },
   { id: 'sara', meno: 'Sára', kde: '8.B', kontakt: 'V kontaktoch od prvej triedy.', spolocne: 'Spoločné kontakty: 26.', fotky: 'Rozvrhy, plagáty, zoznamy.' },
-  { id: 'marek', meno: 'Marek', kde: '8.B', kontakt: 'V kontaktoch od piatej triedy.', spolocne: 'Spoločné kontakty: 24.', fotky: 'Rovnaké ako Rišo, o deň neskôr.' },
+  { id: 'marek', meno: 'Marek', kde: '8.B', kontakt: 'V kontaktoch od piatej triedy.', spolocne: 'Spoločné kontakty: 24.', fotky: 'Rovnaké ako Rišove, o deň neskôr.' },
   { id: 'mama', meno: 'Mama', kde: 'mobil', kontakt: 'Prvý kontakt v tomto telefóne.', spolocne: 'Spoločné kontakty: 5.', fotky: 'Na profile je torta. Za ňou ona a ty.' },
   { id: 'babka', meno: 'Babka', kde: 'mobil', kontakt: 'V kontaktoch od Vianoc.', spolocne: 'Spoločné kontakty: 3.', fotky: 'Ruža. Tá istá, z troch strán.' },
   { id: 'triedna', meno: 'Mgr. Horváthová', kde: 'triedna učiteľka 8.B', kontakt: 'Overený účet školy.', spolocne: 'Spoločné kontakty: celá 8.B.', fotky: 'Fotka zo školskej stránky.' },

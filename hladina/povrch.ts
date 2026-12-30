@@ -29,7 +29,7 @@ export class Povrch {
     try { if (new URLSearchParams(location.search).has('2d')) throw Error('2d'); h = new Hladina2(cv); }
     catch { const c = cv.cloneNode() as HTMLCanvasElement; cv.replaceWith(c); h = new Hladina2D(c); this.dvaD = true; }
     this.h = h; h.paint(FARBY.klud); JAVISKO.zaves.fill(0);
-    addEventListener('resize', () => { this.h.size(); this.ozivni(); });
+    addEventListener('resize', () => { this.rozmer(); this.ozivni(); });
     if (!this.dvaD) h.cv.addEventListener('webglcontextlost', () => setTimeout(() => { if (this.h.strata) this.naDvaD(); }, 2500));
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { [this.h.mx, this.h.my] = this.h.zPixelov(e.clientX, e.clientY); this.ozivni(400); } }, { passive: true });
     if (!KLUD) requestAnimationFrame(t => this.snimka(t)); else h.kresli();
@@ -61,14 +61,16 @@ export class Povrch {
     this.n++; this.suma += dt; if (this.n < 120 && (this.suma < 1200 || this.suma < 55 * this.n)) return;
     const p = this.suma / this.n; this.n = this.suma = 0; if (p >= 55 && !this.dvaD) { if (++this.vlecie > 1) this.naDvaD(); return; } this.vlecie = 0; if (p < 22 || this.stupen > 2) return;
     /* a phone that saves its battery shows thirty frames a second whatever we do: what did not help is given back */
-    if (this.stupen > 1 && p > .9 * this.predtym) { this.stupen = 9; this.h.ostrost = 1; this.h.size(); return; }
-    this.predtym = p; this.stupen++; if (this.stupen === 1) document.documentElement.classList.add('bez-rozmazania'); else { this.h.ostrost = this.stupen === 2 ? .75 : .5; this.h.size(); }
+    if (this.stupen > 1 && p > .9 * this.predtym) { this.stupen = 9; this.rozmer(1); return; }
+    this.predtym = p; this.stupen++; if (this.stupen === 1) document.documentElement.classList.add('bez-rozmazania'); else this.rozmer(this.stupen === 2 ? .75 : .5);
   }
+  /* a canvas given a new size is empty, so it is drawn again before anybody can see it */
+  private rozmer(ostrost = this.h.ostrost): void { this.h.ostrost = ostrost; this.h.size(); this.h.kresli(); }
 
   /* The graphics card is missing, gone or only pretended: the plain canvas goes on from the same place, so nothing jumps. */
   private naDvaD(): void {
     const a = this.h as Hladina2, c = a.cv.cloneNode() as HTMLCanvasElement, b = new Hladina2D(c); for (const k of STAV) (b as unknown as Record<string, unknown>)[k] = a[k];
-    c.style.cssText = a.cv.style.cssText; a.cv.replaceWith(c); b.size(); this.h = b; this.dvaD = true; this.stupen = Math.min(this.stupen, 1); a.g.getExtension('WEBGL_lose_context')?.loseContext(); b.kresli();
+    c.style.cssText = a.cv.style.cssText; c.style.visibility = ''; a.cv.replaceWith(c); b.size(); this.h = b; this.dvaD = true; this.stupen = Math.min(this.stupen, 1); a.g.getExtension('WEBGL_lose_context')?.loseContext(); b.kresli();
   }
 
   /* a function called once per frame with the elapsed milliseconds, until it returns false */

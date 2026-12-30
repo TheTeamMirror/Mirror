@@ -28,8 +28,8 @@ export const JAVISKO = {
   ciele: new Float64Array(N), nepokoj: 1, polka: .5,             // where each line is going to lie, how much of the day is still to come, half the window
   silueta: new Float64Array(N), siluetaX: 0, siluetaY: 0, siluetaS: 1,
   vrkoc: { x: -.8, y: 0, dl: 1.6, sirka: .13, zvislo: false, uzly: [] as number[], svieti: -1, sila: new Float64Array(12) },
-  kridla: { l: 1, p: 1, s: 1, x: 0, y: 0, sirka: 1, lezi: false,  // how far each wing is open, and whether the butterfly lies on its side and how much narrower it then is
-    uzke: 1, oko: 0, okoS: .1, okoX: .2, okoY: 0, okoA: .1, okoB: .1 },      // the eye in a wing: how far it is open, the size of the outline it splits, where the words stand (away from the body, along it) and how large they are
+  kridla: { l: 1, p: 1, s: 1, x: 0, y: 0, sirka: 1,             // how far each wing is open
+    oko: 0, okoS: .1, okoX: .2, okoY: 0, okoA: .1, okoB: .1 },  // the eye in a wing: how far it is open, the size of the outline it splits, where the words stand (away from the body, along it) and how large they are
   odraz: { s: 1, x: 0, y: 0 },
   hustota: 1, hlavicka: null as number | null,                   // where a conversation has its head: Čiara 24 is the edge of the water under it
 };
@@ -65,11 +65,6 @@ for (let j = 0; j < M; j++) {
    the inner side, the others round the outer one. Both are only squeezed, so no line can cross another, and none can cross a letter.
    Written into `o`: how much smaller the inner ones are, where the outer ones begin, how much closer together they are. */
 const kladne = (x: number): number => (x + Math.sqrt(x * x + 1.6e-5)) / 2;
-/* how far from the middle of the screen a lying butterfly reaches, with an eye of this size open in each of its wings */
-export function rozpatie(okoA: number, okoB: number): number {
-  const K = J.kridla, { okoA: a, okoB: b, oko: k } = K, w = 1.12 * K.sirka; let naj = 0; K.okoA = okoA; K.okoB = okoB; K.oko = 1;
-  for (let j = 0; j < M; j++) { oko(j, w, OKO); naj = Math.max(naj, Math.abs(K.x + BFY[j] * (OKO[1] + (.49 * K.s - K.okoS) * OKO[2]))); } Object.assign(K, { okoA: a, okoB: b, oko: k }); return naj;
-}
 /* 1 while the wings are open. As they fold, Čiara 24 grows into the outermost outline and the others leave: what remains is one line. */
 export const zlozene = (): number => plynule(.04, .4, Math.max(J.kridla.l, J.kridla.p));
 export function oko(j: number, w: number, o: Float64Array): void {
@@ -135,7 +130,7 @@ export const F = {
     o[0] = x; o[1] = .04 + g * mix(.05, .42, u) * (s ? .95 : .8) + (s ? -.02 : .05); } },
   wings: { w: 1.1, mys: 0, a: (i: number, u: number) => every(i, 3) * mix(.7, .34, u), p(i: number, u: number, v: number, t: number, o: Bod) {
     const j = Math.round(v * (M - 1)), L = v > .5, K = J.kridla, z = zlozene(), c = i === 24, S = (.03 + (c ? mix(1, u, z) : u) * .46) * K.s, w = (1 - .05 * (1 + Math.sin(t * 1.1))) * 1.12 * K.sirka * (L ? K.l : K.p); oko(j, w, OKO); const h = S < K.okoS ? S * OKO[0] : OKO[1] + (S - K.okoS) * OKO[2], bok = (L ? -1 : 1) * BFX[j] * h * w, dl = BFY[j] * h;
-    if (K.lezi) { o[0] = (K.x + dl) * K.uzke; o[1] = K.y + bok } else { o[0] = K.x + bok; o[1] = K.y + dl } o[2] = c ? 1 : z; } },
+    o[0] = K.x + bok; o[1] = K.y + dl; o[2] = c ? 1 : z; } },
   odraz: { w: 1.2, a: (i: number, u: number) => every(i, 3) * mix(.75, .2, u), p(_i: number, u: number, v: number, t: number, o: Bod) {
     const j = Math.round(v * (M - 1)), h = v * TAU, R = .04 + u * .42, K = J.odraz;
     const r = R * (1 + OD.A[j] + OD.B[j] * u + OD.C[j]) * (1 + .012 * Math.sin(3 * h + u * 6 + t * .3));
