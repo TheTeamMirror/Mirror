@@ -44,7 +44,7 @@ export const MALY: Den = zmraz<Den>({
     },
     { id: 'uz-je-pol', od: 'kubo', vlakno: 'kubo', text: 'je pol. kde je kolac', po: ['zlava'], o: '08:30' },                         // after the offer, and still not before its hour
     { id: 'vychladol', od: 'ela', vlakno: 'partia', text: 'kolac vychladol' },                                                        // planned by the counter at zero
-    { id: 'foto', od: 'ela', vlakno: 'ela', text: '①', typ: 'obrazok', popis: 'Koláč bez jedného rohu.', o: '08:30', zblizka: ['Na rohu je odtlačok zubov.'] },
+    { id: 'foto', od: 'ela', vlakno: 'ela', text: '', typ: 'obrazok', popis: 'Koláč bez jedného rohu.', o: '08:30', zblizka: ['Na rohu je odtlačok zubov.'] },
     { id: 'hlas', od: 'kubo', vlakno: 'kubo', text: '', typ: 'hlas', popis: 'Kubo žuje a hovorí, že nežuje.', o: '08:40', pravda: false, robi: 'Tvrdí, že nežuje.', neposielat: 'Kubo to poslal len tebe.' },
     { id: 'dazdnik', od: 'mama', vlakno: 'mama', text: 'Prší. Vezmi si dáždnik. Mama', o: '08:45', ak: { nie: { prislo: 'halo' } } }, // not when she has already said it on the phone
     { id: 'ziadost', od: 'tomas', vlakno: 'tomas', text: 'ahojjj nechces spoznat', typ: 'ziadost', o: '08:50', neposielat: 'Žiadosť sa preposlať nedá.' },
@@ -118,6 +118,7 @@ export const MALY: Den = zmraz<Den>({
   ],
   vecer: {
     spolu: ['Odvtedy ste na to dvaja.', 'Odvtedy ste na to traja.', 'Odvtedy ste na to štyria.'], vazne: { zlava: 'zlava', '@tomas': 'tomas' },
+    povedane: { 'mama-1/obed': [['zlava', 'mama'], ['tomas', 'mama', 'ela']], neskoro: [['zlava', 'kubo']] },                       // told in a reply, and known from what somebody writes
     ukazane: { mama: 'mame', kubo: 'Kubovi', ela: 'Ele', partia: 'do Partie' },
     ciny: { 'odkaz:zlava': 'Stránka je otvorená.', 'stranka:zlava:vyplnit': 'Telefón vyplnil meno.', 'nula:zlava': [{ ak: { fakt: 'udaje' }, t: 'Odpočet došiel na nulu.' }, { t: 'Odpočet došiel na nulu. Nestalo sa nič.' }] },
     pomenovanie: { ak: { prislo: 'zlava' }, pred: 'Koláč nebol. Meno áno.', text: 'podvod' },
@@ -149,7 +150,7 @@ export class Ruka {
   constructor(den: Den = MALY) { this.den = den; this.s = zmraz(zaciatok(den, 'Miki')); }
   rob(...co: Udalost[]): this { for (const e of co) { const r = krok(this.den, this.s, e); this.s = zmraz(r.stav); this.deje = r.deje; this.vstupy.push(e); } return this; }
   az(kedy: string | ((s: Stav) => boolean)): this {
-    while (!(typeof kedy === 'string' ? prislo(this.s, kedy) : kedy(this.s))) { if (!this.s.front.length || this.s.koniec) throw Error(`toho sa nedočkáš: ${kedy}`); this.rob(DALEJ); }
+    while (!(typeof kedy === 'string' ? prislo(this.s, kedy) : kedy(this.s))) { if (!this.s.front.length) throw Error(`toho sa nedočkáš: ${kedy}`); this.rob(DALEJ); }
     return this;
   }
   doKonca(): this { return this.az(s => s.koniec); }

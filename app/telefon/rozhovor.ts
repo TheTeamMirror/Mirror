@@ -23,7 +23,7 @@ function zuz(bubliny: HTMLElement[]): void {
   for (const q of m) { q.b.style.width = `${q.w.toFixed(3)}em`; q.b.style.setProperty('text-wrap', 'wrap'); } for (const q of m.filter(q => q.b.offsetHeight > q.h)) q.b.removeAttribute('style');
 }
 
-export function rozhovor(t: Telefon, vlakno: string, trieda = false): Obraz {
+export function rozhovor(t: Telefon, vlakno: string, trieda = false, kde?: number): Obraz {
   const h = t.h, v = h.vlakno(vlakno), skupina = v.druh === 'skupina' || v.druh === 'oznamy', o = el('div.obraz');
   const zoznam = el('ol.spravy'), posuv = el('div.rozhovor', { role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': `Rozhovor: ${v.nazov}` }, zoznam), dolu = el('div.dolu');
   let pise: HTMLElement | null = null, pristalo = performance.now(), hra: (() => void) | null = null, casovac = 0;
@@ -53,9 +53,9 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false): Obraz {
   }
   function bublina(z: Zapis, typ?: string): HTMLElement {
     const ja = z.od === 'ja', b = el('div.bub'); if (!ja) b.append(skryte(`${h.osoba(z.od).meno}: `)); else b.append(skryte('Ty: '));
-    if (z.druh === 'citat' || z.druh === 'poslane') { const s = h.sprava(z.id); b.append(el('span.citat', null, el('small', { text: `${h.osoba(s.od).meno} · ${s.o ?? ''}`.replace(/ · $/, '') }), s.typ === 'obrazok' ? `① Obrázok: ${s.popis ?? ''}` : s.typ === 'hlas' ? 'hlasová správa' : h.t(s.text))); return b; }
+    if (z.druh === 'citat' || z.druh === 'poslane') { const s = h.sprava(z.id); b.append(el('span.citat', null, el('small', { text: `${h.osoba(s.od).meno} · ${s.o ?? ''}`.replace(/ · $/, '') }), s.typ === 'obrazok' ? `Obrázok: ${s.popis ?? ''}` : s.typ === 'hlas' ? 'hlasová správa' : h.t(s.text))); return b; }
     if (z.druh === 'fotka') { b.append(obrazok(z.id, h.text(z))); return b; }
-    if (typ === 'obrazok') { const s = h.sprava(z.id); b.append(obrazok(z.id, s.popis ?? '')); if (s.text && s.text !== '①') b.append(el('span', { text: s.text })); }
+    if (typ === 'obrazok') { const s = h.sprava(z.id); b.append(obrazok(z.id, s.popis ?? '')); if (s.text) b.append(el('span', { text: s.text })); }
     else if (typ === 'hlas') b.append(hlasovka(z));
     else {
       const text = sadzba(h.text(z)), a = ja ? null : ADRESA.exec(text);
@@ -67,7 +67,7 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false): Obraz {
     if (!ja) { const slova = [...b.children].filter(e => !e.classList.contains('len-citac'))[0]; slova.id = `s${z.n}`; b.prepend(el('button.drz', { type: 'button', 'aria-label': 'Čo s touto správou', 'aria-describedby': slova.id, 'aria-haspopup': 'dialog', tabindex: -1 })); drzanie(b, z); }
     return b;
   }
-  const obrazok = (id: string, slova: string): HTMLElement => el('span.obrazok', null, el('span', { svg: relief(id), style: 'padding:0' }), el('span', null, el('span', { 'aria-hidden': 'true', text: '① ', style: 'display:inline;padding:0' }), slova));
+  const obrazok = (id: string, slova: string): HTMLElement => el('span.obrazok', null, el('span', { svg: relief(id), style: 'padding:0' }), el('span', null, slova));
 
   /* seven seconds of humming; the place where one note did not come out can be seen as well as heard */
   function hlasovka(z: Zapis): HTMLElement {
@@ -112,7 +112,9 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false): Obraz {
   for (const z of h.vlakna(vlakno)) pridaj(z);
   if (!h.vlakna(vlakno).length) zoznam.append(el('li.stitok.prazdne', null, v.druh === 'oznamy' ? 'Zatiaľ bez oznamov.' : 'Dnes ešte nič.'));
   const zuzVsetky = (): void => zuz([...zoznam.querySelectorAll<HTMLElement>('.bub')]);
-  nakresliPole(); requestAnimationFrame(() => { zuzVsetky(); dole(true); }); let pri = true; posuv.addEventListener('scroll', () => { pri = posuv.scrollHeight - posuv.scrollTop - posuv.clientHeight < 60; }, { passive: true }); const ro = new ResizeObserver(() => { if (pri) dole(true); }); ro.observe(posuv); ro.observe(zoznam); tik();
+  /* it opens at the last message, and to somebody who comes back at the place they were reading */
+  let pri = true; const naKonci = (): boolean => posuv.scrollHeight - posuv.scrollTop - posuv.clientHeight < 60, otvor = (): void => { zuzVsetky(); if (kde == null) dole(true); else { posuv.scrollTop = kde; pri = naKonci(); } };
+  nakresliPole(); requestAnimationFrame(otvor); posuv.addEventListener('scroll', () => { pri = naKonci(); }, { passive: true }); const ro = new ResizeObserver(() => { if (pri) dole(true); }); ro.observe(posuv); ro.observe(zoznam); tik();
   /* what was measured before the typeface came was measured in another one: everything once more */
   if (!PISMO.every(q => document.fonts.check(q, ZNAKY))) void Promise.allSettled(PISMO.map(q => document.fonts.load(q, ZNAKY))).then(() => { zoznam.querySelectorAll('.bub').forEach(b => b.removeAttribute('style')); zuzVsetky(); if (pri) dole(true); });
 

@@ -19,8 +19,11 @@ const riadok = (vlavo: HTMLElement | null, nazov: string, pod: string, onclick: 
   return onclick ? el(`button.riadok${nove ? '.nove' : ''}`, { type: 'button', onclick }, d) : el('div.riadok', null, d);
 };
 const ikona = (s: string): HTMLElement => el('span', { svg: s, style: 'display:grid;place-items:center;width:2.5em' });
-/* a list that is drawn again keeps the finger where it was */
-const drzOhnisko = (kde: HTMLElement, f: () => void) => (): void => { const b = [...kde.querySelectorAll('button')], i = b.indexOf(document.activeElement as HTMLButtonElement); f(); if (i >= 0) kde.querySelectorAll('button')[Math.min(i, kde.querySelectorAll('button').length - 1)]?.focus({ preventScroll: true }); };
+/* a list that is drawn again keeps the keyboard on the same row, wherever the row has gone */
+const drzOhnisko = (kde: HTMLElement, f: () => void) => (): void => {
+  const vsetky = (): HTMLElement[] => [...kde.querySelectorAll('button')], meno = (q: HTMLElement): string => $('.text b', q)?.textContent ?? '', b = document.activeElement as HTMLElement, i = vsetky().indexOf(b), cele = b.textContent, kto = meno(b); f(); if (i < 0) return;
+  const n = vsetky(), r = n.find(q => q.textContent === cele) ?? n.find(q => kto && meno(q) === kto) ?? n[Math.min(i, n.length - 1)]; r?.focus({ preventScroll: true }); if (r?.matches(':focus-visible')) r.scrollIntoView({ block: 'nearest' });
+};
 const predtym = (t: Telefon, o: string): boolean => hm(o) <= t.h.stav.cas;
 
 /* ── Správy ── */
@@ -43,14 +46,17 @@ export function spravy(t: Telefon): Obraz {
 
 /* ── Prúd ── */
 export function prud(t: Telefon): Obraz {
-  const h = t.h, telo = el('div.telo', { tabindex: 0, role: 'region', 'aria-label': 'Príspevky' }); let kolko = -1;
+  const h = t.h, koniec = el('p.jemne.stred', null, 'To je všetko. Ďalej je už len včerajšok.'), telo = el('div.telo.prud', { tabindex: 0, role: 'region', 'aria-label': 'Príspevky' }, koniec), su = new Map<string, HTMLElement>();
   const obnov = (): void => {
-    const p = h.den.prispevky.filter(x => predtym(t, x.o) && plati(x.ak, h.stav)).reverse(); if (p.length === kolko) return; kolko = p.length;
-    telo.replaceChildren(...p.map(x => {
+    /* A new post comes on top. Whoever has read further down goes on reading: what they see does not move */
+    const p = h.den.prispevky.filter(x => predtym(t, x.o) && plati(x.ak, h.stav)), bolo = telo.scrollHeight, kde = telo.scrollTop;
+    for (const x of p.filter(x => !su.has(x.id))) {
       const paci = el('button.paci', { type: 'button', 'aria-pressed': String(!!h.stav.fakty[`paci:${x.id}`]), svg: IK.srdce, onclick: () => { t.z.tuk(.6); h.urob({ u: 'urob', co: `paci:${x.id}` }); paci.setAttribute('aria-pressed', String(!!h.stav.fakty[`paci:${x.id}`])); } }); paci.append('Páči sa mi');
-      return el('article.prispevok', null, el('button.kto', { type: 'button', onclick: () => profil(t, x.od) }, tvar(x.od, h.osoba(x.od).nikto), el('span', null, el('b', { text: h.osoba(x.od).meno, style: 'font-weight:600;display:block;line-height:1.25' }), el('small', { text: hm(x.o) < hm(h.den.od) ? 'dnes ráno' : x.o }))),
-        el('div.dlazdica', null, el('span', { svg: relief(x.id), style: 'padding:0' }), el('span', null, el('span', { 'aria-hidden': 'true', text: '① ' }), x.obraz)), x.t ? el('p.popis', null, h.t(x.t)) : null, paci, x.komentare.filter(k => plati(k.ak, h.stav)).map(k => el('p.koment', null, el('b', { text: (k.od === 'ja' ? h.meno : h.osoba(k.od).meno) + ' ' }), el('span', null, h.t(k.t)))), naStrune(x.id));
-    }), el('p.jemne.stred', null, 'To je všetko. Ďalej je už len včerajšok.'));
+      const e = el('article.prispevok', null, el('button.kto', { type: 'button', onclick: () => profil(t, x.od) }, tvar(x.od, h.osoba(x.od).nikto), el('span', null, el('b', { text: h.osoba(x.od).meno, style: 'font-weight:600;display:block;line-height:1.25' }), el('small', { text: hm(x.o) < hm(h.den.od) ? 'dnes ráno' : x.o }))),
+        el('div.dlazdica', null, el('span', { svg: relief(x.id), style: 'padding:0' }), el('span', null, x.obraz)), x.t ? el('p.popis', null, h.t(x.t)) : null, paci, x.komentare.filter(k => plati(k.ak, h.stav)).map(k => el('p.koment', null, el('b', { text: (k.od === 'ja' ? h.meno : h.osoba(k.od).meno) + ' ' }), el('span', null, h.t(k.t)))), naStrune(x.id));
+      telo.insertBefore(e, su.get(p[p.indexOf(x) - 1]?.id) ?? koniec); su.set(x.id, e);
+    }
+    if (kde > 8) telo.scrollTop = kde + telo.scrollHeight - bolo;
   };
   obnov(); return { el: obraz(t.hlava('Prúd'), telo), zmena: obnov };
 }
@@ -81,7 +87,7 @@ export function posta(t: Telefon, id?: string): Obraz {
   }
   const zoznam = el('div.riadky'); telo.append(zoznam);
   const obnov = (): void => zoznam.replaceChildren(...h.den.posta.filter(m => predtym(t, m.o) && plati(m.ak, h.stav)).reverse().map(m => riadok(null, m.od, h.t(m.predmet), () => { t.z.tuk(.7); t.chod({ a: 'posta', id: m.id }); }, m.kedy ?? m.o, !h.stav.fakty[`mail:${m.id}`] && hm(m.o) >= hm(h.den.od))));
-  obnov(); return { el: obraz(t.hlava('Pošta'), telo), zmena: obnov, ohnisko: () => $('.riadok', zoznam) };
+  obnov(); return { el: obraz(t.hlava('Pošta'), telo), zmena: drzOhnisko(zoznam, obnov), ohnisko: () => $('.riadok', zoznam) };
 }
 
 /* ── Web ── */

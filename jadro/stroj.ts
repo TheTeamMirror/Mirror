@@ -102,7 +102,8 @@ class Krok {
     this.s.front = [];
   }
   pristan(m: Sprava, p: Planovane): void {
-    if (m.typ === 'koniec') { this.s.koniec = true; this.deje.push({ d: 'koniec' }); return; }
+    /* the day is over: what the story had planned by the hour comes no more. Whoever is answering the child still does, however late it is */
+    if (m.typ === 'koniec') { this.s.koniec = true; this.s.front = this.s.front.filter(q => q.por >= this.den.spravy.length); this.deje.push({ d: 'koniec' }); return; }
     if (m.typ === 'pise') { this.ucinky(m.ucinky); this.deje.push({ d: 'pise', kto: m.od as Kto, vlakno: m.vlakno }); return; }
     const videne = this.s.otvorene === m.vlakno && !this.s.polozeny;
     const zapis = this.zapis({ druh: 'sprava', id: m.id, vlakno: m.vlakno, od: m.od }, videne);
@@ -151,7 +152,7 @@ export function krok(den: Den, stav: Stav, e: Udalost): { stav: Stav; deje: Dej[
   const nic = { stav, deje: [] as Dej[] }, x = index(den);
   const k = new Krok(den, stav), s = k.s; k.cin = e.u === 'odpoved' || e.u === 'ukaz' || e.u === 'preposli' || e.u === 'urob';
   switch (e.u) {
-    case 'dalej': if (!stav.front.length || stav.koniec) return nic; k.dalej(); break;
+    case 'dalej': if (!stav.front.length) return nic; k.dalej(); break;
     case 'poloz': if (stav.polozeny) return nic; s.polozeny = true; s.otvorene = null; k.pouzi('poloz'); break;
     case 'zdvihni': if (!stav.polozeny) return nic; s.polozeny = false; k.pouzi('zdvihni'); break;
     case 'otvor': {

@@ -32,7 +32,7 @@ export const tvar = (id: string, nikto = false, znacka: 'span' | 'button' = 'spa
 export class Telefon {
   el: HTMLElement; plocha = el('div.plocha'); oznamenia = el('div.oznamenia'); h: Hra; p: Povrch; z: Zvuk; j: Javisko; d: Dirigent;
   obraz: Obraz | null = null; kam: Kam = { a: 'plocha' }; vrstva: { el: HTMLElement; zavri(): void } | null = null; hlas = el('div.len-citac', { role: 'status', 'aria-live': 'polite' });
-  private ukazuje = -1e9; private nastupca: HTMLElement | null = null; private polozeny: HTMLElement | null = null; private stopHry: () => void; private stopJaviska: () => void; private hodiny: HTMLElement; private den: HTMLElement; private pisaneVo = ''; private odkial: Kam | null = null; priPolozeni?: () => boolean; priKonci?: () => void; priZvuku?: () => void; priChode?: (kam: Kam) => void; odchod = false; private dozvuk = 0;
+  private ukazuje = -1e9; private nastupca: HTMLElement | null = null; private polozeny: HTMLElement | null = null; private stopHry: () => void; private stopJaviska: () => void; private hodiny: HTMLElement; private den: HTMLElement; private pisaneVo = ''; private odkial: Kam | null = null; private miesta = new Map<string, number>(); priPolozeni?: () => boolean; priKonci?: () => void; priZvuku?: () => void; priChode?: (kam: Kam) => void; odchod = false; private dozvuk = 0;
 
   constructor(h: Hra, p: Povrch, z: Zvuk, j: Javisko) {
     this.h = h; this.p = p; this.z = z; this.j = j;
@@ -72,24 +72,27 @@ export class Telefon {
     const d = this.h.den, ma = (v: readonly { id: string }[], id?: string): boolean => !id || v.some(x => x.id === id);
     switch (k.a) { case 'vlakno': return ma(d.vlakna, k.id ?? '?'); case 'hovor': return ma(d.vlakna, `hovor-${k.kto}`); case 'fotky': return ma(d.fotky, k.id); case 'posta': return ma(d.posta, k.id); case 'web': return ma(d.stranky, k.id); default: return ['plocha', 'spravy', 'trieda', 'prud', 'hovory', 'nastavenia'].includes(k.a); }
   }
-  chod(kam: Kam, { ticho = false, spat = false, na = '' } = {}): void {
+  chod(kam: Kam, { ticho = false, spat = false, na = '', vrat = false } = {}): void {
     if (!this.je(kam)) kam = { a: 'plocha' };                                       // an old save may remember a place that the story no longer has
     this.zavriVrstvu(); this.odkial = spat && this.kam.a !== 'plocha' ? this.kam : null; if (this.kam.a === 'hovor' && kam.a !== 'hovor' && this.h.stav.fakty.hovor) this.h.urob({ u: 'urob', co: 'zavesit' });
-    const stary = this.obraz; stary?.zrus?.(); if (kam.a === 'trieda' && !kam.v) kam = { a: 'trieda', v: this.h.neprecitane('8b') || !this.h.neprecitane('oznamy') ? '8b' : 'oznamy' };
-    this.kam = kam; this.obraz = null; const novy = this.postav(kam);
+    const stary = this.obraz, citane = $('.rozhovor,.telo', stary?.el); if (citane) { const k = JSON.stringify(this.kam); if (citane.matches('.rozhovor') && citane.scrollHeight - citane.scrollTop - citane.clientHeight < 60) this.miesta.delete(k); else this.miesta.set(k, citane.scrollTop); } stary?.zrus?.(); if (kam.a === 'trieda' && !kam.v) kam = { a: 'trieda', v: this.h.neprecitane('8b') || !this.h.neprecitane('oznamy') ? '8b' : 'oznamy' };
+    /* one step back leads to where somebody was reading. Whoever was at the end of a conversation comes back to its end */
+    const kde = vrat ? this.miesta.get(JSON.stringify(kam)) : undefined; this.kam = kam; this.obraz = null; const novy = this.postav(kam, kde);
     /* A card belongs under the head where the head says who is talking or whose page it is. Every other screen is a list, and there it takes the place of the title: nobody comes for the title, and the row they do come for stays free */
     this.el.dataset.karty = ['plocha', 'vlakno', 'trieda', 'hovor'].includes(kam.a) || (kam.a === 'web' && kam.id) ? 'pod' : 'titul';
     this.obraz = novy; if (stary) { stary.el.classList.add('odchod'); stary.el.inert = true; setTimeout(() => stary.el.remove(), KLUD ? 0 : 170); }
-    this.plocha.append(novy.el); this.podklad(); this.h.urob({ u: 'otvor', vlakno: novy.vlakno ?? null }); if (kam.a !== 'hovor') this.priChode?.(kam);
-    for (const o of [...this.oznamenia.children] as HTMLElement[]) if (kam.a === 'plocha' || (novy.vlakno && o.dataset.vlakno === novy.vlakno)) o.remove();      // at home every row says for itself what is new, and nothing may lie over it
+    this.plocha.append(novy.el); const telo = kde ? $('.telo', novy.el) : null; if (telo) telo.scrollTop = kde!; this.podklad(); this.h.urob({ u: 'otvor', vlakno: novy.vlakno ?? null }); if (kam.a !== 'hovor') this.priChode?.(kam);
+    /* at home every row says for itself what is new, and nothing may lie over it. In the place of a title there is room for the newest card only */
+    const karty = [...this.oznamenia.children] as HTMLElement[], posledna = Math.max(...karty.map(q => Number(q.dataset.n ?? -1)));
+    for (const o of karty) if (kam.a === 'plocha' || o.matches('.medzera') || (novy.vlakno && o.dataset.vlakno === novy.vlakno) || (this.el.dataset.karty === 'titul' && Number(o.dataset.n) !== posledna)) o.remove();
     this.hladina(); if (!ticho) ((na && $(na, novy.el)) || novy.ohnisko?.() || $('h2,button', novy.el))?.focus({ preventScroll: true });
   }
-  private postav(kam: Kam): Obraz {
+  private postav(kam: Kam, kde?: number): Obraz {
     switch (kam.a) {
       case 'plocha': return this.domov();
       case 'spravy': return appky.spravy(this);
-      case 'trieda': return rozhovor(this, kam.v!, true);
-      case 'vlakno': return kam.id === '8b' || kam.id === 'oznamy' ? rozhovor(this, kam.id, true) : rozhovor(this, kam.id);
+      case 'trieda': return rozhovor(this, kam.v!, true, kde);
+      case 'vlakno': return rozhovor(this, kam.id, kam.id === '8b' || kam.id === 'oznamy', kde);
       case 'prud': return appky.prud(this);
       case 'fotky': return appky.fotky(this, kam.id, kam.kam);
       case 'posta': return appky.posta(this, kam.id);
@@ -101,8 +104,8 @@ export class Telefon {
   }
   /* the arrow in the head of every screen: one step closer to home */
   vyssie(): void {
-    const k = this.kam, o = this.odkial; if (this.vrstva) { this.vrstva.zavri(); return; } if (o) { this.chod(o); return; }
-    if (k.a === 'vlakno' && !['8b', 'oznamy'].includes(k.id)) this.chod({ a: 'spravy' }); else if (k.a === 'fotky' && (k.id || k.kam)) this.chod(k.id ? { a: 'fotky', kam: k.kam } : { a: 'trieda', v: k.kam }); else if ((k.a === 'posta' || k.a === 'web') && k.id) this.chod({ a: k.a }); else if (k.a === 'nastavenia' && k.cast) this.chod({ a: 'nastavenia' }); else if (k.a === 'hovor') this.chod({ a: 'hovory' }); else this.chod({ a: 'plocha' });
+    const k = this.kam, o = this.odkial; if (this.vrstva) { this.vrstva.zavri(); return; } const zas = (kam: Kam): void => this.chod(kam, { vrat: true }); if (o) { zas(o); return; }
+    if (k.a === 'vlakno' && !['8b', 'oznamy'].includes(k.id)) zas({ a: 'spravy' }); else if (k.a === 'fotky' && (k.id || k.kam)) zas(k.id ? { a: 'fotky', kam: k.kam } : { a: 'trieda', v: k.kam }); else if ((k.a === 'posta' || k.a === 'web') && k.id) zas({ a: k.a }); else if (k.a === 'nastavenia' && k.cast) zas({ a: 'nastavenia' }); else if (k.a === 'hovor') zas({ a: 'hovory' }); else zas({ a: 'plocha' });
   }
   /* the back button of the real phone: whatever lies on top goes first, and at home there is nowhere further back */
   nazad(): boolean {
@@ -186,18 +189,22 @@ export class Telefon {
     const m = this.h.sprava(z.id), o = this.h.osoba(z.od), v = this.h.vlakno(z.vlakno), tu = this.obraz?.vlakno === z.vlakno && !this.polozeny; if (v.druh === 'hovor') return;
     this.z.brnkni(o.ton, tu ? .8 : 1); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(tu ? 8 : 18); } catch { /* not everywhere */ }
     const trieda = ['8b', 'oznamy'].includes(z.vlakno); if (this.kam.a === 'plocha') this.p.brnkni(trieda ? 1 : v.id === 'telefon' ? 7 : 0);
-    if (tu || v.druh === 'mail') return; const text = m.typ === 'obrazok' ? '① Obrázok' : m.typ === 'hlas' ? 'hlasová správa' : this.h.t(m.text), kto = v.druh === 'ziadost' ? 'Žiadosť o správu' : trieda ? `${o.meno} · ${v.nazov}` : o.meno;
+    if (tu || v.druh === 'mail') return; const text = m.typ === 'obrazok' ? 'obrázok' : m.typ === 'hlas' ? 'hlasová správa' : this.h.t(m.text), kto = v.druh === 'ziadost' ? 'Žiadosť o správu' : trieda ? `${o.meno} · ${v.nazov}` : o.meno;
     /* The card under somebody's hand stays. Where there is room for one only, whoever writes meanwhile is heard and marked but gets none; the prize alone never waits */
     const naraz = m.cez || this.el.dataset.karty === 'titul' ? 1 : 2, pod = this.podRukou(); if (pod && !m.cez && (pod.matches(':active') || (naraz === 1 && pod.dataset.vlakno !== z.vlakno))) { this.hlas.textContent = `${kto}: ${text}`; return; }
     /* one conversation is one card; the same person's second line joins the first */
-    const kde = this.polozeny ? $('.prislo', this.polozeny)! : this.oznamenia, boli = ([...kde.children] as HTMLElement[]).map(q => q.dataset.vlakno!), stara = ([...kde.children] as HTMLElement[]).find(q => q.dataset.vlakno === z.vlakno && !q.classList.contains('prec')), pred = stara?.dataset.od === z.od ? [...stara.querySelectorAll('.t')].at(-1)!.textContent! : null;
-    const miesto = stara && stara === pod ? stara.nextSibling : null, mala = !!stara && stara === document.activeElement, podrzana = !!stara && stara === pod; stara?.remove();      // under a hand it goes on in its own place, otherwise the newest card is the last one
-    const b = el(`button.oznamenie${pred ? '.dalsia' : ''}`, { type: 'button', 'data-vlakno': z.vlakno, 'data-od': z.od, onclick: () => { const kam = b.dataset.pre || z.vlakno; b.dataset.pre = ''; if (kam === z.vlakno) b.remove(); if (this.polozeny) this.zdvihni(false); this.kVlaknu(kam); } }, tvar(z.od, o.nikto), el('span', null, el('b', { text: kto }), pred ? el('span.t', null, pred) : null, el('span.t', null, text)));
+    const kde = this.polozeny ? $('.prislo', this.polozeny)! : this.oznamenia, karty = [...kde.children] as HTMLElement[], boli = karty.map(q => q.dataset.vlakno ?? ''), stara = karty.find(q => q.dataset.vlakno === z.vlakno && !q.classList.contains('prec')), pred = stara?.dataset.od === z.od ? [...stara.querySelectorAll('.t')].at(-1)!.textContent! : null;
+    const mala = !!stara && stara === document.activeElement, podrzana = !!stara && stara === pod;
+    const b = el(`button.oznamenie${pred ? '.dalsia' : ''}`, { type: 'button', 'data-vlakno': z.vlakno, 'data-od': z.od, 'data-n': z.n, onclick: () => { const kam = b.dataset.pre || z.vlakno; b.dataset.pre = ''; if (kam === z.vlakno) b.remove(); if (this.polozeny) this.zdvihni(false); this.kVlaknu(kam); } }, tvar(z.od, o.nikto), el('span', null, el('b', { text: kto }), pred ? el('span.t', null, pred) : null, el('span.t', null, text)));
     /* A finger is on its way for a third of a second. If the cards change places meanwhile, the tap is for the one that was there when it set off */
     const vymena = performance.now(), ustal = (): void => ([...kde.children] as HTMLElement[]).forEach((q, i) => { q.dataset.bol = boli[i] ?? ''; q.dataset.kedy = String(vymena); }); b.addEventListener('pointerdown', () => { b.dataset.pre = performance.now() - Number(b.dataset.kedy) < 300 ? b.dataset.bol : ''; });
-    if (this.polozeny) { const p = kde; p.prepend(b); this.skrat(b); while (p.children.length > 5) p.lastElementChild!.remove(); ustal(); if (mala) b.focus({ preventScroll: true }); this.j.dopad(b, .06); return; }
+    if (this.polozeny) { const p = kde; stara?.remove(); p.prepend(b); this.skrat(b); while (p.children.length > 5) p.lastElementChild!.remove(); ustal(); if (mala) b.focus({ preventScroll: true }); this.j.dopad(b, .06); return; }
     this.hlas.textContent = `${kto}: ${text}`; if (this.kam.a === 'plocha') { const r = this.plocha.querySelectorAll('.struna')[trieda ? 1 : v.id === 'telefon' ? 7 : 0]; r?.classList.remove('pride'); void (r as HTMLElement)?.offsetWidth; r?.classList.add('pride'); this.j.dopad(r?.querySelector('.co'), .045); return; }
-    this.oznamenia.insertBefore(b, miesto); if (podrzana) this.nastupca = b; this.skrat(b); while (this.oznamenia.children.length > naraz) ([...this.oznamenia.children].find(q => q !== pod && q !== b) ?? this.oznamenia.firstElementChild!).remove(); ustal(); if (mala) b.focus({ preventScroll: true }); this.j.dopad(b, .05);
+    /* A card stays in the place it got, and nothing that happens above it moves it. The same conversation goes on where it was, a new one takes a place that is empty, and when there is none, that of the older card no hand is on.
+       Over another card it has just as much room as whoever stood there: what was said before goes first, then the end of a long message */
+    const starsia = karty.filter(q => q !== pod).sort((x, y) => Number(x.dataset.n) - Number(y.dataset.n))[0] ?? karty[0], miesto = stara ?? karty.find(q => q.matches('.medzera,.prec')) ?? (karty.length < naraz ? null : starsia), vyska = naraz > 1 && miesto?.nextElementSibling ? miesto.offsetHeight : 0;
+    if (miesto) miesto.replaceWith(b); else kde.append(b); if (naraz === 1) for (const q of karty) q.remove(); if (podrzana) this.nastupca = b;
+    if (vyska) { b.style.minHeight = `${vyska}px`; if (pred && b.offsetHeight > vyska) $('.t', b)!.remove(); b.classList.toggle('kratka', b.offsetHeight > vyska); } this.skrat(b); ustal(); if (mala) b.focus({ preventScroll: true }); this.j.dopad(b, .05);
     let y = 0; b.addEventListener('pointerdown', ev => { y = ev.clientY; if (b.classList.contains('prec')) { b.classList.remove('prec'); setTimeout(() => this.zmizni(b), 1200); } }); b.addEventListener('pointermove', ev => { if (y && ev.clientY - y < -14) this.schovaj(b); }); setTimeout(() => this.zmizni(b), 5200);
   }
   /* the browser would cut a long message anywhere; here it ends after a whole word */
@@ -206,7 +213,9 @@ export class Telefon {
   private podRukou(): HTMLElement | null { const mys = performance.now() - this.ukazuje < 3000; return $(`.oznamenie:is(:active,:focus-visible${mys ? ',:hover' : ''})`, this.oznamenia) ?? (mys && this.nastupca?.isConnected ? this.nastupca : null); }
   /* a card goes away by itself, but not from under a hand */
   private zmizni(b: HTMLElement): void { if (b.isConnected && this.podRukou() === b) setTimeout(() => this.zmizni(b), 400); else this.schovaj(b); }
-  private schovaj(b: HTMLElement): void { if (!b.isConnected || b.classList.contains('prec') || b.matches(':focus-visible')) return; b.classList.add('prec'); setTimeout(() => { if (b.classList.contains('prec')) b.remove(); }, KLUD ? 0 : 230); }
+  private schovaj(b: HTMLElement): void { if (!b.isConnected || b.classList.contains('prec') || b.matches(':focus-visible')) return; b.classList.add('prec'); setTimeout(() => { if (b.isConnected && b.classList.contains('prec')) this.uvolni(b); }, KLUD ? 0 : 230); }
+  /* whoever stands under it stays there, so it leaves an empty place behind */
+  private uvolni(b: HTMLElement): void { if (b.nextElementSibling) { const v = `${b.offsetHeight}px`; this.oznamenia.style.setProperty('--volne', v); b.replaceWith(el('div.medzera', { style: `height:${v}` })); return; } b.remove(); $('.medzera:last-child', this.oznamenia)?.remove(); }
   kVlaknu(id: string): void { this.chod(id === '8b' || id === 'oznamy' ? { a: 'trieda', v: id } : id === 'telefon' ? { a: 'nastavenia', cast: 'ucet' } : { a: 'vlakno', id }); }
 
   /* ── Layers: menus and sheets ── */

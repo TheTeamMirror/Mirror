@@ -38,7 +38,7 @@ export class Hra {
   /* one line about the last thing in a conversation. What was only shown to somebody must not look like something the child wrote. */
   kratko(z: Zapis): { od: string; text: string } {
     if (z.druh === 'citat' || z.druh === 'poslane') return { od: '', text: `${z.druh === 'citat' ? 'Ukázané' : 'Preposlané'} ${this.den.vecer.ukazane[z.vlakno] ?? ''}`.trim() };
-    const m = z.druh === 'sprava' ? this.sprava(z.id) : null; return { od: z.od === 'ja' ? 'Ty' : this.osoba(z.od).meno, text: m?.typ === 'obrazok' || z.druh === 'fotka' ? '① Obrázok' : m?.typ === 'hlas' ? 'hlasová správa' : this.text(z).replaceAll('\n', ' ') };
+    const m = z.druh === 'sprava' ? this.sprava(z.id) : null; return { od: z.od === 'ja' ? 'Ty' : this.osoba(z.od).meno, text: m?.typ === 'obrazok' || z.druh === 'fotka' ? 'obrázok' : m?.typ === 'hlas' ? 'hlasová správa' : this.text(z).replaceAll('\n', ' ') };
   }
   vlakna(id: string): Zapis[] { return this.stav.zaznam.filter(z => z.vlakno === id); }
   neprecitane(...ids: string[]): number { return this.stav.zaznam.filter(z => !z.videne && ids.includes(z.vlakno)).length; }

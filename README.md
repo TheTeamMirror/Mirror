@@ -14,12 +14,12 @@ Hotový je **pondelok** aj s večerom. Ostatné dni, režim pre triedu, domáca 
 
 ## Päť minút pred zvonením
 
-1. **Vedia o tom rodičia?** List pre nich je nižšie a majú ho mať aspoň tri dni vopred. Ak ho ešte nemajú, pošlite ho a hrajte nabudúce.
-   **Čo dnes namiesto toho?** [Hodina bez telefónov](#hodina-bez-telefónov). Je nižšie a stačí na ňu tabuľa.
+1. **Kto dnes hrá?** Iba deti, ktorým rodičia odpísali *áno*. Ich zoznam majte pri sebe. Ak suplujete, vypýtajte si ho od triednej učiteľky alebo učiteľa. Ostatní dostanú prácu na papieri z bodu 2.
+   **Rodičia o tom ešte nevedia?** Pošlite im [list](#rodičom-aspoň-tri-dni-vopred) a hrajte nabudúce. Dnes stačí tabuľa a [Hodina bez telefónov](#hodina-bez-telefónov).
 2. **Máte adresu Mirrora?** Má byť hore v rámčeku. Otvorte ju na projektore v prehliadači Chrome alebo Edge, kliknite na stránku pravým tlačidlom myši a vyberte *Vytvoriť QR kód pre túto stránku* (tak sa to volá v Chrome, v Edgei to môže byť trochu inak). Deti naň namieria fotoaparát a každé hrá na svojom telefóne.
    **Nemáte ju?** V priečinku `dist` otvorte dvojklikom súbor `mirror.html` a hrajte spolu na projektore. Internet netreba.
    **Nemáte ani ten?** Vypýtajte si ho od toho, kto vám Mirror poslal, a hrajte nabudúce.
-   **Niekto telefón nemá?** Nech hrá na školskom počítači alebo vo dvojici s niekým, kto s tým súhlasí. **Niekto hrať nemá alebo nechce?** Dajte mu na papieri dve správy a tri otázky z *Hodiny bez telefónov*. Pozrite si aj, čo o mobiloch hovorí váš školský poriadok.
+   **Niekto telefón nemá?** Nech hrá na školskom počítači alebo vo dvojici s niekým, kto s tým súhlasí. **Niekto hrať nesmie alebo nechce?** Dajte mu na papieri dve správy a tri otázky z *Hodiny bez telefónov*. Pozrite si aj, čo o mobiloch hovorí váš školský poriadok.
 3. **Zvuk.** Mirror po prvom dotyku potichu znie. Povedzte deťom: „Vpravo hore je *Zvuk*. Vypnite ho alebo si dajte slúchadlá.“ Príbeh je celý aj bez neho.
 4. **Povedzte triede:** „Dostanete telefón niekoho z 8.B. Je vymyslený a ľudia v ňom tiež. Ak sa niekto z nich volá ako vy, je to náhoda. Robte s telefónom to, čo by ste robili so svojím. Adresy z príbehu v skutočnom prehliadači neotvárajte. Mirror si meria, za koľko sekúnd odpoviete. Ostane to len vo vašom zariadení a dá sa to vymazať. Do cudzieho displeja sa nepozerajte, iba keď vám ho niekto sám ukáže. Kto bude chcieť prestať, odloží telefón a povie mi.“
 5. **A hneď potom:** „Teraz všetci ťuknite vpravo hore na *Pomoc* a prečítajte si, čo tam je. Čísla sú skutočné. Neťukajte na ne, iba si zapamätajte, kde sú. Potom to zavrite.“
@@ -27,7 +27,7 @@ Hotový je **pondelok** aj s večerom. Ostatné dni, režim pre triedu, domáca 
 7. **Večer.** Keď sa deň skončí, displej sa zmení na zrkadlo. Biely krúžok treba ťahať hore: pod čiarou sa ukáže, čo ktorá správa chcela. Až potom *Ďalej*, a za ním je ešte päť krátkych obrazoviek. Hotovo je pri vete „Takto vyzeral tvoj pondelok.“
 8. **Keby sa niekto rozplakal,** sadnite si k nemu, povedzte „Dobre, že to hovoríš. Nie je to tvoja vina.“ a nenechajte ho samého. Ešte dnes to povedzte vedeniu školy. Celý postup je [nižšie](#keď-sa-dieťa-rozplače-alebo-povie-niečo-skutočné), prečítajte si ho pred hodinou.
 
-**Slabá wifi?** Nech adresu otvárajú po radoch. Stiahne sa asi 200 kB, menej než jedna fotka, a potom už internet netreba.
+**Slabá wifi?** Nech adresu otvárajú po radoch. Stiahne sa asi 210 kB, menej než jedna fotka, a potom už internet netreba.
 
 ## Jedna vyučovacia hodina
 
@@ -65,7 +65,7 @@ A tri otázky: **Ktorá je pravá? Podľa čoho sa to dá spoznať? Komu by sa d
 | --- | --- |
 | 10 minút | každý sám na papier |
 | 10 minút | vo dvojiciach: na čo prišiel ten druhý a ja nie? |
-| 15 minút | spolu na tabuľu. Súria obe, takže podľa toho sa to spoznať nedá. Potom prezraďte, čo by zistili v telefóne: účet *apple_official_1* vznikol dnes ráno, nemá fotku a stránku, na ktorú posiela, si mohol kúpiť hocikto. (V Mirrore je pod správou aj adresa, ktorá sa na Apple iba podobá. Na tabuľu ju nepíšte, aby ju nikto neskúšal otvoriť.) O exkurzii hovorila triedna aj na hodine a písala rodičom. |
+| 15 minút | spolu na tabuľu. Súria obe, takže podľa toho sa to spoznať nedá. Potom prezraďte, čo by zistili v telefóne: účet *apple_official_1* vznikol dnes ráno, nemá fotku a stránku, na ktorú posiela, si mohol kúpiť hocikto. (V Mirrore je pod správou aj adresa, ktorá sa na Apple iba podobá. Na tabuľu ju nepíšte, aby ju nikto neskúšal otvoriť.) O exkurzii hovorila triedna aj na hodine a písala rodičom. A kto už na takej stránke heslo napísal? Dá si nové, odhlási všetky ostatné zariadenia a povie to niekomu dospelému. |
 | 10 minút | čísla, ktoré sa oplatí poznať: Linka detskej istoty 116 111, Polícia 158, tiesňová linka 112. A veta, ktorou sa dá začať: „Potrebujem ti niečo ukázať.“ Nakoniec povedzte: „Ak sa niekomu niečo z toho stalo naozaj, hoci aj dávno, nie je to jeho vina. Po hodine môžete prísť za mnou.“ |
 
 Koncovka *.nanecisto* je vymyslená, aby adresa nikam neviedla. Keď sa na ňu niekto spýta, povedzte to rovno.
@@ -82,7 +82,7 @@ Koncovka *.nanecisto* je vymyslená, aby adresa nikam neviedla. Keď sa na ňu n
 
 Keď tieto znaky chýbajú, ešte to neznamená, že je správa v poriadku. Rozhoduje, čo chce.
 
-Zvyšok dňa je rezeň, šesť rožkov, flauty a Nina, ktorá sa bojí spievať. Aspoň polovica správ nič nechce, lebo tak to v telefóne chodí.
+Zvyšok dňa je rezeň, šesť rožkov, flauty a Nina, ktorá sa bojí spievať. Asi polovica správ nič nechce, lebo tak to v telefóne chodí.
 
 Deti v príbehu píšu bez dĺžňov a mäkčeňov, väčšinou aj bez veľkých písmen. Dospelí píšu správne, iba babka šetrí čiarkami aj bodkami. Je to naschvál. Naschvál je aj to, že si 8.B posiela domácu úlohu z matematiky.
 
@@ -120,9 +120,9 @@ Hra počká. Čísla, na ktorých pomôžu, sú na každej obrazovke vpravo hore
 
 Toto môžete poslať tak, ako to je:
 
-> Dobrý deň, *(deň a dátum)* na hodine skúsime Mirror. Je to vymyslený telefón dieťaťa z 8.B a v ňom jeden obyčajný deň: správy od kamarátov, od mamy, od babky. Trieda si v ňom posiela aj domácu úlohu, lebo tak to v triedach chodí. Medzi správami je falošná výhra, ktorá chce heslo, niekto cudzí v účte a pozdrav od neznámeho človeka, ktorý sa chce zoznámiť. Deti vopred vedia, že telefón aj ľudia v ňom sú vymyslení, a na hodine budem celý čas pri nich.
+> Dobrý deň, *(deň a dátum)* na hodine skúsime asi na dvadsať minút Mirror. Je to vymyslený telefón dieťaťa z 8.B a v ňom jeden obyčajný deň: správy od kamarátov, od mamy, od babky. Trieda si v ňom posiela aj domácu úlohu, lebo tak to v triedach chodí. Medzi správami je falošná výhra, ktorá chce heslo, niekto cudzí v účte a pozdrav od neznámeho človeka, ktorý sa chce zoznámiť. Deti vopred vedia, že telefón aj ľudia v ňom sú vymyslení, a na hodine budem celý čas pri nich.
 >
-> Hrať budú na svojich telefónoch. Kto telefón nemá alebo ho nechce použiť, dostane školský počítač. Kto nedohrá, môže na svojom telefóne pokračovať doma. Buďte pri tom, prosím, Vy. Vopred si to môžete pozrieť tu: *(adresa Mirrora)*. Adresy, ktoré prídu v správach, patria k príbehu. V skutočnom prehliadači ich neotvárajte.
+> Hrať budú na svojich telefónoch. Kto telefón nemá alebo ho nechce použiť, bude hrať na školskom počítači alebo vo dvojici. Kto nedohrá, môže na svojom telefóne pokračovať doma. Buďte pri tom, prosím, Vy. Vopred si to môžete pozrieť tu: *(adresa Mirrora)*. Adresy, ktoré prídu v správach, patria k príbehu. V skutočnom prehliadači ich neotvárajte.
 >
 > Mirror sa nepýta na meno, vek ani skutočné heslo a na internet nič neposiela. Server, na ktorom je, si ako pri každej inej stránke môže zapísať, kedy, z akej sieťovej adresy a z akého zariadenia ju niekto otvoril. Čo v nej dieťa robilo, sa nedozvie. V zariadení, na ktorom dieťa hrá, ostane iba záznam o hre: ktoré vymyslené meno si vybralo, čo v príbehu spravilo, za koľko sekúnd odpovedalo, ktoré slovo si večer vybralo, kde skončilo a či malo zapnutý zvuk. Vymaže sa jedným tlačidlom.
 >
@@ -132,9 +132,11 @@ Toto môžete poslať tak, ako to je:
 >
 > Večer sa ho môžete opýtať, ktorá správa bola najvtipnejšia. A ktorú by Vám ukázalo.
 >
+> Keby ho po hodine niečo trápilo, ozvite sa mi. Rodičom poradia aj na Linke detskej istoty: **116 111**, vo dne aj v noci, bezplatne.
+>
 > *(Vaše meno a kontakt)*
 
-**Nestihli ste to?** Presuňte hodinu. Mirror pustite až vtedy, keď rodičia list dostali a mali tri dni na odpoveď. Dovtedy poslúži [Hodina bez telefónov](#hodina-bez-telefónov).
+**Nestihli ste to?** Presuňte hodinu. Kto neodpísal *áno*, ten nehrá, ani keď už tri dni prešli. Dovtedy poslúži [Hodina bez telefónov](#hodina-bez-telefónov).
 
 ## Na spoločných počítačoch
 
@@ -157,7 +159,7 @@ Súbor neposielajte žiakom do telefónov v správe. Najmä na iPhone sa nemusí
 
 **Žiak potrebuje** telefón, tablet alebo počítač s Chromom, Edgeom, Firefoxom alebo Safari a displej široký aspoň 360 bodov.
 
-**Sieť:** prvé otvorenie priečinka stiahne asi 200 kB, ak server súbory komprimuje, inak asi 420 kB. Súbor `mirror.html` má asi 450 kB. Všetko príde v prvých sekundách, potom môže sieť aj vypadnúť.
+**Sieť:** prvé otvorenie priečinka stiahne asi 210 kB, ak server súbory komprimuje, inak asi 430 kB. Súbor `mirror.html` má asi 470 kB. Všetko príde v prvých sekundách, potom môže sieť aj vypadnúť.
 
 ## Nemám priečinok `dist`
 

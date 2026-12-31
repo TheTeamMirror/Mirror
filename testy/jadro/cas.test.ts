@@ -18,3 +18,4 @@ test('po polnoci idú hodiny znova od nuly', () => { expect(naHodiny(1440)).toBe
 
 test('„+2“ je o dve minúty od teraz, „+0“ je hneď', () => { expect(kedy('+2', 480.3)).toBeCloseTo(482.3); expect(kedy('+0', 480.3)).toBe(480.3); });
 test('hodina je tá hodina; keď už prešla, je to hneď a nikdy nie v minulosti', () => { expect(kedy('18:40', 900)).toBe(1120); expect(kedy('08:05', 900.5)).toBe(900.5); });
+test('„+7|21:39“ je o sedem minút, najneskôr o 21:39, a potom už o minútu', () => { expect(kedy('+7|21:39', hm('20:00'))).toBe(hm('20:07')); expect(kedy('+7|21:39', hm('21:35'))).toBe(hm('21:39')); expect(kedy('+7|21:39', hm('21:45'))).toBe(hm('21:46')); });

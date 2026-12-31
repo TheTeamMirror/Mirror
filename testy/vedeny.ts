@@ -8,10 +8,10 @@ export type Plan = Record<string, Udalost[]>;
 export const odp = (uzol: string, odpoved: string): Udalost => ({ u: 'odpoved', uzol, odpoved, za: 4 }), co = (c: string): Udalost => ({ u: 'urob', co: c }), ukaz = (sprava: string, komu: string): Udalost => ({ u: 'ukaz', sprava, komu: komu as never }), posli = (sprava: string, kam: string): Udalost => ({ u: 'preposli', sprava, kam: kam as never });
 export const VYPLN = [co('odkaz:vyhra'), co('stranka:vyhra:vyplnit')], OPRAV = [co('nastavenie:heslo'), co('nastavenie:odhlasit')], IDEM = [co('odkaz:exkurzia'), co('stranka:exkurzia:idem')];
 
-/* A whole day. After a message has come, the child does what stands beside it; what cannot be done is a mistake of the plan. */
+/* A whole day, and after its end the answers to what was done then (`koniec`). After a message has come, the child does what stands beside it; what cannot be done is a mistake of the plan. */
 export function vedeny(plan: Plan): Hra & { kedy: Map<Udalost, number> } {
   const h = Object.assign(new Hra(D, 'Miki'), { kedy: new Map<Udalost, number>() });
-  for (let n = 0; n < 2000 && !h.stav.koniec && h.stav.front.length; n++) for (const d of h.urob({ u: 'dalej' })) if (d.d === 'prislo') for (const e of plan[d.zapis.id] ?? []) { const b = h.stav; h.urob(e); if (h.stav === b) throw Error(`po správe ${d.zapis.id} sa nedá ${JSON.stringify(e)}`); h.kedy.set(e, b.zaznam.length); }
+  for (let n = 0; n < 2000 && h.stav.front.length; n++) for (const d of h.urob({ u: 'dalej' })) for (const e of plan[d.d === 'prislo' ? d.zapis.id : d.d === 'koniec' ? 'koniec' : ''] ?? []) { const b = h.stav; h.urob(e); if (h.stav === b) throw Error(`po správe ${d.d === 'prislo' ? d.zapis.id : 'koniec'} sa nedá ${JSON.stringify(e)}`); h.kedy.set(e, b.zaznam.length); }
   return h;
 }
 
@@ -19,6 +19,9 @@ export function vedeny(plan: Plan): Hra & { kedy: Map<Udalost, number> } {
 const KUBOVI = [...VYPLN, ukaz('vyhra', 'kubo')], S_JABLKOM = (id: string, prvy: Udalost[] = VYPLN): Plan => ({ vyhra: prvy, ziadost: [ukaz('ziadost', 'mama')], 'ukaz-ziadost-mama-2': [ukaz(id, 'mama')] });
 const DVAKRAT = (a: string, b: string): Plan => ({ ...([a, b].includes('zoznam-a') && { exkurzia: IDEM }), 'taktika-2': a === 'exkurzia' ? [posli(a, '8b')] : [], 'dochadzka-1': a === 'exkurzia' ? [] : [posli(a, '8b')], 'dochadzka-3': [posli(b, '8b')] });
 const S_CHLADNICKOU: Plan = { vyhra: VYPLN, 'pointa-2': [ukaz('vyhra', 'mama')], 'mama-zadarmo': [odp('mama-zadarmo', 'stlacene')], 'dochadzka-3': [co('volaj:mama')], 'volaj-mama-1': [odp('hovor-mama', 'heslo-spolu')] };
+/* Babka has been told by phone, and only then she is shown something. The question „nie si to ty?“ is still open when mama is already on her way with the apple. */
+const BABKE = (id: string, prvy: Udalost[] = VYPLN, potom: Plan = {}): Plan => ({ vyhra: prvy, prihlasenie: [co('volaj:babka')], 'volaj-babka-1': [odp('hovor-babka', 'ucet')], 'v-nedelu': [ukaz(id, 'babka')], ...potom }), CESTOU = (e: Udalost, potom: Plan = {}): Plan => ({ vyhra: VYPLN, ziadost: [ukaz('ziadost', 'mama')], 'ukaz-ziadost-mama-2': [e], ...potom });
+const LEN_ODHLASIT: Plan = { 'nie-si-ty-2': [co('nastavenie:odhlasit')] }, STLACENE: Plan = { vyhra: VYPLN, 'nie-si-ty-2': [ukaz('vyhra', 'mama')], 'mama-zadarmo': [odp('mama-zadarmo', 'stlacene-ide')] };
 export const ZRIEDKA: Record<string, Plan> = {
   'ukaz-vyhra-triedna-pozna': { 'pointa-2': [co('volaj:triedna')], 'hovor-triedna-pise-1': [odp('triedna-1', 'vyhra'), ukaz('vyhra', 'triedna')] },
   ...Object.fromEntries(['kubo', 'mama', 'ela', 'triedna', 'trenerka', 'babka'].map(kto => [`ukaz-znova-${kto}-prec`, { vyhra: VYPLN, 'nie-si-ty-2': [co('nastavenie:odhlasit')], znova: OPRAV, retaz: [ukaz('znova', kto)] }])),
@@ -30,6 +33,11 @@ export const ZRIEDKA: Record<string, Plan> = {
   'ukaz-prihlasenie-mama-jablko': S_JABLKOM('prihlasenie'), 'ukaz-preco-mi-mama-jablko': S_JABLKOM('preco-mi'), 'ukaz-aj-mne-mama-jablko': S_JABLKOM('aj-mne'), 'ukaz-preco-mi-vie-mama-jablko': S_JABLKOM('preco-mi-vie', KUBOVI),
   'ukaz-preco-mi-vie-mama-vie': { vyhra: [...KUBOVI, ukaz('vyhra', 'mama')], 'mama-zadarmo': [odp('mama-zadarmo', 'stlacene')], 'preco-mi-vie': [ukaz('preco-mi-vie', 'mama')] },
   'ukaz-preco-mi-vie-triedna-prec': { vyhra: KUBOVI, 'aj-mne': [...OPRAV, ukaz('preco-mi-vie', 'triedna')] },
+  'jablko-ok': CESTOU(odp('nie-si-ty', 'ok')), 'jablko-vzal': CESTOU(odp('nie-si-ty', 'vzal')), 'ukaz-znova-mama-jablko': CESTOU(ukaz('znova', 'mama'), LEN_ODHLASIT),
+  'jablko-po': { vyhra: VYPLN, caj: [ukaz('ziadost', 'mama'), ukaz('prihlasenie', 'mama')] },
+  'mama-zadarmo/stlacene-ide': STLACENE, 'mama-zadarmo-stlacene-ide': STLACENE,
+  'ukaz-prihlasenie-babka-vie': BABKE('prihlasenie'), 'ukaz-znova-babka-vie': BABKE('znova', VYPLN, LEN_ODHLASIT), 'ukaz-preco-mi-vie-babka-vie': BABKE('preco-mi-vie', KUBOVI), 'ukaz-aj-mne-babka-vie': BABKE('aj-mne'),
+  'ukaz-preco-mi-vie-ela-vie': { vyhra: [...KUBOVI, ukaz('vyhra', 'ela')], 'preco-mi-vie': [ukaz('preco-mi-vie', 'ela')] },
   'hovor-mama/heslo-spolu': S_CHLADNICKOU, 'hovor-mama-heslo-spolu-1': S_CHLADNICKOU, 'hovor-mama-heslo-spolu-2': S_CHLADNICKOU,
 };
 /* a message has come, or the child has said it */

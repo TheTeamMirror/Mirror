@@ -65,7 +65,11 @@ describe('čo príde a kedy', () => {
   });
   test('koniec zastaví deň, aj keby ešte niekto chcel písať', () => {
     const r = new Ruka().doKonca(); expect(r.deje).toEqual([{ d: 'koniec' }]); expect(r.s.cas).toBe(600);
-    expect(caka(r.s)).toEqual(['po-konci']); expect(krok(MALY, r.s, DALEJ).stav).toBe(r.s);
+    expect(caka(r.s)).toEqual([]); expect(krok(MALY, r.s, DALEJ).stav).toBe(r.s); expect(prisli(r.s)).not.toContain('po-konci');
+  });
+  test('ale na koho sa dieťa po konci obráti, ten odpovie, dopovie a zdvihne', () => {
+    const r = new Ruka().doKonca().rob(ukaz('zlava', 'mama')).az('polievka-3'); expect(prisli(r.s).slice(-3)).toEqual(['polievka', 'polievka-2', 'polievka-3']); expect(r.s.cas).toBeGreaterThanOrEqual(600);
+    r.rob(urob('volaj:mama')).az('halo').rob(odpoved('hovor-mama', 'nic')).az('ahoj'); expect(r.s.fakty.hovor).toBeNull(); expect(r.s.front).toEqual([]); expect(r.s.koniec).toBe(true);
   });
   test('hodiny sa nikdy nevrátia, ani keď dieťa medzitým stihlo viac než odpočet', () => {
     const r = new Ruka().az('zlava').rob(...Array<Udalost>(20).fill(ukaz('zlava', 'kubo'))), cas = r.s.cas;

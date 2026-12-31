@@ -1,5 +1,5 @@
 /* The conductor. The engine knows what comes next; this decides when. Messages of one burst follow each other at the
-   pace of people typing. A new scene waits until the child has stopped doing things. Thinking costs nothing: while something
+   pace of people typing. A new scene waits until the child has stopped doing things, though not for ever. Thinking costs nothing: while something
    is open that the child is choosing in, nobody new comes, not even in the middle of a conversation. */
 import type { Planovane } from '../jadro/typy.ts';
 import { dalsie } from '../jadro/stroj.ts';
@@ -8,10 +8,11 @@ import type { Hra } from './hra.ts';
 export interface Oci { mysli(): boolean; vRozhovore(): string | null; inde(): boolean; pise(vlakno: string, kto: string | null): void; plynie(): void }
 const PISE = (n: number): number => Math.min(2500, Math.max(950, 520 + 31 * n));
 const BURST = 1.3;                                                              // minutes: closer than this and it is one conversation
+const NEPOKOJ = 20000;                                                          // ms: hands that never rest keep a new scene waiting this long and no longer
 
 export class Dirigent {
   h: Hra; o: Oci; stoji = false; koniec?: () => void; odpocty = new Map<string, number>();            // counters under a manipulator's link, real milliseconds left
-  private timer = 0; private posledne = 0; private cakane = 0; private naposledy = performance.now(); private ciel = ''; private lezi = 0; private navrat = false; private pisane = ''; private dovtedy = 0; private drzi: { vlakno: string; kto: string } | null = null;
+  private timer = 0; private posledne = 0; private cakane = 0; private naposledy = performance.now(); private ciel = ''; private lezi = 0; private dlho = 0; private navrat = false; private pisane = ''; private dovtedy = 0; private drzi: { vlakno: string; kto: string } | null = null;
   constructor(h: Hra, o: Oci) { this.h = h; this.o = o; }
   spusti(): void { if (this.timer) return; this.posledne = performance.now(); this.timer = window.setInterval(() => this.tik(), 80); }
   zastav(): void { clearInterval(this.timer); this.timer = 0; this.drzi = null; this.ukazPisanie(null); }
@@ -19,8 +20,8 @@ export class Dirigent {
   cinnost(): void { this.naposledy = performance.now(); }
   /* a finger is down: what it lies on must still be there when it lifts, or the browser finds nobody to give the tap to. A finger that nobody saw lifting is forgotten after a while */
   prst(dole: boolean): void { this.dovtedy = performance.now() + (dole ? 4000 : 150); }
-  /* laid down: time passes until something happens */
-  nechajLezat(): void { this.lezi = 1; this.cakane = 0; }
+  /* laid down: time passes until something happens. Saying so again while it passes neither stops it nor starts it over */
+  nechajLezat(): void { this.dovtedy = 0; if (this.lezi !== 1) { this.lezi = 1; this.cakane = 0; } }
   /* back after a while: something has been going on without them */
   medzitym(): void { this.navrat = true; }
   /* somebody started typing and it is a part of the story, not of the waiting */
@@ -30,14 +31,17 @@ export class Dirigent {
   private tik(): void {
     if (!this.timer) return; const t = performance.now(), dt = Math.min(250, t - this.posledne); this.posledne = t; if (this.stoji || document.hidden) { this.naposledy += dt; return; }
     for (const [id, z] of this.odpocty) if (z > 0) this.odpocty.set(id, Math.max(0, z - dt));
-    if (t < this.dovtedy || this.skonci()) return; const p = dalsie(this.h.den, this.h.stav); if (!p || this.h.stav.koniec) return;
+    const prst = t < this.dovtedy, leze = this.h.stav.polozeny; if (!leze) this.lezi = 0; if (!prst && this.skonci()) return;
+    const p = dalsie(this.h.den, this.h.stav); if (!p) { if (!prst) this.ukazPisanie(null); return; }
     /* only whoever is answering them goes on, and the seconds of a manipulator */
-    if (!p.prv && p.druh !== 'nula' && !this.h.stav.polozeny && this.o.mysli()) { this.cakane = 0; this.naposledy = t; this.ukazPisanie(null); return; }
+    if (!p.prv && p.druh !== 'nula' && !leze && this.o.mysli()) { this.cakane = 0; this.naposledy = t; if (!prst) this.ukazPisanie(null); return; }
     const kluc = `${p.druh}:${p.id}`; if (kluc !== this.ciel) { this.ciel = kluc; this.cakane = 0; }
-    this.cakane += dt; const [treba, davka] = this.treba(p), cas = davka ? this.cakane : Math.min(this.cakane, t - this.naposledy);
+    this.cakane += dt; this.dlho = leze ? 0 : this.dlho + dt; if (prst) return;          // nothing moves under a finger, but taps do not hold the time back
+    /* a new scene waits for quiet. Whoever never stops doing things would wait for ever, so to them it comes in the middle */
+    const [treba, davka] = this.treba(p), cas = davka ? this.cakane : this.dlho > NEPOKOJ && this.cakane > 2500 ? 1e6 : Math.min(this.cakane, t - this.naposledy);
     this.ukazPisanie(davka && treba < 1e6 && cas > 260 && p.druh === 'sprava' ? p.id : null); if (cas < treba) return;
-    if (!davka) this.o.plynie(); this.navrat = false; this.ciel = ''; this.pisane = '?';      /* '?': whoever was typing has sent it, so the next look clears the dots everywhere */
-    if (this.h.stav.polozeny && this.lezi === 1) this.lezi = 2;
+    if (!davka) this.o.plynie(); this.navrat = false; this.dlho = 0; this.ciel = ''; this.pisane = '?';      /* '?': whoever was typing has sent it, so the next look clears the dots everywhere */
+    if (this.lezi === 1) this.lezi = 2;
     for (const d of this.h.urob({ u: 'dalej' })) {
       if (d.d === 'prislo') { const m = this.h.sprava(d.zapis.id); if (m.odpocet) this.odpocty.set(m.id, m.odpocet * 1000); if (this.drzi?.kto === m.od) this.drzi = null; } else if (d.d === 'nula') this.odpocty.set(d.sprava, 0);
     }

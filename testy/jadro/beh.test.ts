@@ -93,6 +93,7 @@ describe('ten istý deň ešte raz a inak', () => {
     expect(inakVola(zdvihla().rob(HESLO).az('foto').rob(urob('volaj:ela')).doKonca())).toEqual(['mlieko → volaj:mama', 'zlava → zavesit', 'foto → volaj:ela']);
     expect(inakVola(volaj(zdvihla().rob(urob('zavesit')).az('foto'), 'zas', urob('zavesit')).doKonca())).toEqual(['mlieko → volaj:mama', 'zlava → zavesit', 'foto → volaj:mama', 'zas → zavesit']);
   });
+  test('kto nechal linku otvorenú, ten ju v druhej verzii na konci dňa zavesí', () => { const r = new Ruka(VOLA).az('zlava').rob(urob('volaj:mama')).doKonca(); expect(r.s.fakty.hovor).toBe('mama'); expect(inakVola(r).at(-1)).toMatch(/→ zavesit$/); });
   test('ak k uzlu patrí to, čo sa povedalo po telefóne, patrí k nemu aj ten hovor', () => { expect(inakVola(volaj(new Ruka(VOLA).az('zlava'), 'halo', NIC).doKonca(), [...ZLAVA.kluce, 'odpoved:hovor-mama'])).toEqual([]); });
   test('kto sa rozhodne rovnako, zažije ten istý deň', () => { const v = znova(CHUT, [odpoved('chut', 'cely', 4)]); expect(v.vstupy).toEqual(VERI.vstupy); expect(v.stav).toEqual(VERI.s); });
   test('druhá verzia je tiež deň: zo svojich činov sa prehrá do toho istého stavu', () => {

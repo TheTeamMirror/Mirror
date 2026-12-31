@@ -34,6 +34,18 @@ describe('slová v krídle', () => {
     for (let j = 1; j < M - 1; j++) for (let k = 1; k < cary.length; k++) { const a = (cary[k - 1] * M + j) * 4, b = (cary[k] * M + j) * 4; expect(Math.hypot(P[b], P[b + 1]), `stĺpec ${j}, čiara ${cary[k]}`).toBeGreaterThan(Math.hypot(P[a], P[a + 1])); }
   });
 });
+/* a wide wing whose words fill nearly all of it: the longest message of the day on a phone on its side and on a school laptop. A line may bend round them, not break */
+describe('dlhá správa v širokom krídle', () => {
+  const P = new Float32Array(N * M * 4), KDE = { '844×390': { s: .5967, sirka: 2.5516, x: .4512, y: -.1462, a: .4315, b: .3062 }, '667×375': { s: .7142, sirka: 2.1317, x: .4512, y: -.1497, a: .4364, b: .4418 }, '1366×620': { s: .6117, sirka: 1.8222, x: .3303, y: -.1499, a: .276, b: .219 } };
+  for (const [kde, q] of Object.entries(KDE)) for (const l of [1, .9]) for (const t of [1.4, 4.3]) it(`${kde}, ${l}, ${t}: čiara sa nikde neroztrhne`, () => {
+    Object.assign(J.kridla, { l, p: l, s: q.s, x: 0, y: 0, sirka: q.sirka, oko: 1, okoA: q.a, okoB: q.b }); pripravOko(q.x, q.y); RYCHLE.wings!(t, P); let dlzka = 0, zlom = 0, kde2 = '';
+    for (let i = 0; i < N; i += 3) for (let j = 1; j < (M >> 1) - 3; j++) {
+      const [a, b, c] = [-1, 0, 1].map(d => { const o = (i * M + j + d) * 4; return [P[o], P[o + 1]]; }), u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]); if (u > dlzka) { dlzka = u; kde2 = `čiara ${i}, stĺpec ${j}`; }
+      if (j > 2 && Math.min(u, v) > .003) zlom = Math.max(zlom, Math.acos(Math.min(1, ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / u / v)) * 180 / Math.PI);
+    }
+    expect(dlzka, kde2).toBeLessThan(.09); expect(zlom).toBeLessThan(120);
+  });
+});
 /* a narrow wing on three phones, measured in the app: the size of the window, the wing, where the words stand and how large they are */
 describe('slovo v úzkom krídle na telefóne', () => {
   const P = new Float32Array(N * M * 4), cary = Array.from({ length: 32 }, (_, k) => k * 3), stupne = (r: number): number => { const q = Math.abs(r) % (2 * Math.PI); return Math.min(q, 2 * Math.PI - q) * 180 / Math.PI; };

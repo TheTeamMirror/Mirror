@@ -68,6 +68,7 @@
 .hlava .kto>span:not(.tvar,.len-citac){min-width:0}
 .telo{flex:1;min-height:0;background:linear-gradient(rgba(3,6,20,.97) calc(100% - 4em),rgba(3,6,20,0)) no-repeat 0 0/100% calc(var(--obsah,100%) + 5em);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(144,161,185,.35) transparent;padding:.7em .75em 2em;-webkit-mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent);mask-image:linear-gradient(#000 calc(100% - 1.7em),transparent)}
 .telo:focus-visible{outline-offset:-3px}
+.telo.prud{overflow-anchor:none}
 .tvar{--v:2.5em;position:relative;flex:none;width:var(--v);height:var(--v);border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:600}
 .tvar svg{position:absolute;inset:0;width:100%;height:100%}
 .tvar b{position:relative;font-weight:600;font-size:calc(var(--v)*.42);text-shadow:0 0 .3em #26344A,0 0 .3em #26344A}
@@ -178,7 +179,7 @@ button.riadok:focus-visible{outline-offset:-3px}
 
 /* ───── What arrives while you are elsewhere ───── */
 .oznamenia{position:absolute;z-index:30;left:.5em;right:.5em;top:calc(2.3em + max(3.2em,51px) + .35em);display:flex;flex-direction:column;gap:.4em;pointer-events:none}
-.oznamenia:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:-.4em -.5em -1.7em;background:linear-gradient(rgba(3,6,20,.94) calc(100% - 1.7em),transparent);animation:objav 260ms linear both}
+.oznamenia:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:-.4em -.5em -1.7em;transition:top 260ms var(--krivka);background:linear-gradient(rgba(3,6,20,.94) calc(100% - 1.7em),transparent);animation:objav 260ms linear both}
 .telefon:has(.hovor) .oznamenia{top:.35em}
 /* on a page of the web the address stays in sight, whatever arrives */
 .telefon:has(.riadok-adresy) .oznamenia{top:calc(2.3em + max(3.2em,51px) + max(48px,1.7em) + 1.1em)}
@@ -187,13 +188,13 @@ button.riadok:focus-visible{outline-offset:-3px}
 .telefon[data-karty=titul] .oznamenia::before{content:none}
 .telefon[data-karty=titul] .hlava h2{transition:opacity 240ms}
 .telefon[data-karty=titul]:has(.oznamenie:not(.prec)) .hlava h2{opacity:0;transition-duration:90ms}
-.telefon[data-karty=titul] .oznamenie{min-height:48px;padding:.24em .7em .24em .55em;gap:.55em}
-.telefon[data-karty=titul] .oznamenie .tvar{--v:2.15em}
-.telefon[data-karty=titul] .oznamenie span.t{-webkit-line-clamp:1}
-.telefon[data-karty=titul] .oznamenie:not(:last-child),.telefon[data-karty=titul] .oznamenie.dalsia .t:not(:last-child){display:none}
-@media (max-height:560px){.telefon[data-karty=titul] .oznamenia{top:1.95em}.telefon[data-karty=titul] .oznamenie{padding-block:.1em}}
-.telefon:has(.hovor) .oznamenie{min-height:48px;padding-block:.3em}
-.telefon:has(.hovor) .oznamenie span.t{-webkit-line-clamp:1}
+.telefon[data-karty=titul] .oznamenia .oznamenie{min-height:48px;padding:.24em .7em .24em .55em;gap:.55em}
+.telefon[data-karty=titul] .oznamenia .tvar{--v:2.15em}
+.telefon[data-karty=titul] .oznamenia span.t{-webkit-line-clamp:1}
+.telefon[data-karty=titul] .oznamenia .dalsia .t:not(:last-child){display:none}
+@media (max-height:560px){.telefon[data-karty=titul] .oznamenia{top:1.95em}.telefon[data-karty=titul] .oznamenia .oznamenie{padding-block:.1em}}
+.telefon:has(.hovor) .oznamenia .oznamenie{min-height:48px;padding-block:.3em}
+.telefon:has(.hovor) .oznamenia span.t{-webkit-line-clamp:1}
 .oznamenie{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65em;align-items:center;width:100%;text-align:left;padding:.55em .8em;border-radius:1.05em;background:#29314A;border:1px solid rgba(202,213,226,.5);animation:zhora 320ms var(--krivka) both;min-height:56px;touch-action:none}
 .oznamenie.dalsia{animation:none}
 .oznamenie.dalsia .t:last-child{animation:prid 260ms var(--krivka) both}
@@ -204,6 +205,10 @@ button.riadok:focus-visible{outline-offset:-3px}
 .oznamenie b{display:block;font-weight:600;line-height:1.25;font-size:.92em;color:var(--bridlica-3)}
 .oznamenie span.t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.28}
 .oznamenie.dalsia .t:last-child{-webkit-line-clamp:3}
+/* over another card there is as much room as there was */
+.oznamenie.kratka .t:last-child{-webkit-line-clamp:1}
+.medzera{flex:none}
+.oznamenia:has(.medzera)::before{top:var(--volne)}      /* what was read under a card that has gone can be read again */
 
 /* ───── Holding a message ───── */
 .zaclona{position:absolute;inset:0;z-index:32;background:rgba(0,3,18,.78);display:flex;flex-direction:column;justify-content:flex-end;animation:objav 180ms linear both}

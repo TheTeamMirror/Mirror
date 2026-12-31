@@ -15,7 +15,7 @@ const CIARY = Array.from({ length: N }, (_, i) => i).filter(i => i !== 24);     
 export function scenaOsi(v: Vecer): Scena {
   const { h, p, zv } = v.o, data = osDna(h.den, h.stav), n = data.length;
   const kto = (r: Riadok): string => (r.druh === 'spolu' ? 'ty' : h.vlastne(r.od)), kde = (r: Riadok): string => { const w = h.vlakno(r.vlakno); return r.druh !== 'spolu' && (w.druh === 'skupina' || w.druh === 'oznamy') ? ` · ${w.nazov}` : w.druh === 'hovor' ? ' · hovor' : ''; };
-  const napis = (r: Riadok): string => (r.druh === 'spolu' ? r.text : h.t(r.text === '①' || !r.text ? (h.sprava(r.id).typ === 'hlas' ? 'Hlasová správa' : '① Obrázok') : r.text)), robi = (r: Riadok): string => r.robi ?? (h.vlakno(r.vlakno).druh === 'hovor' ? NIC_HLAS : NIC);
+  const napis = (r: Riadok): string => (r.druh === 'spolu' ? r.text : h.t(!r.text ? (h.sprava(r.id).typ === 'hlas' ? 'Hlasová správa' : 'Obrázok') : r.text)), robi = (r: Riadok): string => r.robi ?? (h.vlakno(r.vlakno).druh === 'hovor' ? NIC_HLAS : NIC);
   const nic = (i: number): boolean => data[i]?.druh === 'nic', povie = (r: Riadok): string => (r.druh === 'spolu' ? ` ${robi(r)}` : ` Čo to chcelo: ${robi(r)}`);
   /* the first handful of still lines, counted from the evening, is told what it is; the rest of the water needs no words */
   const tieto = data.findLastIndex((_, i) => nic(i) && nic(i + 1) && nic(i + 2) && !nic(i - 1));
@@ -116,7 +116,7 @@ export function scenaOsi(v: Vecer): Scena {
 
 /* Reduced motion: the same day as two pages and one switch between them. Designed for stillness, not a leftover. */
 function pokojna(v: Vecer, lice: HTMLElement[], ruby: HTMLElement[], zoznam: HTMLElement): Scena {
-  let ticha = 0; ruby.forEach(r => { if (r.className === 'os-ticho' && ticha++ % 12 === 0) { r.className = 'os-ticho povie'; r.append(el('p', null, 'Tieto nechceli nič. Len písali.')); } });
+  let ticha = 0; ruby.forEach(r => { if (r.className === 'os-ticho' && ticha++ % 12 === 0) { r.className = 'os-ticho povie'; r.append(el('p', null, 'Tieto nechceli nič.')); } });
   const strany = [el('div.os-stlp', { 'aria-hidden': 'true' }, lice), el('div.os-stlp.dno', { 'aria-hidden': 'true', hidden: true }, ruby)], obal = el('div.os-pokoj', { tabindex: 0, role: 'region', 'aria-label': 'Správy dňa' }, strany, zoznam);
   const b = [['Čo bolo napísané', 0], ['Čo to chcelo', 1]].map(([t, z]) => el('button.tl.druhe', { type: 'button', 'aria-pressed': String(!z), onclick: () => prepni(z as number) }, t as string));
   /* the same message stays at the top when the page turns over and when the phone does; -1 is the end of the day, where it begins */

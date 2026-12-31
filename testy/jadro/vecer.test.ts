@@ -37,6 +37,11 @@ describe('os dňa', () => {
   });
 });
 
+test('kto sa to dozvedel v odpovedi alebo to vie z toho, čo sám píše, ten sa počíta tiež, a každý raz', () => {
+  const koniec = (r: Ruka): string | null => osDna(MALY, r.s).at(-1)!.robi, po = (): Ruka => new Ruka().az('zlava').rob(odpoved('mama-1', 'obed')); expect(koniec(po().rob(ukaz('zlava', 'kubo')))).toBe('Odvtedy ste na to traja.'); expect(koniec(po().rob(ukaz('zlava', 'mama')))).toBe('Odvtedy ste na to dvaja.');
+  expect(koniec(po().az('ziadost').rob(ukaz('ziadost', 'kubo')))).toBe('Odvtedy ste na to štyria.'); expect(koniec(new Ruka().az('zlava').rob(urob('stranka:zlava:vyplnit')).az('neskoro').rob(ukaz('zlava', 'mama')))).toBe('Odvtedy ste na to traja.');
+  expect(koniec(new Ruka().az('zlava').rob(urob('stranka:zlava:vyplnit')).az('neskoro').rob(preposli('neskoro', 'ela'), ukaz('zlava', 'mama')))).toBe('Odvtedy ste na to traja.');                                    // passing on what somebody wrote tells nobody anything new
+});
 test('čo napíše ten, na koho treba byť dvaja, to sa počíta tiež', () => {
   const r = new Ruka().az('ziadost').rob(ukaz('ziadost', 'mama')); expect(osDna(MALY, r.s).at(-1)).toMatchObject({ id: 'ziadost>mama', druh: 'spolu', robi: 'Odvtedy ste na to dvaja.' });
 });

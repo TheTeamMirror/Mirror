@@ -53,19 +53,22 @@ export function vetva(den: Den, ja: string, vstupy: readonly Udalost[], uzlik: U
   /* whoever has nothing to say in this version does not call, and the line stays free for later. Tried on a copy of the day: they pick up, and can it be said? */
   const nemaCo = ({ e, hovor }: Cin): boolean => {
     if (!hovor?.veta || !vola(e)) return false; if (!zvysok.some(c => c.e === hovor.veta)) return true;
-    let q = krok(den, s, e).stav; while (q.front.length && !q.uzly[hovor.linka]) q = krok(den, q, { u: 'dalej' }).stav; return krok(den, q, hovor.veta).stav === q;
+    let q = krok(den, s, e).stav; for (let pred: Stav | null = null; q !== pred && !q.uzly[hovor.linka];) { pred = q; q = krok(den, q, { u: 'dalej' }).stav; } return krok(den, q, hovor.veta).stav === q;
   };
-  /* an act leaves the list when it was done, or when what it waited for has come and it still makes no sense. What was said in a call waits only until somebody picks up */
-  const dobehni = (): void => { zvysok = zvysok.filter(c => {
-    if (c.hovor?.nevola) return false; const prislo = bolo.has(c.po) || (c.e === c.hovor?.veta && !!s.uzly[c.hovor.linka]); if (!prislo && s.cas < c.o + NEPRISLO) return true;
-    if (nemaCo(c)) { c.hovor!.nevola = true; return false; } return !urob(c.e) && !prislo;
+  /* An act leaves the list when it was done, or when what it waited for has come and it still makes no sense. What was said in a call waits only until somebody picks up.
+     When nobody else is coming (`uz`), the next thing is done without waiting, one at a time: the answer to it can be what the others wait for */
+  const dobehni = (uz = false): void => { zvysok = zvysok.filter(c => {
+    if (c.hovor?.nevola) return false; const prislo = bolo.has(c.po) || (c.e === c.hovor?.veta && !!s.uzly[c.hovor.linka]); if (!prislo && !uz && s.cas < c.o + NEPRISLO) return true;
+    if (nemaCo(c)) { c.hovor!.nevola = true; return false; } const ide = urob(c.e); if (ide) uz = false; return !ide && !prislo;
   }); };
   /* the line can be open already when the knot comes. If this child has nothing left to say on it, they hang up, and it is free for later */
   const zloz = (): void => {
     const L = `hovor-${s.fakty.hovor}`; if (s.uzly[L] && !zvysok.some(c => s.cas < c.o + NEPRISLO && (kluc(c.e).startsWith(`odpoved:${L}:`) || (kluc(c.e) === 'zavesit' && (c.hovor?.linka ?? L) === L)))) urob({ u: 'urob', co: 'zavesit' });
   };
   for (const e of inak) urob(e);
-  for (dobehni(); s.front.length && !s.koniec; dobehni()) { zloz(); urob({ u: 'dalej' }); }
+  /* the day is over when the phone is laid down after its end, or when there is nobody left to answer */
+  for (dobehni(); !(s.koniec && s.polozeny); dobehni()) { if (!s.front.length) dobehni(true); if (!s.front.length) break; zloz(); urob({ u: 'dalej' }); }
+  if (s.fakty.hovor) urob({ u: 'urob', co: 'zavesit' });
   return { vstupy: v, stav: s };
 }
 

@@ -112,7 +112,8 @@ export interface Uzlik {
 }
 export interface Vecer {
   spolu: string[];               // under the axis where a message was shown to somebody: how many know by now
-  vazne: Record<string, string>; // what nobody should have to carry alone, and which trouble it belongs to: a message („@tomas“ = whatever he writes) or something the child has said („uzol/odpoved“). Only there it matters how many know
+  vazne: Record<string, string>; // what nobody should have to carry alone, and which trouble it belongs to: a message („@tomas“ = whatever he writes). Only there it matters how many know
+  povedane?: Record<string, [vec: string, ...kto: Kto[]][]>;           // the same told in words („uzol/odpoved“), or the line of somebody who has learned it: about which trouble, and who knows
   ukazane: Record<string, string>;   // „Ukázané mame“: whom it was shown or sent to, in the case that verb wants
   ciny: Record<string, Slova>;   // acts that leave no message behind, in words, for the two wings
   pomenovanie?: { ak: Podmienka; pred: string; text: string };          // pred: what happened, in words the child already has

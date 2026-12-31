@@ -1,5 +1,6 @@
 /* A player without a face. Knows only what the interface would offer at that moment. */
-import type { Den, Stav, Udalost } from '../jadro/typy.ts';
+import type { Den, Stav, Udalost, Uzlik } from '../jadro/typy.ts';
+import { indexPo, prehraj, vetva } from '../jadro/beh.ts';
 import { dovolene, index, krok, odpovedeUzla, pravidlo, prislo, uzolVlakna, zaciatok } from '../jadro/stroj.ts';
 import { plati } from '../jadro/podmienky.ts';
 
@@ -58,7 +59,22 @@ export function nahodnyDen(den: Den, semeno: number, bolo?: Set<string>): Vysled
     if (!s.front.length) throw Error('deň uviazol skôr, než sa skončil');
     urob({ u: 'dalej' });
   }
+  /* The day is over and the phone is still in the hand. Nothing new begins, and whoever is asked now still answers to the end */
+  if (s.polozeny) urob({ u: 'zdvihni' });
+  for (let i = r() < .5 ? 0 : 1 + Math.floor(r() * 4); i > 0; i--) {
+    const c = [...ciny(den, s, r).filter(e => e.u !== 'urob' || /^(volaj|zavesit|nastavenie)/.test(e.co)), ...odpovede(den, s, r)]; if (c.length) urob(c[Math.floor(r() * c.length)]);
+    for (let k = Math.floor(r() * 6); k > 0 && s.front.length; k--) urob({ u: 'dalej' });
+  }
+  while (s.front.length) { if (++n > 2600) throw Error('po konci dňa sa niekto nevie zastaviť'); urob({ u: 'dalej' }); if (r() < .4) { const o = odpovede(den, s, r); if (o.length) urob(o[Math.floor(r() * o.length)]); } }
+  if (s.fakty.hovor && !odpovede(den, s).some(e => e.u === 'odpoved' && e.uzol === `hovor-${s.fakty.hovor}`)) throw Error(`na linke ${s.fakty.hovor} ostalo ticho`);
   return { stav: s, vstupy, krokov: n };
+}
+/* The day once more from one of its knots, by the same hand: a few acts and what comes right after them, and then the rest. It has to end, nobody may be left on the line, and it has to be the same day when it is opened again */
+export function druhaVerzia(den: Den, vstupy: readonly Udalost[], u: Uzlik, r: () => number): Stav {
+  let s = prehraj(den, 'Miki', vstupy.slice(0, indexPo(den, 'Miki', vstupy, u.sprava))); const inak: Udalost[] = [];
+  for (let i = Math.floor(r() * 5); i > 0; i--) { const c = r() < .4 ? [] : [...odpovede(den, s, r), ...ciny(den, s, r)], e: Udalost = c[Math.floor(r() * c.length)] ?? { u: 'dalej' }, q = krok(den, s, e).stav; if (q !== s) { s = q; inak.push(e); } }
+  const v = vetva(den, 'Miki', vstupy, u, inak), co = `druhá verzia od ${u.id} (${JSON.stringify(inak)})`; if (!v.stav.koniec) throw Error(`${co} sa neskončila`); if (v.stav.fakty.hovor) throw Error(`${co} nechala otvorenú linku ${v.stav.fakty.hovor}`);
+  if (JSON.stringify(prehraj(den, 'Miki', v.vstupy)) !== JSON.stringify(v.stav)) throw Error(`${co} je po otvorení iná`); return v.stav;
 }
 /* a character: for everything that lands, what this one does about it. What cannot be done is an error, or a renamed reply would quietly change who they are. */
 export function povaha(den: Den, co: (id: string, s: Stav) => (Udalost | null)[]): Vysledok {

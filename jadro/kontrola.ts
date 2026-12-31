@@ -54,7 +54,7 @@ export function skontroluj(den: Den): string[] {
   const O_COM: Record<string, (a: string) => boolean> = { stranka: a => stranky.has(a), ziadost: a => vlakna.has(a), otvor: a => vlakna.has(a), volaj: a => vlakna.has(`hovor-${a}`), profil: a => ludia.has(a), blokuj: a => ludia.has(a), paci: a => den.prispevky.some(p => p.id === a), mail: a => den.posta.some(m => m.id === a), fotka: a => fotky.has(a), nastavenie: a => ['odhlasit', 'heslo'].includes(a), odpoved: a => uzly.has(a) };
   for (const c of ['uloz', 'zblizka', 'nahlas', 'odkaz', 'adresa', 'prehraj', 'nula']) O_COM[c] = a => vsetky.has(a);
   O_COM.ukaz = O_COM.preposli = a => vsetky.has(a) || (a[0] === '@' && ludia.has(a.slice(1)));
-  const cin = (kde: string, k: string): void => { const [c, a, b] = k.split(':'); if (a && a !== '*' && !O_COM[c]?.(a)) zle(kde, `„${k}“ nie je o ničom, čo by v tomto dni bolo`); else if (['ukaz', 'preposli', 'fotka'].includes(c) && b && b !== '*' && !vlakna.has(b)) zle(kde, `„${k}“ vedie do vlákna, ktoré neexistuje`); };
+  const cin = (kde: string, k: string): void => { const [c, a, b] = k.split(':'), ina = c === 'odpoved' && b && !den.uzly.find(u => u.id === a)?.odpovede.some(o => o.id === b); if ((a && a !== '*' && !O_COM[c]?.(a)) || ina) zle(kde, `„${k}“ nie je o ničom, čo by v tomto dni bolo`); else if (['ukaz', 'preposli', 'fotka'].includes(c) && b && b !== '*' && !vlakna.has(b)) zle(kde, `„${k}“ vedie do vlákna, ktoré neexistuje`); };
   const ak = (kde: string, p: Podmienka | undefined): void => {
     if (!p) return;
     if ('a' in p) p.a.forEach(q => ak(kde, q)); else if ('alebo' in p) p.alebo.forEach(q => ak(kde, q)); else if ('nie' in p) ak(kde, p.nie);
@@ -67,7 +67,7 @@ export function skontroluj(den: Den): string[] {
   for (const p of den.pravidla) cin(p.na, p.na);
   for (const k of Object.keys(den.vecer.ciny)) cin('večer', k);
   for (const u of den.vecer.uzliky) for (const k of u.kluce) cin(u.id, k);
-  for (const id of Object.keys(den.vecer.vazne)) cin('večer', id.includes('/') ? `odpoved:${id.replace('/', ':')}` : `ukaz:${id}`);
+  for (const id of Object.keys(den.vecer.vazne)) cin('večer', `ukaz:${id}`); for (const id of Object.keys(den.vecer.povedane ?? {})) if (id.includes('/')) cin('večer', `odpoved:${id.replace('/', ':')}`); else if (!vsetky.has(id)) zle('večer', `ráta s vetou ${id}, ktorá neexistuje`);
   for (const u of den.uzly) if (['hovor', 'odpovede'].includes(u.id)) zle(u.id, 'takto si stroj zapisuje niečo svoje');
   for (const m of den.posta) { if (m.vlakno && !vlakna.has(m.vlakno)) zle(m.id, `vlákno ${m.vlakno} neexistuje`); if (m.stranka && !stranky.has(m.stranka)) zle(m.id, `stránka ${m.stranka} neexistuje`); }
   for (const s of den.stranky) for (const b of s.bloky) if (b.b === 'odkaz' && !stranky.has(b.kam)) zle(s.id, `odkaz na ${b.kam} nikam nevedie`);

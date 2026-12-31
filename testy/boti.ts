@@ -2,7 +2,8 @@
 import { PONDELOK as D } from '../pribeh/pondelok.ts';
 import { plati } from '../jadro/podmienky.ts';
 import type { Stav, Udalost } from '../jadro/typy.ts';
-import { nahodnyDen, povaha, prichodzie } from './bot.ts';
+import { uzliky } from '../jadro/vecer.ts';
+import { druhaVerzia, nahoda, nahodnyDen, povaha, prichodzie } from './bot.ts';
 import { bolo, vedeny, ZRIEDKA } from './vedeny.ts';
 
 import { availableParallelism } from 'node:os';
@@ -10,14 +11,16 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 
 /* one share of the days; the last tenth of every share is curious and goes where nobody has been yet */
 interface Diel { od: number; po: number }
-interface Suhrn { doslo: [string, number][]; odpovede: string[]; samy: number[]; spolu: number[]; nic: number[]; chyby: string[] }
+interface Suhrn { doslo: [string, number][]; odpovede: string[]; samy: number[]; spolu: number[]; nic: number[]; chyby: string[]; verzii: number }
+const DRUHY = 20;                                                                 // every which day is lived once more, from each of its knots
 function hraj({ od, po }: Diel): Suhrn {
-  const doslo = new Map<string, number>(), odpovede = new Set<string>(), v: Suhrn = { doslo: [], odpovede: [], samy: [], spolu: [], nic: [], chyby: [] }, bolo = new Set<string>();
+  const doslo = new Map<string, number>(), odpovede = new Set<string>(), v: Suhrn = { doslo: [], odpovede: [], samy: [], spolu: [], nic: [], chyby: [], verzii: 0 }, bolo = new Set<string>();
   for (let i = od; i < po; i++) {
     const zvedavy = i >= po - (po - od) / 10; if (zvedavy && !bolo.size) for (const o of odpovede) bolo.add(o);
     try {
       const d = nahodnyDen(D, i, zvedavy ? bolo : undefined), p = prichodzie(D, d.stav); if (!zvedavy) { v.spolu.push(p.spolu); v.samy.push(p.samy); v.nic.push(p.nic / p.spolu); }
       for (const z of d.stav.zaznam) if (z.druh === 'sprava') doslo.set(z.id, (doslo.get(z.id) ?? 0) + 1); else if (z.druh === 'ja') odpovede.add(z.id);
+      if (i % DRUHY === 0) for (const u of uzliky(D, d.stav)) { v.verzii++; druhaVerzia(D, d.vstupy, u, nahoda(i * 31 + v.verzii)); }
     } catch (e) { v.chyby.push(`beh ${i}: ${(e as Error).message}`); }
   }
   v.doslo = [...doslo]; v.odpovede = [...odpovede]; return v;
@@ -30,7 +33,7 @@ const spolu = casti.flatMap(c => c.spolu), samy = casti.flatMap(c => c.samy), ni
 for (const c of casti) { for (const [id, n] of c.doslo) doslo.set(id, (doslo.get(id) ?? 0) + n); for (const o of c.odpovede) odpovede.add(o); } for (const c of chyby.slice(0, 5)) console.log(`  ✗ ${c}`);
 const q = (a: number[], k: number): number => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(k * a.length))];
 const pas = (a: number[], f = (x: number): string => String(x)): string => [0, .05, .5, .95, 1].map(k => f(q(a, k))).join(' · ');
-console.log(`${N} náhodných dní, ${chyb} chýb, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`${N} náhodných dní, ${casti.reduce((n, c) => n + c.verzii, 0)} druhých verzií, ${chyb} chýb, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 if (process.argv.includes('--caste')) for (const [id, n] of [...doslo].filter(([id, n]) => n > .4 * N && D.spravy.some(s => s.id === id)).sort((a, b) => D.spravy.findIndex(s => s.id === a[0]) - D.spravy.findIndex(s => s.id === b[0]))) { const m = D.spravy.find(s => s.id === id)!; console.log(String(Math.round(100 * n / N)).padStart(4), m.o ?? '     ', id.padEnd(24), `${m.od}@${m.vlakno}`.padEnd(18), m.text.replaceAll('\n', ' ').slice(0, 110), m.robi || m.casti ? '●' : ''); }
 console.log(`prichádzajúce správy (min · 5 % · medián · 95 % · max): ${pas(samy)}   spolu s vyžiadanými: ${pas(spolu)}`);
 console.log(`z nich nič nechce: ${pas(nic, x => `${Math.round(x * 100)} %`)}`);

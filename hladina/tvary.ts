@@ -72,7 +72,7 @@ const kladne = (x: number, mak = 1.6e-5): number => (x + Math.sqrt(x * x + mak))
 export const zlozene = (): number => plynule(.04, .4, Math.max(J.kridla.l, J.kridla.p));
 export function oko(j: number, w: number, o: Float64Array): void {
   const K = J.kridla, x = BFX[j] * w / K.okoA, y = BFY[j] / K.okoB, a = x * x + y * y, cx = K.okoX / K.okoA, cy = K.okoY / K.okoB, s = a > 1e-9 ? (cx * x + cy * y) / a : 0, d = cx * cx + cy * cy - s * s * a;
-  const U = K.uzke, g = K.oko && s > 0 ? Math.max(0, 1 - d / (U ? 4.6 : 2.9)) ** 2 : 0, z = !K.oko || s <= 0 ? 0 : K.oko * (U ? plynule(0, 1, 1 - Math.sqrt(d / 8.5)) * plynule(0, .4, s * Math.sqrt(a / (cx * cx + cy * cy))) : plynule(0, .42, g)); if (!z) { o[0] = o[2] = 1; o[1] = K.okoS; return; }
+  const U = K.uzke, g = K.oko && s > 0 ? Math.max(0, 1 - d / (U ? 4.6 : 2.9)) ** 2 : 0, z = !K.oko || s <= 0 ? 0 : K.oko * (U ? plynule(0, 1, 1 - Math.sqrt(d / 8.5)) : plynule(0, .42, g)) * plynule(0, .4, s * Math.sqrt(a / (cx * cx + cy * cy))); if (!z) { o[0] = o[2] = 1; o[1] = K.okoS; return; }
   const pol = (U ? 1.25 : 1.12) * g / Math.sqrt(a), posun = (U ? z : 1) * (s - K.okoS), mak = U ? (.16 * K.okoS) ** 2 : undefined, kraj = .49 * K.s; o[0] = Math.max(.05, 1 - z * kladne(pol - posun, mak) / K.okoS); o[1] = K.okoS + z * kladne(pol + posun, mak);
   o[2] = (kraj + (U ? z : 1) * kladne(o[1] + .07 * kraj - kraj, mak) - o[1]) / (kraj - K.okoS);
 }

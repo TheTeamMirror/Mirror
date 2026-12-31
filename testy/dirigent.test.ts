@@ -12,10 +12,10 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 /* The day up to a message (`cestou`: what the child does right after some of them), then a conductor over a phone without a screen */
 function telefon(po: string, cestou: Record<string, Udalost[]> = {}) {
   const h = new Hra(PONDELOK, 'Miki'); let je = false;
-  while (!je) for (const d of h.urob({ u: 'dalej' })) if (d.d === 'prislo') { for (const e of cestou[d.zapis.id] ?? []) h.urob(e); je ||= d.zapis.id === po; }
-  const oci = { otvorene: null as string | null, mysli: false }, pisali = new Set<string>(), prislo: { id: string; vlakno: string; ms: number }[] = []; let od = 0;
+  while (!je) for (const d of h.urob({ u: 'dalej' })) if (d.d === 'prislo') { for (const e of cestou[d.zapis.id] ?? []) h.urob(e); je ||= d.zapis.id === po; } else je ||= d.d === po;
+  const oci = { otvorene: null as string | null, mysli: false, pise: null as string | null }, pisali = new Set<string>(), prislo: { id: string; vlakno: string; ms: number }[] = []; let od = 0;
   h.pocuvaj(deje => { for (const d of deje) if (d.d === 'prislo') prislo.push({ id: d.zapis.id, vlakno: d.zapis.vlakno, ms: performance.now() - od }); });
-  const d = new Dirigent(h, { mysli: () => oci.mysli, vRozhovore: () => oci.otvorene, inde: () => false, pise: (_, kto) => { if (kto) pisali.add(kto); }, plynie: () => {} }); d.spusti();
+  const d = new Dirigent(h, { mysli: () => oci.mysli, vRozhovore: () => oci.otvorene, inde: () => false, pise: (_, kto) => { oci.pise = kto; if (kto) pisali.add(kto); }, plynie: () => {} }); d.spusti();
   return { h, d, oci, pisali, prislo, urob(e: Udalost) { d.cinnost(); prislo.length = 0; od = performance.now(); return h.urob(e); }, cas(ms: number) { vi.advanceTimersByTime(ms); } };
 }
 const ODPOVEDE = (vlakno: string, prislo: { vlakno: string; ms: number }[]): number[] => prislo.filter(p => p.vlakno === vlakno).map((p, i, a) => p.ms - (a[i - 1]?.ms ?? 0));
@@ -55,5 +55,27 @@ describe('nová scéna čaká na dieťa', () => {
     const t = telefon('vyhra'); t.urob({ u: 'ukaz', sprava: 'vyhra', komu: 'ela' }); t.d.prst(true); t.cas(3900); expect(t.prislo).toEqual([]); t.d.prst(false); t.cas(120); expect(t.prislo).toEqual([]); t.cas(3000); expect(t.prislo.length).toBeGreaterThan(0);
   });
   it('prst, ktorý nikto nevidel zdvihnúť, deň nezastaví', () => { const t = telefon('vyhra'); t.d.prst(true); t.cas(12000); expect(t.prislo.length).toBeGreaterThan(0); });
-  it('dieťa, ktoré stále niečo robí, nikto neruší', () => { const t = telefon('rezen-2', PRED); for (let i = 0; i < 20; i++) { t.urob({ u: 'otvor', vlakno: i % 2 ? 'kubo' : '8b' }); t.cas(3000); } expect(t.prislo).toEqual([]); });
+  /* nobody breaks into a hand that is busy, and a hand that never rests does not wait for ever */
+  it('dieťa, ktoré stále niečo robí, nikto neruší, ale svet sa preň nezastaví', () => {
+    const t = telefon('rezen-2', PRED), tuka = (n: number): void => { for (let i = 0; i < n; i++) { t.d.prst(true); t.cas(80); t.d.prst(false); t.d.cinnost(); t.h.urob({ u: 'otvor', vlakno: i % 2 ? 'kubo' : '8b' }); t.cas(1420); } }; tuka(12); expect(t.prislo).toEqual([]); tuka(4); expect(t.prislo.length).toBeGreaterThan(0);
+  });
+});
+
+describe('telefón, ktorý leží', () => {
+  const lezi = (): ReturnType<typeof telefon> => { const t = telefon('absencia'); t.urob({ u: 'poloz' }); return t; };
+  it('sám od seba neprinesie nič', () => { const t = lezi(); t.cas(60000); expect(t.prislo).toEqual([]); });
+  it('keď ho niekto nechá ležať, o chvíľu sa niečo stane, a potom zase čaká', () => { const t = lezi(); t.d.nechajLezat(); t.cas(2000); expect(t.prislo.length).toBeGreaterThan(0); t.cas(20000); const n = t.prislo.length; t.cas(60000); expect(t.prislo.length).toBe(n); });
+  it('a kto na to ťuká netrpezlivo, nečaká dlhšie', () => { const t = lezi(); for (let i = 0; i < 9; i++) { t.d.prst(true); t.cas(60); t.d.prst(false); t.d.nechajLezat(); t.cas(190); } expect(t.prislo.length).toBeGreaterThan(0); });
+  it('čas, ktorý preležal, nečaká na dieťa v rukách', () => { const t = lezi(); t.cas(60000); t.h.urob({ u: 'zdvihni' }); t.d.cinnost(); t.cas(4500); expect(t.prislo).toEqual([]); t.cas(12000); expect(t.prislo.length).toBeGreaterThan(0); });
+});
+
+describe('po konci dňa', () => {
+  it('sa už nič nezačne samo', () => { const t = telefon('koniec'); t.cas(120000); expect(t.prislo).toEqual([]); expect(t.oci.pise).toBeNull(); });
+  it.each(LUDIA)('ale komu dieťa ukáže Tomáša, ten odpovie hneď: %s', komu => {
+    const t = telefon('koniec'); t.oci.otvorene = komu; t.urob({ u: 'otvor', vlakno: komu }); t.urob({ u: 'ukaz', sprava: 'ziadost', komu }); t.cas(15000); const o = ODPOVEDE(komu, t.prislo); expect(o.length).toBeGreaterThan(komu === 'mama' ? 1 : 0); for (const ms of o.slice(0, 2)) expect(ms).toBeLessThan(3000); expect(t.oci.pise).toBeNull();
+  });
+  it('mama zdvihne, a potom sa telefón dá položiť', () => {
+    const t = telefon('koniec'); let vecer = false; t.d.koniec = () => { vecer = true; }; t.oci.otvorene = 'hovor-mama'; t.urob({ u: 'urob', co: 'volaj:mama' }); t.cas(4000); expect(t.prislo.map(p => p.id)).toEqual(['volaj-mama-1']);
+    t.urob({ u: 'odpoved', uzol: 'hovor-mama', odpoved: 'tomas', za: 3 }); t.cas(9000); expect(t.prislo.length).toBeGreaterThan(0); expect(t.h.stav.fakty.hovor).toBeNull(); expect(vecer).toBe(false); t.h.urob({ u: 'poloz' }); t.cas(200); expect(vecer).toBe(true);
+  });
 });

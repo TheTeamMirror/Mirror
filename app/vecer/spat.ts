@@ -51,7 +51,7 @@ export function scenaSpat(v: Vecer): Scena {
 
   /* ── the messages un-arrive: the line they came from takes them back ── */
   const meno1 = (z: { od: string }): string => (z.od === 'ja' ? '' : h.vlastne(z.od));
-  const obsah = (z: Zapis): string => { const t = h.text(z); if (z.druh !== 'sprava' && z.druh !== 'citat' && z.druh !== 'poslane') return z.druh === 'fotka' ? `① ${den.fotky.find(f => f.id === z.id)?.nazov ?? 'Obrázok'}` : t; const m = h.sprava(z.id); return m.typ === 'obrazok' ? '① Obrázok' : m.typ === 'hlas' ? 'Hlasová správa' : t; };
+  const obsah = (z: Zapis): string => { const t = h.text(z); if (z.druh !== 'sprava' && z.druh !== 'citat' && z.druh !== 'poslane') return z.druh === 'fotka' ? `Fotka: ${den.fotky.find(f => f.id === z.id)?.nazov ?? ''}` : t; const m = h.sprava(z.id); return m.typ === 'obrazok' ? 'Obrázok' : m.typ === 'hlas' ? 'Hlasová správa' : t; };
   function odpadni(u: Uzlik): void {
     const od = h.stav.zaznam.findIndex(z => z.druh === 'sprava' && z.id === u.sprava), zost = h.stav.zaznam.slice(od); if (KLUD || zost.length < 2) return hraj(u);
     const r = zost.map((z, i) => el(`div.spadne.${z.od === 'ja' ? 'ja' : 'oni'}`, null, i && zost[i - 1].od === z.od && zost[i - 1].vlakno === z.vlakno ? '' : el('small', { text: meno1(z) }), el('span', null, sAdresou(obsah(z))))), stlp = el('div.spadne-stlp', null, r), cas = el('div.spadne-cas', { text: naHodiny(h.stav.cas) }), okno = el('div.spadne-okno', null, stlp);
@@ -99,8 +99,10 @@ export function scenaSpat(v: Vecer): Scena {
       const pata = uzko ? 14 + Math.max(...[...spolu.keys(), spolu.length].map(i => { const q = podKridlami(i); s.append(q); const vys = q.offsetHeight; q.remove(); return vys; })) : 0;        // on a phone the words stand under the wings: as much room as the tallest of them need
       const L = uzko ? Math.min(.48 * W, (b.height - pata - 12) / 1.87) : Math.min((rovnake ? .4 : .5) * b.height, rovnake ? .52 * W : 1e9), bok = uzko ? Math.min(1.12 * L, .47 * W) : Math.min(rovnake ? 1.4 * L : Math.max(1.66 * L, 470), .47 * W);
       const y = uzko ? (b.height - 1.87 * L - pata) / 2 + 1.09 * L : b.height * (rovnake ? .42 : .5) + .155 * L, von = (uzko ? .575 : .54) * bok, dlz = (uzko ? .61 : .5) * L;       // the middle of its body, which is longer above than below; then where the words stand: this far from it and this far up along it
-      Object.assign(K, { s: L / .49 / S, sirka: bok / 1.12 / L, x: (b.left + x - W / 2) / S, y: (b.top + y - H / 2) / S, uzke: uzko }); pripravOko(von / S, -dlz / S); p.ozivni(300);
-      for (const [k, z] of [['l', -1], ['p', 1]] as const) Object.assign(nes[k].style, { left: `${(x + z * (uzko ? von - 3 : von)).toFixed(1)}px`, top: `${(y - dlz).toFixed(1)}px`, maxWidth: `${(.7 * bok).toFixed(1)}px` });
+      /* a phone turned on its side is low: longer lines, fewer of them, and even the longest message begins under the bar */
+      const riadky = `${((b.height < 330 ? .8 : .7) * bok).toFixed(1)}px`, stred = uzko || rovnake ? y - dlz : Math.max(y - dlz, 4 + Math.max(...[...spolu.keys(), spolu.length].flatMap(i => slovaChvile(i)).map(r => { const q = el('div.k-nes', { style: `max-width:${riadky}` }, el('b.k-ktory', null, 'prvý raz'), r); s.append(q); const vys = q.offsetHeight; q.remove(); return vys; })) / 2);
+      Object.assign(K, { s: L / .49 / S, sirka: bok / 1.12 / L, x: (b.left + x - W / 2) / S, y: (b.top + y - H / 2) / S, uzke: uzko }); pripravOko(von / S, (stred - y) / S); p.ozivni(300);
+      for (const [k, z] of [['l', -1], ['p', 1]] as const) Object.assign(nes[k].style, { left: `${(x + z * (uzko ? von - 3 : von)).toFixed(1)}px`, top: `${stred.toFixed(1)}px`, maxWidth: riadky });
       s.style.setProperty('--pod', `${(y + .78 * L + 14).toFixed(1)}px`); if (uzko) { J.os = (b.top + b.height / 2 - H / 2) / S; J.zaves.fill(J.os); }
       if (bolo !== uzko) { if (teraz >= 0) slova(teraz); if (rozisli) p.tvar(uzko ? 'zaves' : 'wings', 0); } if (nes.l.firstChild) otvorOko(0);                                          // a phone turned over in the middle of it
     };
