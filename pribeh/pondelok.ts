@@ -379,9 +379,10 @@ p.uzol('mina-robit', '8b', { po: 'mina-robit', ticho: { po: 8, ucinky: [na('mina
 ]);
 p.rad('mina-kubo', '8b', { ak: nie(alebo(je('mina-robit'), prislo('mina-kubo'))) }, [['kubo', 'mina daj nove heslo a potom ho odhlas odvsadial. ja som to raz musel robit s plnou pusou', { id: 'mina-kubo', ucinky: [napatie(0)], robi: 'Aj jemu sa to stalo. Preto vie, ako na to.' }]]);
 p.uzol('mina-neskoro', '8b', { po: 'mina-kubo' }, [
-  { id: 'vieme', t: 'mina pohoda vieme ze to nie si ty', u: [{ vztah: 'mina', o: 1 }], potom: [['mina', 'dakujem 😭 uz to robim', { robi: 'Ide na to. A vie, že to nie je len na nej.' }]] },
+  { id: 'vieme', t: 'mina pohoda vieme ze to nie si ty', u: [{ vztah: 'mina', o: 1 }, na('mina-uz')], potom: [['mina', 'dakujem 😭 uz to robim', { id: 'mina-robi', ak: cas(undefined, '19:30'), robi: 'Ide na to. A vie, že to nie je len na nej.' }]] },
   { id: 'zavolaj', t: 'zavolaj mamu', u: [{ vztah: 'mina', o: 1 }, f('mina-pomoc'), na('mina-spat-2', '+3')] },
 ]);
+p.rad('mina-uz', '8b', { ak: a(cas('19:30'), nie(prislo('mina-robi'))) }, [['mina', 'dakujem 😭 uz to som zase ja', { id: 'mina-uz', robi: 'Medzitým to spravila. Potešilo ju to aj tak.' }]]);
 p.rad('mina-spat', '8b', {}, [['mina', 'hotovooo. uz to som zase ja 😭 dakujem', { id: 'mina-spat', pauza: 5200, ucinky: [napatie(0)], robi: 'Pomohla jej tvoja správa.' }]]);
 p.rad('mina-spat-2', '8b', {}, [['mina', 'mama to dala prec. uz to som zase ja 😭', { id: 'mina-spat-2', pauza: 5200, ucinky: [napatie(0)], robi: 'Povedala to doma. Odvtedy to nerieši sama.' }]]);
 /* whoever fills the page in only now meets the same evening a little later. Then everybody talks about the child, so what Mina asked is answered before that */
@@ -710,10 +711,11 @@ p.rad('mejl-mama-1', 'mama', {}, [['mama', 'Dobre. Tak ako sa máš? Mama', { id
 p.rad('mejl-mama-2', 'mama', {}, [['mama', 'Čítaš cudziu poštu. Ale teším sa. Mama', { id: 'mejl-mama-2', robi: 'Od rána to chcela vedieť.' }]]);
 
 /* ═══════════════════════════ HOVORY ═══════════════════════════ */
-const koniecHovoru = [f('hovor', null)], H = (kto: string): string => `hovor-${kto}`;
-const zdvihne = (kto: string, prvy: string, druhy: string, temy: Parameters<Pisar['uzol']>[3], robi?: string): void => {
+const koniecHovoru = [f('hovor', null)], H = (kto: string): string => `hovor-${kto}`, VECER = cas('20:00');
+const zdvihne = (kto: string, prvy: string, druhy: string, temy: Parameters<Pisar['uzol']>[3], robi?: string, vecer?: string): void => {
   const v = H(kto), otvor = { ucinky: [{ uzol: v }], ...(robi && { robi }) };
-  p.ked(`volaj:${kto}`, { raz, vlakno: v, v: '1' }, [[kto, prvy, { ...otvor, pauza: 2600 }]]); p.ked(`volaj:${kto}`, { vlakno: v, v: '2' }, [[kto, druhy, { ...otvor, pauza: 2200 }]]);
+  if (vecer) p.ked(`volaj:${kto}`, { raz, vlakno: v, v: 'vecer', ak: VECER }, [[kto, vecer, { ...otvor, pauza: 2600 }]]);          // somebody who is elsewhere after eight
+  p.ked(`volaj:${kto}`, { raz, vlakno: v, v: '1', ...(vecer && { ak: nie(VECER) }) }, [[kto, prvy, { ...otvor, pauza: 2600 }]]); p.ked(`volaj:${kto}`, { vlakno: v, v: '2' }, [[kto, druhy, { ...otvor, pauza: 2200 }]]);
   /* one thing is talked over once; calling again for nothing at all is always possible */
   p.uzol(v, v, {}, temy.map(t => (t.id === 'nic' ? { ...t, u: [...(t.u ?? []), f(POCULA(kto))] } : { ...t, ak: a(...(t.ak ? [t.ak] : []), nie(je(`${v}/${t.id}`))), u: [...(t.u ?? []), f(POCULA(kto)), f(`${v}/${t.id}`)] })));
 };
@@ -753,12 +755,16 @@ zdvihne('babka', 'Haló? Kto je to? Ty si to, zlatíčko! Počkaj, vypnem rádio
   { id: 'tomas', t: 'Babi, píše mi niekto cudzí.', ak: NEVIE('babka'), u: [...VIE_TO, napatie(0), POVEDANE, f('ukazane-tomas-babka')], potom: zlozi([['babka', 'A predstavil sa? A čí je?', { robi: 'Pýta sa, čí je. To ešte nevieš.' }], ['babka', 'Keď nevieš, čí je, povedz to mame. Ja by som to povedala.', { robi: 'Posiela ťa za mamou. Sama by išla tiež.' }]]) },
   { id: 'nic', t: 'Len tak, babi.', u: [{ vztah: 'babka', o: 1 }], potom: zlozi([['babka', 'To je najkrajší dôvod, zlatíčko. Ostatní volajú, keď niečo chcú.', { robi: 'Povedala ti, podľa čoho spozná svojich.' }]]) },
 ]);
+/* the pitch by day, wet jerseys in the evening: Tomáš writes after nine, so about him she only ever hears at home */
+for (const [id, t] of [['vyhra', 'Kto nehral, nevyhral. Nahlás to a nič im tam nepíš.'], ['heslo', 'Gól sme dostali, hrá sa ďalej. Nové heslo a všetkých von. A povedz to doma.']])
+  for (const [v, ak, ahoj, co] of [['den', nie(VECER), 'padá mi bránka', 'padala bránka'], ['vecer', a(VECER, nie(prislo(`trenerka-${id}-den`))), 'padá mi sušiak', 'padal sušiak']] as const) p.rad(`trenerka-${id}-${v}`, H('trenerka'), { ak }, zlozi([['trenerka', `${t} Ahoj, ${ahoj}.`, { robi: `Stihla to povedať, kým ${co}.` }]]));
+const POVIE = (id: string): Ucinok[] => ['den', 'vecer'].map(v => na(`trenerka-${id}-${v}`));
 zdvihne('trenerka', 'Počkaj. Tú loptu nie! Hovor.', 'Tak čo, prídeš?', [
-  { id: 'vyhra', t: 'Prišla mi nejaká výhra.', ak: a(prislo('vyhra'), nie(VIEM), nie(je('ukaz:vyhra:trenerka'))), potom: zlozi([['trenerka', 'Kto nehral, nevyhral. Nahlás to a nič im tam nepíš. Ahoj, padá mi bránka.', { robi: 'Stihla to povedať, kým padala bránka.' }]]) },
-  { id: 'heslo', t: 'Niekto má moje heslo.', ak: a(NEBEZPECNE, nie(je(VIE('trenerka')))), u: [...VIE_TO, napatie(0), f(VIE('trenerka'))], potom: zlozi([['trenerka', 'Gól sme dostali, hrá sa ďalej. Nové heslo a všetkých von. A povedz to doma. Ahoj, padá mi bránka.', { robi: 'Stihla to povedať, kým padala bránka.' }]]) },
+  { id: 'vyhra', t: 'Prišla mi nejaká výhra.', ak: a(prislo('vyhra'), nie(VIEM), nie(je('ukaz:vyhra:trenerka'))), u: POVIE('vyhra') },
+  { id: 'heslo', t: 'Niekto má moje heslo.', ak: a(NEBEZPECNE, nie(je(VIE('trenerka')))), u: [...VIE_TO, napatie(0), f(VIE('trenerka')), ...POVIE('heslo')] },
   { id: 'tomas', t: 'Píše mi niekto cudzí.', ak: NEVIE('trenerka'), u: [...VIE_TO, napatie(0), POVEDANE], potom: zlozi([['trenerka', 'Nemusíš mu nič. Povedz to doma, ešte dnes. A zajtra mi len kývni, ako to dopadlo.', { robi: 'Zajtra sa bude pozerať, či kývneš.' }]]) },
   { id: 'nic', t: 'Nič. Len tak.', potom: zlozi([['trenerka', 'Len tak mi ešte nikto nevolal. Pekné. Tak zajtra na ihrisku.']]) },
-]);
+], undefined, 'Počkaj. Dvadsať mokrých dresov. Hovor.');
 /* two people do not pick up, and write */
 const nedviha = (kto: string, ak: Podmienka | undefined, v: string, text: string, robi?: string, este = false): void => {
   p.rad(`${H(kto)}-nic-${v}`, H(kto), {}, [[kto, '', { typ: 'pise', pauza: 6200, cez: true, ucinky: koniecHovoru }]]); p.rad(`${H(kto)}-pise-${v}`, kto, {}, [[kto, text, robi ? { robi } : {}]]);

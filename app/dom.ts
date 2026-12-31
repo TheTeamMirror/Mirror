@@ -40,5 +40,33 @@ export function dvaSuJeden(): void {
     else if (u === 'click' && (e.target as Element).closest('button,a,.bub')) { x = e.clientX; y = e.clientY; kedy = e.timeStamp; }
   }, true);
 }
+/* Writes the children anew and touches only what is different. A child with data-k is the same one wherever it stands: it keeps what it does, so the key has to say everything that depends on.
+   What is made anew throws the keyboard and a screen reader out of their place. */
+const kluc = (n: ChildNode | null): string => (n as HTMLElement | null)?.dataset?.k ?? '';
+export function prepis(kde: Element, nove: ChildNode[]): void {
+  const ostanu = new Set(nove.map(kluc)), stare = new Map<string, ChildNode>(); for (const n of [...kde.childNodes]) { const k = kluc(n); if (!k) continue; if (ostanu.has(k)) stare.set(k, n); else n.remove(); }
+  let tu = kde.firstChild;
+  for (const n of nove) {
+    const k = kluc(n), s = k ? stare.get(k) : kluc(tu) ? null : tu; if (!s) { kde.insertBefore(n, tu); continue; }
+    if (s === tu) tu = tu.nextSibling; else kde.insertBefore(s, tu);             // only the one that has moved is moved
+    if (s.nodeName !== n.nodeName) s.replaceWith(n);
+    else if (s instanceof Element) { const e = n as Element; for (const x of [...s.attributes]) if (!e.hasAttribute(x.name)) s.removeAttribute(x.name); for (const x of [...e.attributes]) if (s.getAttribute(x.name) !== x.value) s.setAttribute(x.name, x.value); prepis(s, [...e.childNodes]); }
+    else if (s.nodeValue !== n.nodeValue) s.nodeValue = n.nodeValue;
+  }
+  while (tu) { const d = tu.nextSibling; tu.remove(); tu = d; }
+}
+/* A list that is written anew whenever something happens and stays the same list for whoever is touching it. A finger is on its way for a third of a second: if the rows change
+   places meanwhile, the tap is for the one that was there when it set off. The keyboard stays on its row wherever the row goes, and when the row has gone for good, on the one in its place. */
+const NA_CESTE = 300;                                                           // and the places are places in the list, which may be sliding in or scrolled meanwhile
+export function zivy(kde: HTMLElement, inak?: () => HTMLElement | null): (deti: (HTMLElement | null)[]) => void {
+  const vsetky = (): HTMLElement[] => [...kde.querySelectorAll('button')], vrch = (): number => kde.getBoundingClientRect().top; let boli: { e: HTMLElement; hore: number; dole: number }[] = [], kedy = -1e9, ciel: HTMLElement | undefined;
+  kde.addEventListener('pointerdown', e => { const y = e.clientY - vrch(); ciel = performance.now() - kedy < NA_CESTE ? boli.find(o => y >= o.hore && y < o.dole)?.e : undefined; }, true);
+  kde.addEventListener('click', e => { const r = e.detail ? ciel : undefined; ciel = undefined; if (r?.isConnected && !r.contains(e.target as Node)) { e.stopPropagation(); r.click(); } }, true);
+  return deti => {
+    const na = document.activeElement as HTMLElement, v = vrch(), pred = vsetky().map(e => { const r = e.getBoundingClientRect(); return { e, hore: r.top - v, dole: r.bottom - v }; }), i = pred.findIndex(o => o.e === na); prepis(kde, deti.filter(d => d !== null));
+    const n = vsetky(), t = performance.now(); if (t - kedy > NA_CESTE && pred.some((o, k) => o.e !== n[k])) { boli = pred; kedy = t; } if (i < 0 || document.activeElement === na) return;
+    const r = na.isConnected ? na : inak ? inak() : n[Math.min(i, n.length - 1)]; r?.focus({ preventScroll: true }); if (r?.matches(':focus-visible')) r.scrollIntoView({ block: 'nearest' });
+  };
+}
 export const cakaj = (ms: number): Promise<void> => new Promise(ok => setTimeout(ok, ms));
 export const skryte = (t: string): HTMLElement => el('span.len-citac', { text: t });

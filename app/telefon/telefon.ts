@@ -5,7 +5,7 @@ import { dalsie } from '../../jadro/stroj.ts';
 import { JAVISKO as J } from '../../hladina/tvary.ts';
 import { KLUD, type Povrch } from '../../hladina/povrch.ts';
 import type { Zvuk } from '../../hladina/zvuk.ts';
-import { $, el, skryte } from '../dom.ts';
+import { $, el, prepis, skryte } from '../dom.ts';
 import { IK, NIKTO, podpis } from '../ikony.ts';
 import { Dirigent } from '../dirigent.ts';
 import type { Hra } from '../hra.ts';
@@ -149,7 +149,7 @@ export class Telefon {
       const co = el('span.co'), b = el('button.struna', { type: 'button', onclick: () => { this.z.tuk(); this.p.brnkni(APPKY.indexOf(a), .7); this.chod(a.kam); } }, el('span', null, el('span.nazov', null, a.nazov)), co); riadky.set(a.id, co); z.append(b);
     }
     const obnov = (): void => APPKY.forEach((a, g) => {
-      const { text, od, nove } = this.zivot(a.id), co = riadky.get(a.id)!; co.replaceChildren(...(od ? [el('b', { text: od + ' ' })] : []), text); const r = co.parentElement!; r.classList.toggle('nove', nove > 0); $('.len-citac', r)?.remove(); if (nove) r.append(skryte(` ${nove} ${nove === 1 ? 'nová' : nove < 5 ? 'nové' : 'nových'}`)); J.neprecitane[g] = Math.min(1, nove * .34);
+      const { text, od, nove } = this.zivot(a.id), co = riadky.get(a.id)!; prepis(co, [...(od ? [el('b', { text: od + ' ' })] : []), new Text(text)]); const r = co.parentElement!, c = $('.len-citac', r), kolko = nove ? ` ${nove} ${nove === 1 ? 'nová' : nove < 5 ? 'nové' : 'nových'}` : ''; r.classList.toggle('nove', nove > 0); if ((c?.textContent ?? '') !== kolko) { c?.remove(); if (kolko) r.append(skryte(kolko)); } J.neprecitane[g] = Math.min(1, nove * .34);
     });
     obnov(); void h;
     return { el: o, zmena: obnov, pise: obnov, ohnisko: () => $('button', z) };

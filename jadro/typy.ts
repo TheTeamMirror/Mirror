@@ -19,7 +19,7 @@ export type Ucinok =
   | { vztah: Kto; o: number }
   | { stopa: string }                                        // something about the child became visible to somebody
   | { napatie: number }                                      // how tight the lines are, 0…1
-  | { naplanuj: string; o: string }                          // "+2" minutes from now, or a time "18:40" (never in the past)
+  | { naplanuj: string; o: string }                          // "+2" minutes from now, a time "18:40" (never in the past), or "+7|21:39": in seven minutes, at 21:39 at the latest
   | { uzol: string }                                         // opens a set of replies in its thread
   | { zavri: string; iba?: string };                         // closes whatever is open in this thread, or only this one question
 

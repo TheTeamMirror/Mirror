@@ -5,7 +5,7 @@ import { plati } from '../../jadro/podmienky.ts';
 import { dovolene, odpovedeUzla } from '../../jadro/stroj.ts';
 import { nastavZostatok } from './odpocet.ts';
 import { KLUD } from '../../hladina/povrch.ts';
-import { $, el } from '../dom.ts';
+import { $, el, zivy } from '../dom.ts';
 import { IK, LIPA, strunka } from '../ikony.ts';
 import { relief } from '../relief.ts';
 import { tvar, type Obraz, type Telefon } from './telefon.ts';
@@ -14,34 +14,29 @@ import { pole } from './pole.ts';
 
 const obraz = (...deti: (HTMLElement | null)[]): HTMLElement => el('div.obraz', null, deti);
 const naStrune = (id: string, nove = false): HTMLElement => el('span.strunka', { 'aria-hidden': 'true', svg: strunka(id, nove) });
-const riadok = (vlavo: HTMLElement | null, nazov: string, pod: string, onclick: (() => void) | null, vpravo?: string | HTMLElement, nove = false): HTMLElement => {
+const riadok = (vlavo: HTMLElement | null, nazov: string, pod: string, onclick: (() => void) | null, vpravo?: string | HTMLElement, nove = false, k?: string): HTMLElement => {
   const d = [vlavo ?? el('span'), el('span.text', null, el('b', { text: nazov }), el('span', { text: pod })), typeof vpravo === 'string' ? el('span.kedy', { text: vpravo }) : (vpravo ?? el('span')), naStrune(nazov, nove)];
-  return onclick ? el(`button.riadok${nove ? '.nove' : ''}`, { type: 'button', onclick }, d) : el('div.riadok', null, d);
+  return onclick ? el(`button.riadok${nove ? '.nove' : ''}`, { type: 'button', 'data-k': k, onclick }, d) : el('div.riadok', null, d);
 };
 const ikona = (s: string): HTMLElement => el('span', { svg: s, style: 'display:grid;place-items:center;width:2.5em' });
-/* a list that is drawn again keeps the keyboard on the same row, wherever the row has gone */
-const drzOhnisko = (kde: HTMLElement, f: () => void) => (): void => {
-  const vsetky = (): HTMLElement[] => [...kde.querySelectorAll('button')], meno = (q: HTMLElement): string => $('.text b', q)?.textContent ?? '', b = document.activeElement as HTMLElement, i = vsetky().indexOf(b), cele = b.textContent, kto = meno(b); f(); if (i < 0) return;
-  const n = vsetky(), r = n.find(q => q.textContent === cele) ?? n.find(q => kto && meno(q) === kto) ?? n[Math.min(i, n.length - 1)]; r?.focus({ preventScroll: true }); if (r?.matches(':focus-visible')) r.scrollIntoView({ block: 'nearest' });
-};
 const predtym = (t: Telefon, o: string): boolean => hm(o) <= t.h.stav.cas;
 
 /* ── Správy ── */
 export function spravy(t: Telefon): Obraz {
-  const h = t.h, zoznam = el('div.riadky'); let pise = '';
+  const h = t.h, zoznam = el('div.riadky'), kresli = zivy(zoznam); let pise = '';
   const obnov = (): void => {
     const posl = new Map<string, Zapis>(); for (const z of h.stav.zaznam) posl.set(z.vlakno, z);
     const v = t.vlaknaSprav().filter(id => posl.has(id) && !(h.vlakno(id).druh === 'ziadost' && ['vymazat', 'zablokovat'].includes(String(h.stav.fakty[`ziadost:${id}`])))).sort((a, b) => posl.get(b)!.n - posl.get(a)!.n);
     const ine = h.den.vlakna.filter(x => x.druh === 'osoba' && !posl.has(x.id));
-    zoznam.replaceChildren(...v.map(id => {
+    kresli([...v.map(id => {
       const w = h.vlakno(id), z = posl.get(id)!, kto = w.kto?.[0] ?? id, os = h.osoba(kto), n = h.neprecitane(id), m = z.druh === 'sprava' ? h.sprava(z.id) : null;
       const k = h.kratko(z), text = pise === id ? 'píše…' : (k.od === 'Ty' ? 'Ty: ' : '') + k.text, ziad = w.druh === 'ziadost' && h.stav.fakty[`ziadost:${id}`] == null;
       const kedy = m?.odpocet && (t.d.odpocty.get(z.id) ?? 0) > 0 ? el('span.kedy', { 'data-odpocet': z.id }, el('b', { text: '' })) : z.o < 0 ? (h.sprava(z.id).kedy ?? 'včera') : naHodiny(z.o);
-      return riadok(tvar(kto, os.nikto), ziad ? 'Žiadosť o správu' : os.meno, ziad ? `${os.meno}: ${h.text(z)}` : text, () => { t.z.tuk(.7); t.kVlaknu(id); }, kedy, n > 0);
-    }), ...(ine.length ? [el('div.podnadpis', null, 'Kontakty')] : []), ...ine.map(w => riadok(tvar(w.id), h.osoba(w.id).meno, h.den.ludia.find(l => l.id === w.id)?.kde ?? '', () => { t.z.tuk(.7); t.kVlaknu(w.id); })));
+      return riadok(tvar(kto, os.nikto), ziad ? 'Žiadosť o správu' : os.meno, ziad ? `${os.meno}: ${h.text(z)}` : text, () => { t.z.tuk(.7); t.kVlaknu(id); }, kedy, n > 0, id);
+    }), ...(ine.length ? [el('div.podnadpis', null, 'Kontakty')] : []), ...ine.map(w => riadok(tvar(w.id), h.osoba(w.id).meno, h.den.ludia.find(l => l.id === w.id)?.kde ?? '', () => { t.z.tuk(.7); t.kVlaknu(w.id); }, undefined, false, w.id))]); nastavZostatok(t, zoznam);
   };
-  obnov(); const tik = setInterval(() => nastavZostatok(t, zoznam), 100); nastavZostatok(t, zoznam);
-  return { el: obraz(t.hlava('Správy'), el('div.telo', null, zoznam)), zmena: drzOhnisko(zoznam, obnov), pise: (v, k) => { if (pise === (k ? v : '')) return; pise = k ? v : ''; drzOhnisko(zoznam, obnov)(); nastavZostatok(t, zoznam); }, ohnisko: () => $('.riadok', zoznam), zrus: () => clearInterval(tik) };
+  obnov(); const tik = setInterval(() => nastavZostatok(t, zoznam), 100);
+  return { el: obraz(t.hlava('Správy'), el('div.telo', null, zoznam)), zmena: obnov, pise: (v, k) => { if (pise === (k ? v : '')) return; pise = k ? v : ''; obnov(); }, ohnisko: () => $('.riadok', zoznam), zrus: () => clearInterval(tik) };
 }
 
 /* ── Prúd ── */
@@ -85,9 +80,9 @@ export function posta(t: Telefon, id?: string): Obraz {
     telo.append(el('div.list-hlava', null, el('b', { text: h.t(m.predmet) }), el('span', { text: `${m.od} · ${m.kedy ?? m.o}` }), el('span', { text: m.adresa }), naStrune(m.id)), el('div.list', null, m.text.map(p => el('p', null, h.t(p)))), m.stranka ? el('div.tlacidla', { style: 'padding:.9em 0' }, el('button.tl.druhe', { type: 'button', onclick: () => t.chod({ a: 'web', id: m.stranka }, { spat: true }) }, 'Otvoriť stránku')) : el('span'));
     telo.append(moje); const x = obraz(t.hlava('Pošta'), telo, o?.el ?? null); if (o) odpisane(); return { el: x, mysli: () => !!o?.otvorene() };
   }
-  const zoznam = el('div.riadky'); telo.append(zoznam);
-  const obnov = (): void => zoznam.replaceChildren(...h.den.posta.filter(m => predtym(t, m.o) && plati(m.ak, h.stav)).reverse().map(m => riadok(null, m.od, h.t(m.predmet), () => { t.z.tuk(.7); t.chod({ a: 'posta', id: m.id }); }, m.kedy ?? m.o, !h.stav.fakty[`mail:${m.id}`] && hm(m.o) >= hm(h.den.od))));
-  obnov(); return { el: obraz(t.hlava('Pošta'), telo), zmena: drzOhnisko(zoznam, obnov), ohnisko: () => $('.riadok', zoznam) };
+  const zoznam = el('div.riadky'), kresli = zivy(zoznam); telo.append(zoznam);
+  const obnov = (): void => kresli(h.den.posta.filter(m => predtym(t, m.o) && plati(m.ak, h.stav)).reverse().map(m => riadok(null, m.od, h.t(m.predmet), () => { t.z.tuk(.7); t.chod({ a: 'posta', id: m.id }); }, m.kedy ?? m.o, !h.stav.fakty[`mail:${m.id}`] && hm(m.o) >= hm(h.den.od), m.id)));
+  obnov(); return { el: obraz(t.hlava('Pošta'), telo), zmena: obnov, ohnisko: () => $('.riadok', zoznam) };
 }
 
 /* ── Web ── */
@@ -114,7 +109,7 @@ export function web(t: Telefon, id?: string): Obraz {
       }
     }
   };
-  const obnov = (): void => { const drz = strana.contains(document.activeElement); strana.replaceChildren(...p.bloky.filter(b => plati(b.ak, h.stav)).map(blok)); if (drz) ($('button', strana) ?? $('.web-tl', strana))?.focus({ preventScroll: true }); };
+  const kresli = zivy(strana, () => $('button', strana) ?? $('.web-tl', strana)), obnov = (): void => kresli(p.bloky.map((b, i) => { if (!plati(b.ak, h.stav)) return null; const e = blok(b); e.dataset.k = String(i); return e; }));
   obnov(); const adr = el('button.riadok-adresy', { type: 'button', 'aria-label': `Adresa: ${p.adresa}`, onclick: () => ukazAdresu(t, p.adresa, p.id, null, null) }, el('span', { text: p.adresa }));
   return { el: obraz(t.hlava('Web'), adr, telo), zmena: obnov, mysli: () => p.bloky.some(b => b.b === 'tlacidlo' && dovolene(h.den, h.stav, `stranka:${p.id}:${b.co}`)) };
 }
@@ -126,13 +121,13 @@ export function hovory(t: Telefon): Obraz {
 }
 /* a call is a short exchange in words over a wave that moves with whoever is speaking */
 export function hovor(t: Telefon, kto: string): Obraz {
-  const h = t.h, id = `hovor-${kto}`, od = h.stav.zaznam.length, os = h.osoba(kto), stav = el('p.stav', { role: 'status' }, 'zvoní…'), titulky = el('div.titulky', { role: 'log', 'aria-live': 'polite', 'aria-label': 'Čo zaznelo' }), dole = el('div', { style: 'width:100%' });
+  const h = t.h, id = `hovor-${kto}`, od = h.stav.zaznam.length, os = h.osoba(kto), stav = el('p.stav', { role: 'status' }, 'zvoní…'), titulky = el('div.titulky', { role: 'log', 'aria-live': 'polite', 'aria-label': 'Čo zaznelo' }), dole = el('div', { style: 'width:100%' }), kresliDole = zivy(dole, () => null);
   const vlna = el('div', { style: 'width:100%', svg: '<svg class="vlna" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><path/><path style="opacity:.45"/><path style="opacity:.22"/></svg>' }), cary = [...vlna.querySelectorAll('path')]; let sila = .1, ciel = .1, c = 0, hraGitara = false;
   const kresli = (ms: number): void => { c += ms / 1000; if (hraGitara) ciel = .75; sila += (ciel - sila) * Math.min(1, ms / 160); ciel += (.1 - ciel) * Math.min(1, ms / 900); cary.forEach((p, n) => { let d = 'M0 30'; for (let x = 8; x <= 320; x += 8) { const m = Math.sin(x / 320 * Math.PI); d += ` L${x} ${(30 + m * sila * 26 * Math.sin(x * .07 + c * 9 + n * .8) * Math.sin(x * .023 - c * 4 + n) * (1 - n * .2)).toFixed(1)}`; } p.setAttribute('d', d); }); };
   kresli(16); const stop = KLUD ? (): void => {} : t.p.animuj(ms => kresli(ms)); let zdvihol = false, skoncil = false;
   const zaves = el('button.zavesit', { type: 'button', onclick: () => { t.z.tuk(); t.vyssie(); } }); zaves.innerHTML = IK.poloz2; zaves.append('Zavesiť');
   const obnovDole = (): void => {
-    const u = h.stav.fakty.hovor ? h.uzol(id) : undefined, o = odpovedeUzla(u, h.stav); dole.replaceChildren(...(o.length ? [el('div.moznosti', { role: 'group', 'aria-label': 'Čo povieš' }, o.map(q => el('button.moznost', { type: 'button', text: h.t(q.text), onclick: () => h.urob({ u: 'odpoved', uzol: u!.id, odpoved: q.id }) })))] : []));
+    const u = h.stav.fakty.hovor ? h.uzol(id) : undefined, o = odpovedeUzla(u, h.stav); kresliDole(o.length ? [el('div.moznosti', { role: 'group', 'aria-label': 'Čo povieš' }, o.map(q => el('button.moznost', { type: 'button', 'data-k': `${u!.id}:${q.id}`, text: h.t(q.text), onclick: () => h.urob({ u: 'odpoved', uzol: u!.id, odpoved: q.id }) })))] : []);
   };
   const x = obraz(el('div.hovor', null, tvar(kto, os.nikto), el('h2', { tabindex: -1 }, os.meno), stav, vlna, titulky, dole, zaves));
   setTimeout(() => { if (x.isConnected) h.urob({ u: 'urob', co: `volaj:${kto}` }); }, 60); t.z.brnkni(os.ton, .5, .5); const zv = setInterval(() => { if (zdvihol || skoncil) clearInterval(zv); else t.z.brnkni(os.ton, .4, .5); }, 1500);
@@ -170,15 +165,15 @@ export function nastavenia(t: Telefon, cast?: 'ucet' | 'blokovane' | 'profil'): 
     t.otvorVrstvu(el('div.zaclona', { role: 'dialog', 'aria-modal': 'true', 'aria-label': nazov }, el('button.hrot', { type: 'button', 'aria-label': 'Zavrieť', tabindex: -1, onclick: () => t.zavriVrstvu() }), el('div.panel', null, el('h3', null, nazov), el('p', null, veta), el('div.tlacidla', null, el('button.tl.hlavne', { type: 'button', 'data-prvy': true, onclick: () => { t.z.tuk(1.3); h.urob({ u: 'urob', co: `nastavenie:${co}` }); t.zavriVrstvu(); po(); } }, ano), el('button.tl.druhe', { type: 'button', onclick: () => t.zavriVrstvu() }, 'Teraz nie')))));
   };
   const cudzie = (od: string): HTMLElement => { const r = riadok(ikona(IK.telefon), 'Neznáme zariadenie', `prihlásené dnes o ${od}`, null); r.classList.add('cudzie'); return r; };
-  let poznamka = '';
+  let poznamka = ''; const kresli = zivy(telo);
   const obnov = (): void => {
     const cudzi = f('cudzie-zariadenie'), z = h.vlakna('telefon').at(-1), od = z ? naHodiny(z.o) : '18:40';
-    const upoz = z ? el(`button.upozornenie${cudzi ? '.cudzie' : ''}`, { type: 'button', 'aria-haspopup': 'dialog', onclick: () => menuSpravy(t, z, el('div.bub', null, h.text(z))) }, el('small', { text: od }), el('span', null, h.text(z))) : null;
-    telo.replaceChildren(...(upoz ? [upoz] : []), el('div.podnadpis', null, 'Prihlásené zariadenia'), el('div.riadky', null, riadok(ikona(IK.telefon), 'Tento telefón', 'práve teraz', null), cudzi ? cudzie(od) : null),
-      poznamka ? el('p', { style: 'padding:.8em .1em .2em', role: 'status' }, poznamka) : el('span'),
+    const upoz = z ? el(`button.upozornenie${cudzi ? '.cudzie' : ''}`, { type: 'button', 'data-k': `sprava:${z.n}`, 'aria-haspopup': 'dialog', onclick: () => menuSpravy(t, z, el('div.bub', null, h.text(z))) }, el('small', { text: od }), el('span', null, h.text(z))) : null;
+    kresli([upoz, el('div.podnadpis', null, 'Prihlásené zariadenia'), el('div.riadky', null, riadok(ikona(IK.telefon), 'Tento telefón', 'práve teraz', null), cudzi ? cudzie(od) : null),
+      el('p', { style: poznamka ? 'padding:.8em .1em .2em' : null, role: 'status' }, poznamka),
       el('div.podnadpis', null, 'Zabezpečenie'), el('div.riadky', null,
-        riadok(ikona(IK.zamok), 'Nové heslo', f('heslo-nove') ? 'zmenené dnes' : 'terajšie má už rok', () => krok('Nové heslo', 'Telefón navrhol dlhé heslo a zapamätá si ho: •••• •••• •••• ••••', 'Použiť', 'heslo', () => { poznamka = f('cudzie-zariadenie') ? 'Heslo je nové. Kto je už prihlásený, ostáva prihlásený.' : 'Heslo je nové.'; obnov(); })),
-        riadok(ikona(IK.zablokovat), 'Odhlásiť všade', 'okrem tohto telefónu', () => krok('Odhlásiť všade?', 'Každé iné zariadenie bude od tejto chvíle odhlásené.', 'Odhlásiť všade', 'odhlasit', () => { poznamka = f('heslo-nove') ? 'Odhlásené. Staré heslo už neplatí.' : 'Odhlásené. Kto pozná heslo, môže sa prihlásiť znova.'; obnov(); }))));
+        riadok(ikona(IK.zamok), 'Nové heslo', f('heslo-nove') ? 'zmenené dnes' : 'terajšie má už rok', () => krok('Nové heslo', 'Telefón navrhol dlhé heslo a zapamätá si ho: •••• •••• •••• ••••', 'Použiť', 'heslo', () => { poznamka = f('cudzie-zariadenie') ? 'Heslo je nové. Kto je už prihlásený, ostáva prihlásený.' : 'Heslo je nové.'; obnov(); }), undefined, false, 'heslo'),
+        riadok(ikona(IK.zablokovat), 'Odhlásiť všade', 'okrem tohto telefónu', () => krok('Odhlásiť všade?', 'Každé iné zariadenie bude od tejto chvíle odhlásené.', 'Odhlásiť všade', 'odhlasit', () => { poznamka = f('heslo-nove') ? 'Odhlásené. Staré heslo už neplatí.' : 'Odhlásené. Kto pozná heslo, môže sa prihlásiť znova.'; obnov(); }), undefined, false, 'odhlasit'))]);
   };
-  obnov(); return { el: obraz(t.hlava('Účet'), telo), vlakno: 'telefon', zmena: drzOhnisko(telo, obnov), ohnisko: () => $('button.riadok', telo) };
+  obnov(); return { el: obraz(t.hlava('Účet'), telo), vlakno: 'telefon', zmena: obnov, ohnisko: () => $('button.riadok', telo) };
 }

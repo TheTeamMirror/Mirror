@@ -204,6 +204,14 @@ describe('po 21:40', () => {
   it.each(LUDIA)('odpovie každý, komu sa dá niečo ukázať: %s', kto => { const a = ukaz('ziadost', kto); expect(den({ koniec: [a] }).po(a, kto).length).toBeGreaterThan(0); });
 });
 
+/* the same people, but not at every hour in the same place */
+describe('kde je kto v tú hodinu', () => {
+  const VOLAM = co('volaj:trenerka'), VRAVIM = [odp('hovor-trenerka', 'vyhra')], PRIDE = (kedy: string, pred: Udalost[] = [], potom: Udalost[] = []): string[] => den({ [kedy]: [...pred, VOLAM], 'volaj-trenerka-1': VRAVIM, 'volaj-trenerka-vecer': VRAVIM, 'trenerka-vyhra-den': potom }).po(VOLAM, 'trenerka', 'hovor-trenerka');
+  it('trénerka je cez deň na ihrisku a po ôsmej doma', () => { expect(PRIDE('vyhra').join(' ')).toMatch(/loptu nie.*bránka/); expect(PRIDE('ziadost').join(' ')).toMatch(/dresov.*sušiak/); });
+  it('a kto jej volá presne o ôsmej, s tým sa rozlúči raz', () => { const CHVILA = (n: number): Udalost[] => Array.from({ length: n }, () => co('profil:kubo')); for (let n = 68; n < 84; n++) expect(PRIDE('v-nedelu', CHVILA(n), CHVILA(5)), `${n} ťuknutí po 19:52`).toHaveLength(2); });
+  it('Miňa, ktorej sa niekto ozve až po večeri, to už má za sebou', () => { const e = odp('mina-neskoro', 'vieme'), povie = (plan: Plan) => den(plan).po(e, 'mina', '8b'); expect(povie({ 'mina-kubo': [e] })).toEqual(['dakujem 😭 uz to robim']); expect(povie({ koniec: [e] })).toEqual(['dakujem 😭 uz to som zase ja']); });
+});
+
 describe('koľkí o tom vedia', () => {
   const vety = (plan: Record<string, Udalost[]>) => osDna(D, den(plan).h.stav).filter(r => r.druh === 'spolu').map(r => /dvaja|traja|štyria|všetci/.exec(r.robi!)![0]);
   it('dve správy od toho istého cudzieho sú jedna vec, a povedané po telefóne sa ráta', () => {
