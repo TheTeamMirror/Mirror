@@ -1242,7 +1242,7 @@ const RECI={
   10:["Prevencia existuje aj dnes — prednášky, kvízy, pracovné listy. Rozdiel vidíte v tabuľke. Klasické nástroje učia pasívne: dieťa počúva alebo vypĺňa test a výsledkom sú body a známky. Mirror učí aktívne: dieťa rozhoduje a učí sa z vlastných chýb v bezpečnom prostredí. A kým statický obsah zastaráva — podvody sa menia každý mesiac — Mirror sa vďaka umelej inteligencii prispôsobuje novým hrozbám. Kvíz zmeria, čo dieťa vie. Mirror trénuje, čo dieťa urobí.","A či sa to dá naozaj zrealizovať, vám povie môj menovec Dávid."],
   11:["Dá sa. A navrhli sme to tak, aby odpoveď mohla byť takáto krátka. Mirror nepotrebuje nový hardvér — stačí počítač, projektor a internet, teda to, čo už dnes má každá škola. Nepotrebuje školenie — učiteľ otvorí webovú stránku a zdieľa obrazovku. A nepotrebuje ani rozpočet — vstup je pre školy zadarmo. Tri bariéry, na ktorých školské projekty bežne stroskotajú, sme odstránili už v návrhu. Jediné, čo Mirror potrebuje, je jedna vyučovacia hodina."],
   12:["Na začiatku ste spoznali Ninu. Dovoľte mi jej príbeh dopovedať — tentoraz s Mirrorom. Začína sa úplne rovnako: neznámy chlapec, milé správy, lichôtky, pocit výnimočného priateľstva. Ten istý vzorec, krok za krokom. Ale je tu jeden rozdiel. Nina ho už raz videla — nanečisto, v triede, na hodine s Mirrorom. A keď sa rozhovor stočí k tajomstvám a k prosbe o fotku, v hlave jej zasvieti: toto už poznám. Toto poznám z Mirroru. Neangažuje sa. Odmietne. Účet zablokuje a nahlási. A potom urobí to najdôležitejšie — to, čo prvá Nina neurobila. Nenechá si to pre seba. Povie to mame. Lebo presne na tomto celá manipulácia stojí: na tajomstve a na tom, že dieťa ostane samo. V momente, keď sa ozve dospelému, sa celá pasca zrúti. Nina urobila svoju chybu nanečisto — a preto ju neurobila naostro.","Keď na to dieťa narazí naostro, nech to nie je prvýkrát. Nech sa už raz pozrelo do zrkadla — a vie, čo má spraviť."],
-  13:["Vážená porota, ja som Dávid Sidor, sme tím Mirror zo Súkromnej strednej odbornej školy v Žiline, radi odpovieme na všetky vaše otázky a ďakujeme za pozornosť."]};
+  13:["Vážená porota, sme tím Mirror, radi odpovieme na všetky vaše otázky a ďakujeme za pozornosť."]};
 
 /* ───────────── The conversation. Every message is one list item with two faces. ───────────── */
 /* message: {k:'on'|'ja'|'pauza', meno, t: as it was sent, c: what it was doing, h: true for a threat} */
@@ -1826,7 +1826,7 @@ function ninaPo(j,n,spatky){
 /* 13 ─ Ďakujeme: 96 lines, one line. Above the axis what is said, below it what it asks. */
 function zaver(j){
   const h=nadpis(['*Ďakujeme za pozornosť']),pod=el('div.pod-osou',null,Odkaz('a.tl',['trening'],'Teraz ty'));
-  const z=el('div.zaver',null,el('p.mena',null,'Dávid Sidor, Viliam Hodoň, Adam Kaestner, Dávid Kindernay'),h,pod,el('p.skola',null,el('b',null,'Tím Mirror'),'Súkromná stredná odborná škola, ',el('span.nz',null,'Saleziánska 18,'),' Žilina'));j.scena.append(z);
+  const z=el('div.zaver',null,h,pod,el('p.skola',null,el('b',null,'Tím Mirror')));j.scena.append(z);
   const rozloz=()=>{const r=z.getBoundingClientRect(),S=Math.max(innerHeight,innerWidth*.5625),y=r.height*.52;h.style.bottom=r.height-y+'px';pod.style.top=y+Math.max(22,r.height*.05)+'px';UPRAVA.still={s:1,x:0,y:(r.top+y-innerHeight/2)/S}};
   rozloz();addEventListener('resize',rozloz);
   return{dalej:()=>true,caka:()=>true,zrus(){removeEventListener('resize',rozloz)}}}
@@ -2139,7 +2139,7 @@ function projekt(koren){
       el('li',null,'1. Niiranen, J. a kol.: High-dose electronic media use in five-year-olds and its association with their psychosocial symptoms: a cohort study. BMJ Open, 2021. ',von('https://doi.org/10.1136/bmjopen-2020-040848','doi.org/10.1136/bmjopen-2020-040848')),
       el('li',null,'2. Longitudinal bidirectional relations between digital literacy and cyberbullying experiences in adolescence. Humanities and Social Sciences Communications, 2026. ',von('https://www.nature.com/articles/s41599-026-06788-x','nature.com/articles/s41599-026-06788-x')),
       el('li',null,'Princíp očkovania používa hra Bad News z Cambridgeskej univerzity. Učenie hrou o bezpečnosti ukazuje aj Google Interland.'))),
-    cast('p9','Tím Mirror',el('p',{style:'color:var(--bridlica-2)'},'Dávid Sidor, Viliam Hodoň, Adam Kaestner, Dávid Kindernay'),el('p',null,'Súkromná stredná odborná škola, Saleziánska 18, Žilina'),el('p',{style:'font-size:.88em'},'SAFE ZONE IDEATHON 2026, Digitálna koalícia'),
+    cast('p9','Tím Mirror',el('p',{style:'font-size:.88em'},'SAFE ZONE IDEATHON 2026, Digitálna koalícia'),
       RAMEC&&el('div.zdielat',null,document.createElement('claude-share')))));
   ukaz();povrch('maze',{dim:.36,stav:'citanie',uprava:UZKE.matches?undefined:{s:1,x:-.6,y:-.06}});
   return{h1:()=>h1}}

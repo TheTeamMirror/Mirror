@@ -2,6 +2,7 @@
   "name": "mirror",
   "version": "2.0.0-g1",
   "private": true,
+  "license": "GPL-3.0-only",
   "description": "Mirror: Pozri sa na seba online. Na deň dostaneš cudzí telefón.",
   "type": "module",
   "engines": {
