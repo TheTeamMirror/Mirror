@@ -2,6 +2,7 @@ node_modules/
 dist/
 pokrytie/
 testy/snimky/
+nastroje/kolo/von/
 *.log
 .DS_Store
 Thumbs.db

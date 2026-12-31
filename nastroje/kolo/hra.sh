@@ -1,0 +1,6 @@
+# sh hra.sh '<js>'  my step with ready helpers: caka(regex) in what is on the phone, spravy(n) last bubbles, karty(), cas()
+{ cat <<'KONIEC'
+const caka = (re, ms = 45000) => s.waitForFunction(r => [...document.querySelectorAll('.oznamenie, .obraz:not(.odchod)')].some(e => new RegExp(r).test(e.innerText)), re, { timeout: ms }).then(() => 'je tam', () => 'nedočkal som sa');
+const spravy = (k = 6) => s.evaluate(k => [...document.querySelectorAll('.obraz:not(.odchod) .sprava .bub')].slice(-k).map(e => e.innerText.replace(/\n+/g, ' ')), k), karty = () => s.evaluate(() => [...document.querySelectorAll('.oznamenie')].map(e => e.innerText.replace(/\n+/g, ' '))), cas = () => s.evaluate(() => document.querySelector('.telefon')?.innerText.slice(0, 5)), volby = () => s.locator('.dolu button').allInnerTexts(), pole = async () => { await s.locator('.dolu .pole').last().tap(); await cakaj(600); return volby(); }, spat = () => s.locator('.obraz:not(.odchod) .hlava .krok').first().tap(), plocha = () => s.locator('.dole button').first().tap(), poloz = () => s.locator('.dole button').last().tap();
+KONIEC
+printf "%s" "$1"; } | curl -s --max-time 112 -X POST --data-binary @- http://127.0.0.1:${P:-5199}/

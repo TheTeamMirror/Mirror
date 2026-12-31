@@ -1,0 +1,4 @@
+// the two pages of the frame and the help over a running day
+import { doMomentu, ulozene, spusti, strana, chyby, urob, OUT } from './h.mjs'; const roz = process.argv[2], w = roz.split('x')[0], pred = process.argv[3] ?? 'o'; const b = await spusti(), { vstupy } = doMomentu('uprimne-2', { 'rozky-2': [urob.odp('rozky', 'zijem')] });
+await Promise.all([['pomoc', '.pomoc-tl'], ['simulacia', '.simulacia']].map(async ([n, sel]) => { const s = await strana(b, roz, ulozene(vstupy, { a: 'vlakno', id: 'nina' })); await s.click(sel); await s.waitForTimeout(700); await s.screenshot({ path: `${OUT}${pred}-${w}-x-${n}.png` }); await s.evaluate(() => { const e = document.querySelector('.strana'); e.scrollTop = 1e6; }); await s.waitForTimeout(250); await s.screenshot({ path: `${OUT}${pred}-${w}-x-${n}2.png` }); await s.context().close(); }));
+console.log(roz, 'strany', chyby.length ? chyby : 'bez chýb'); await b.close();

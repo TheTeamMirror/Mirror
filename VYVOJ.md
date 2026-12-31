@@ -36,7 +36,7 @@ pribeh/     pondelok ako údaje: ľudia, správy, odpovede, večer
 hladina/    čiary na vode, zvuk
 app/        telefón, večer, rám so Simuláciou a Pomocou; v app/kto.ts doplňte, kto za Mirrorom stojí, a to isté na začiatok README.md
 testy/      testy jadra, dirigenta, pamäti príbehu a čiar, boti, vedené dni, skúšky v prehliadači
-nastroje/   zostavenie
+nastroje/   zostavenie; v nastroje/kolo/ je fotenie, hranie a čitatelia
 ```
 
 Mená v kóde sú po slovensky, poznámky po anglicky. Žiadna knižnica sa do stránky neposiela.
