@@ -182,6 +182,16 @@ button.riadok:focus-visible{outline-offset:-3px}
 .telefon:has(.hovor) .oznamenia{top:.35em}
 /* on a page of the web the address stays in sight, whatever arrives */
 .telefon:has(.riadok-adresy) .oznamenia{top:calc(2.3em + max(3.2em,51px) + max(48px,1.7em) + 1.1em)}
+/* on a list: in the place of the title, between the arrow and the edge, one line and one at a time */
+.telefon[data-karty=titul] .oznamenia{top:2.42em;left:calc(.4em + max(48px,2.5em))}
+.telefon[data-karty=titul] .oznamenia::before{content:none}
+.telefon[data-karty=titul] .hlava h2{transition:opacity 240ms}
+.telefon[data-karty=titul]:has(.oznamenie:not(.prec)) .hlava h2{opacity:0;transition-duration:90ms}
+.telefon[data-karty=titul] .oznamenie{min-height:48px;padding:.24em .7em .24em .55em;gap:.55em}
+.telefon[data-karty=titul] .oznamenie .tvar{--v:2.15em}
+.telefon[data-karty=titul] .oznamenie span.t{-webkit-line-clamp:1}
+.telefon[data-karty=titul] .oznamenie:not(:last-child),.telefon[data-karty=titul] .oznamenie.dalsia .t:not(:last-child){display:none}
+@media (max-height:560px){.telefon[data-karty=titul] .oznamenia{top:1.95em}.telefon[data-karty=titul] .oznamenie{padding-block:.1em}}
 .telefon:has(.hovor) .oznamenie{min-height:48px;padding-block:.3em}
 .telefon:has(.hovor) .oznamenie span.t{-webkit-line-clamp:1}
 .oznamenie{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65em;align-items:center;width:100%;text-align:left;padding:.55em .8em;border-radius:1.05em;background:#29314A;border:1px solid rgba(202,213,226,.5);animation:zhora 320ms var(--krivka) both;min-height:56px;touch-action:none}
