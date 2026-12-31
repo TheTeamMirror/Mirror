@@ -1,5 +1,11 @@
 # Mirror
 
+> **In English:** Mirror is a free, open-source story in Slovak that helps children aged 10–15 recognise phishing, account theft, oversharing and contact from strangers. The player is handed a fictional classmate's phone for a day; in the evening the screen becomes a mirror and shows what each message really wanted. It runs in a browser, works offline, and has no accounts, ads or tracking. This README is a guide for teachers, with a letter for parents and notes for school IT.
+>
+> **Status:** early version. Monday, the first of seven planned days, is finished. It has not yet been tested with children or reviewed by a psychologist. The original Mirror concept won third place at the Slovak IDEATHON 2026, organised by Digitálna koalícia.
+>
+> **Run it:** with Node.js 22.18 or newer, `npm install`, then `npm run build`, then open `dist/mirror.html`. **Contribute:** open an issue or a pull request; developer notes (in Slovak) are in [VYVOJ.md](VYVOJ.md). **Licence:** [GPL-3.0](LICENSE); the Lexend font is under the [SIL Open Font License 1.1](app/fonty/OFL.txt).
+
 **Na deň dostaneš cudzí telefón.**
 
 Mirror je príbeh pre žiakov od 10 do 15 rokov. Dieťa dostane do rúk telefón niekoho z 8.B a prežije v ňom deň: správy od triedy, od mamy, od babky a medzi nimi aj také, ktoré od neho niečo chcú. Nikto mu nepovie, že práve o niečom rozhoduje. Večer sa displej zmení na zrkadlo a ukáže, čo ktorá správa chcela.
@@ -8,7 +14,7 @@ Hotový je **pondelok** aj s večerom. Ostatné dni, režim pre triedu, domáca 
 
 > S deťmi Mirror zatiaľ nikto nevyskúšal. Nevieme, či funguje, a aj časy nižšie sú len náš odhad. Túto verziu nevidel ani psychológ, ani nikto iný zvonka. Berte ju ako prvú a buďte pri tom.
 >
-> **Kto za tým stojí a komu napísať:** ______________________ *(doplní tím, skôr než Mirror niekomu pošle)*
+> **Kto za tým stojí:** tím Mirror. **Komu napísať:** ______________________ *(doplní tím, skôr než Mirror niekomu pošle)*
 >
 > **Adresa pre našu školu:** ______________________ *(doplní správca siete, skôr než návod pošle učiteľom)*
 
