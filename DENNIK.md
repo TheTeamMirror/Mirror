@@ -11,7 +11,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 ## Čo je ďalej
 
 1. **Doplniť [app/kto.ts](app/kto.ts):** kto za Mirrorom stojí a kam sa dá napísať. Vymyslieť sme si to nemohli. Kým je súbor prázdny, zostavenie na to upozorňuje.
-2. **Rozhodnúť o `apple-vyhra.sk`.** Zadanie túto adresu chce, lebo je na slajdoch. Také meno si však môže kúpiť ktokoľvek a deti by ho mali v hlave. Buď si ho zaregistruje tím, alebo sa v `pribeh/pondelok.ts` zmení jediný riadok `MENO_VYHRY` na `apple-vyhra.nanecisto`. Test stráži, že pondelok funguje s oboma.
+2. **Zaregistrovať `apple-vyhra.sk`.** Rozhodnuté 31. 12. 2026: adresa ostáva ako na slajdoch a tím si ju zaregistruje. **Kým nie je jeho, nedávajte Mirror žiadnej triede:** také meno si môže kúpiť ktokoľvek a deti by ho mali v hlave. Na adrese nech nie je nič, alebo iba veta „Táto adresa patrí k príbehu Mirror. Nič sem nepíš.“ Žiadny formulár, žiadne meranie návštev. Registráciu treba predlžovať, kým sa Mirror používa. V mene je značka cudzej firmy, takže sa môže ozvať. Keby bola adresa už obsadená alebo ju bolo treba pustiť, zmeňte v `pribeh/pondelok.ts` jediný riadok `MENO_VYHRY` na `apple-vyhra.nanecisto`. Test stráži, že pondelok funguje s oboma.
 3. **Vyskúšať na skutočných zariadeniach:** starší Android, iPhone, školský notebook s integrovanou grafikou, čítačka obrazovky. Tu bol iba tento počítač.
 4. **Pozorovať pár detí pri pondelku** skôr, než vznikne utorok. Bez otázok „páčilo sa ti to?“. Len sa pozerať, kde prestanú čítať.
 5. **G2 · Týždeň:** utorok až nedeľa, všetky vetvy, obe vekové verzie. Pondelok má pre ne nachystané fakty (pozri nižšie).
