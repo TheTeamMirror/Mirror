@@ -16,7 +16,7 @@ import type { Scena, Vecer } from './vecer.ts';
 const NADYCH = 4200;                                                            // how long the one sentence stays alone before there is a button under it
 export function scenaSpat(v: Vecer): Scena {
   const { den, h, p, zv, j } = v.o, meno = h.meno, uz = uzliky(den, h.stav), o = uz.map(u => h.stav.zaznam.find(z => z.druh === 'sprava' && z.id === u.sprava)!.o);
-  const e = el('div.spat'); let ziva = true, upraceme: (() => void)[] = [], meraj: () => void = () => {}; const skusene = new Set<string>();
+  const e = el('div.spat'); let ziva = true, upraceme: (() => void)[] = [], meraj: () => void = () => {}; let naposledy: Uzlik | undefined; const skusene = new Set<string>();
   const casovac = (f: () => void, ms: number): void => { upraceme.push(p.potom(ms, () => { if (ziva) f(); })); };
   function ukaz(novy: HTMLElement, m: () => void = () => {}): void {
     upraceme.forEach(f => f()); upraceme = []; for (const s of [...e.children] as HTMLElement[]) { s.classList.add('odchod'); s.inert = true; setTimeout(() => s.remove(), KLUD ? 0 : 420); }
@@ -37,7 +37,7 @@ export function scenaSpat(v: Vecer): Scena {
   }
   function zachvej(i: number): void { const s = J.vrkoc.sila[i]; if (s > .5 || KLUD) return; zv.brnkni(h.osoba(h.sprava(uz[i].sprava).od).ton, .3); p.prechod(900, k => { J.vrkoc.sila[i] = Math.sin(k * Math.PI) * 1.1; }, undefined, VLNKA); }
   function chyt(u: Uzlik, i: number): void {
-    zv.brnkni(h.osoba(h.sprava(u.sprava).od).ton, .9, .5); p.prechod(700, k => { J.vrkoc.sila[i] = 1.8 * (1 - k); }); v.tlacidlo(null, false); v.druhe(null);
+    naposledy = u; zv.brnkni(h.osoba(h.sprava(u.sprava).od).ton, .9, .5); p.prechod(700, k => { J.vrkoc.sila[i] = 1.8 * (1 - k); }); v.tlacidlo(null, false); v.druhe(null);
     if (v.o.pamat.naostro) odpadni(u); else { v.o.pamat.naostro = true; v.o.uloz(); naostro(o[i], () => odpadni(u)); }
   }
   /* once a day, and with room around it. Below the line, just as large, what does exist: whoever is reading this may need it.
@@ -152,5 +152,5 @@ export function scenaSpat(v: Vecer): Scena {
   }
 
   vrkoc();
-  return { el: e, dalej: 'Ďalej', rozmer: () => meraj(), zrus() { ziva = false; upraceme.forEach(f => f()); upraceme = []; J.vrkoc.sila.fill(0); p.tempo(1); } };
+  return { el: e, dalej: 'Ďalej', rozmer: () => meraj(), nazad() { if ($('.vrkoc-obal:not(.odchod)', e)) return false; vrkoc(naposledy); return true; }, zrus() { ziva = false; upraceme.forEach(f => f()); upraceme = []; J.vrkoc.sila.fill(0); p.tempo(1); } };
 }

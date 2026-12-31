@@ -7,9 +7,10 @@ import { KLUD, Povrch } from '../hladina/povrch.ts';
 import { JAVISKO as J } from '../hladina/tvary.ts';
 import { Zvuk } from '../hladina/zvuk.ts';
 import { PONDELOK } from '../pribeh/pondelok.ts';
-import { $ } from './dom.ts';
+import { $, dvaSuJeden } from './dom.ts';
 import { Hra } from './hra.ts';
 import { Javisko } from './javisko.ts';
+import { navrat } from './navrat.ts';
 import { prvy } from './prvy.ts';
 import { Ram } from './ram.ts';
 import { Telefon, type Kam } from './telefon/telefon.ts';
@@ -18,6 +19,7 @@ import { Vecer } from './vecer/vecer.ts';
 
 const DNI = [PONDELOK], DEN = DNI[0], obsah = $('#obsah')!, p = new Povrch($<HTMLCanvasElement>('#hladina')!), zv = new Zvuk(), j = new Javisko(p);
 let z: Ulozene = nacitaj(), telefon: Telefon | null = null, vecer: Vecer | null = null; zv.zapnuty = z.zvuk; obsah.append(j.el);
+dvaSuJeden();
 /* sound may start only from a hand; after a reload the first touch of anything is enough */
 const prebud = (): void => { if (z.meno && z.zvuk) { zv.prebud(); zv.spustLinku(); } }; for (const u of ['pointerup', 'keydown'] as const) addEventListener(u, prebud, { capture: true });
 
@@ -28,6 +30,7 @@ const ram = new Ram($('#ram')!, {
   skry(ano) { zv.stis(ano); obsah.inert = ano; obsah.hidden = ano; p.zastavene = ano; $('#hladina')!.style.visibility = ano ? 'hidden' : ''; if (telefon) telefon.d.stoji = ano; if (!ano) { j.rozmer(); vecer?.premeraj(); } },       // the phone may have been turned meanwhile, and hidden things have no size
   odznova, vymaz,
 });
+navrat(() => ram.nazad() || !!telefon?.nazad() || !!vecer?.nazad());
 function prepniZvuk(): void { zv.prepni(!zv.zapnuty); z.zvuk = zv.zapnuty; if (z.meno) uloz(z); if (zv.zapnuty) { zv.spustLinku(); zv.brnkni('kubo', .7); } ram.obnov(); }
 
 function odznova(): void { const { meno, zvuk } = z; z = { ...prazdne(), meno, zvuk }; uloz(z); location.reload(); }
@@ -47,6 +50,7 @@ function zotmi(t: Telefon): void {
 function zrkadli(h: Hra): void {
   const pamat = z.vecer!; vecer = new Vecer({ den: DEN, h, p, zv, j, pamat, uloz: () => uloz(z), odznova, vymaz, pomoc: () => ram.pomoc(), telefon: t => { telefon = t; if (t) t.priZvuku = prepniZvuk; } }, obsah); vecer.chod(pamat.krok);
 }
+document.addEventListener('visibilitychange', () => zv.vPozadi(document.hidden));
 addEventListener('beforeunload', () => { if (z.meno) uloz(z); });
 /* The wifi of a school drops out. A browser fetches a font only when it first needs it, which may be in the evening: as soon as the first screen
    stands, all of them are fetched, and from then on nothing at all is needed from the network. */

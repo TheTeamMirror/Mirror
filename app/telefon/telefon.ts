@@ -81,7 +81,7 @@ export class Telefon {
     this.el.dataset.karty = ['plocha', 'vlakno', 'trieda', 'hovor'].includes(kam.a) || (kam.a === 'web' && kam.id) ? 'pod' : 'titul';
     this.obraz = novy; if (stary) { stary.el.classList.add('odchod'); stary.el.inert = true; setTimeout(() => stary.el.remove(), KLUD ? 0 : 170); }
     this.plocha.append(novy.el); this.podklad(); this.h.urob({ u: 'otvor', vlakno: novy.vlakno ?? null }); if (kam.a !== 'hovor') this.priChode?.(kam);
-    for (const o of [...this.oznamenia.children] as HTMLElement[]) if (novy.vlakno && o.dataset.vlakno === novy.vlakno) o.remove();
+    for (const o of [...this.oznamenia.children] as HTMLElement[]) if (kam.a === 'plocha' || (novy.vlakno && o.dataset.vlakno === novy.vlakno)) o.remove();      // at home every row says for itself what is new, and nothing may lie over it
     this.hladina(); if (!ticho) ((na && $(na, novy.el)) || novy.ohnisko?.() || $('h2,button', novy.el))?.focus({ preventScroll: true });
   }
   private postav(kam: Kam): Obraz {
@@ -103,6 +103,11 @@ export class Telefon {
   vyssie(): void {
     const k = this.kam, o = this.odkial; if (this.vrstva) { this.vrstva.zavri(); return; } if (o) { this.chod(o); return; }
     if (k.a === 'vlakno' && !['8b', 'oznamy'].includes(k.id)) this.chod({ a: 'spravy' }); else if (k.a === 'fotky' && (k.id || k.kam)) this.chod(k.id ? { a: 'fotky', kam: k.kam } : { a: 'trieda', v: k.kam }); else if ((k.a === 'posta' || k.a === 'web') && k.id) this.chod({ a: k.a }); else if (k.a === 'nastavenia' && k.cast) this.chod({ a: 'nastavenia' }); else if (k.a === 'hovor') this.chod({ a: 'hovory' }); else this.chod({ a: 'plocha' });
+  }
+  /* the back button of the real phone: whatever lies on top goes first, and at home there is nowhere further back */
+  nazad(): boolean {
+    const pise = $('.napis[aria-expanded=true]', this.obraz?.el); if (this.odchod) return true; if (this.polozeny) { this.zdvihni(); return true; } if (!pise && !this.vrstva && this.kam.a === 'plocha') return false;
+    this.z.tuk(.7); if (pise && !this.vrstva) pise.click(); else this.vyssie(); return true;
   }
   hlava(nazov: string, ...vpravo: (HTMLElement | null)[]): HTMLElement { return el('header.hlava', null, this.krokSpat(), el('h2', { tabindex: -1 }, nazov), vpravo); }
   krokSpat(): HTMLElement { return el('button.krok', { type: 'button', 'aria-label': 'Zavrieť', svg: IK.zavri, onclick: () => { this.z.tuk(.7); this.vyssie(); } }); }
@@ -185,19 +190,20 @@ export class Telefon {
     /* The card under somebody's hand stays. Where there is room for one only, whoever writes meanwhile is heard and marked but gets none; the prize alone never waits */
     const naraz = m.cez || this.el.dataset.karty === 'titul' ? 1 : 2, pod = this.podRukou(); if (pod && !m.cez && (pod.matches(':active') || (naraz === 1 && pod.dataset.vlakno !== z.vlakno))) { this.hlas.textContent = `${kto}: ${text}`; return; }
     /* one conversation is one card; the same person's second line joins the first */
-    const kde = this.polozeny ? $('.prislo', this.polozeny)! : this.oznamenia, boli = ([...kde.children] as HTMLElement[]).map(q => q.dataset.vlakno!), stara = ([...kde.children] as HTMLElement[]).find(q => q.dataset.vlakno === z.vlakno && !q.classList.contains('prec')), pred = stara?.dataset.od === z.od ? [...stara.querySelectorAll('.t')].at(-1)!.textContent! : null; stara?.remove();
+    const kde = this.polozeny ? $('.prislo', this.polozeny)! : this.oznamenia, boli = ([...kde.children] as HTMLElement[]).map(q => q.dataset.vlakno!), stara = ([...kde.children] as HTMLElement[]).find(q => q.dataset.vlakno === z.vlakno && !q.classList.contains('prec')), pred = stara?.dataset.od === z.od ? [...stara.querySelectorAll('.t')].at(-1)!.textContent! : null;
+    const miesto = stara && stara === pod ? stara.nextSibling : null, mala = !!stara && stara === document.activeElement; stara?.remove();      // under a hand it goes on in its own place, otherwise the newest card is the last one
     const b = el(`button.oznamenie${pred ? '.dalsia' : ''}`, { type: 'button', 'data-vlakno': z.vlakno, 'data-od': z.od, onclick: () => { const kam = b.dataset.pre || z.vlakno; b.dataset.pre = ''; if (kam === z.vlakno) b.remove(); if (this.polozeny) this.zdvihni(false); this.kVlaknu(kam); } }, tvar(z.od, o.nikto), el('span', null, el('b', { text: kto }), pred ? el('span.t', null, pred) : null, el('span.t', null, text)));
     /* A finger is on its way for a third of a second. If the cards change places meanwhile, the tap is for the one that was there when it set off */
     const vymena = performance.now(), ustal = (): void => ([...kde.children] as HTMLElement[]).forEach((q, i) => { q.dataset.bol = boli[i] ?? ''; q.dataset.kedy = String(vymena); }); b.addEventListener('pointerdown', () => { b.dataset.pre = performance.now() - Number(b.dataset.kedy) < 300 ? b.dataset.bol : ''; });
-    if (this.polozeny) { const p = kde; p.prepend(b); this.skrat(b); while (p.children.length > 5) p.lastElementChild!.remove(); ustal(); this.j.dopad(b, .06); return; }
+    if (this.polozeny) { const p = kde; p.prepend(b); this.skrat(b); while (p.children.length > 5) p.lastElementChild!.remove(); ustal(); if (mala) b.focus({ preventScroll: true }); this.j.dopad(b, .06); return; }
     this.hlas.textContent = `${kto}: ${text}`; if (this.kam.a === 'plocha') { const r = this.plocha.querySelectorAll('.struna')[trieda ? 1 : v.id === 'telefon' ? 7 : 0]; r?.classList.remove('pride'); void (r as HTMLElement)?.offsetWidth; r?.classList.add('pride'); this.j.dopad(r?.querySelector('.co'), .045); return; }
-    this.oznamenia.append(b); this.skrat(b); while (this.oznamenia.children.length > naraz) ([...this.oznamenia.children].find(q => q !== pod && q !== b) ?? this.oznamenia.firstElementChild!).remove(); ustal(); this.j.dopad(b, .05);
+    this.oznamenia.insertBefore(b, miesto); this.skrat(b); while (this.oznamenia.children.length > naraz) ([...this.oznamenia.children].find(q => q !== pod && q !== b) ?? this.oznamenia.firstElementChild!).remove(); ustal(); if (mala) b.focus({ preventScroll: true }); this.j.dopad(b, .05);
     let y = 0; b.addEventListener('pointerdown', ev => { y = ev.clientY; if (b.classList.contains('prec')) { b.classList.remove('prec'); setTimeout(() => this.zmizni(b), 1200); } }); b.addEventListener('pointermove', ev => { if (y && ev.clientY - y < -14) this.schovaj(b); }); setTimeout(() => this.zmizni(b), 5200);
   }
   /* the browser would cut a long message anywhere; here it ends after a whole word */
   private skrat(b: HTMLElement): void { for (const e of b.querySelectorAll<HTMLElement>('.t')) { const w = e.textContent!.split(' '); while (w.length > 1 && e.scrollHeight > e.clientHeight + 2) { w.pop(); e.textContent = `${w.join(' ').replace(/[\s.,:;!?„“–-]+$/, '')}…`; } } }
-  /* the card a finger lies on, or a mouse has just come for */
-  private podRukou(): HTMLElement | null { return $(`.oznamenie:is(${performance.now() - this.ukazuje < 3000 ? ':hover,:active' : ':active'})`, this.oznamenia); }
+  /* the card a finger lies on, the keyboard stands on, or a mouse has just come for */
+  private podRukou(): HTMLElement | null { return $(`.oznamenie:is(:active,:focus-visible${performance.now() - this.ukazuje < 3000 ? ',:hover' : ''})`, this.oznamenia); }
   /* a card goes away by itself, but not from under a hand */
   private zmizni(b: HTMLElement): void { if (b.isConnected && this.podRukou() === b) setTimeout(() => this.zmizni(b), 400); else this.schovaj(b); }
   private schovaj(b: HTMLElement): void { if (!b.isConnected || b.classList.contains('prec') || b.matches(':focus-visible')) return; b.classList.add('prec'); setTimeout(() => { if (b.classList.contains('prec')) b.remove(); }, KLUD ? 0 : 230); }

@@ -33,7 +33,8 @@ export const vecer = (krokVecera: string, odpovede: object = {}, naostro = false
 
 /* ── The clock of a page, which can be hurried. Runs before anything of ours does. ── */
 const HODINY = (): void => {
-  const w = window as unknown as { tempo(n: number): void; setTimeout: unknown; setInterval: unknown; clearTimeout: unknown; clearInterval: unknown; requestAnimationFrame: unknown }, teraz = performance.now.bind(performance), st = setTimeout, ct = clearTimeout, si = setInterval, ra = requestAnimationFrame; let N = 1, r0 = teraz(), v0 = r0, c = 1e6; const m = new Map<number, { id: number }>();
+  const w = window as unknown as { tempo(n: number): void; AudioContext: typeof AudioContext; zvuky: AudioContext[]; setTimeout: unknown; setInterval: unknown; clearTimeout: unknown; clearInterval: unknown; requestAnimationFrame: unknown }, teraz = performance.now.bind(performance), st = setTimeout, ct = clearTimeout, si = setInterval, ra = requestAnimationFrame; let N = 1, r0 = teraz(), v0 = r0, c = 1e6; const m = new Map<number, { id: number }>();
+  w.zvuky = []; if (w.AudioContext) w.AudioContext = class extends w.AudioContext { constructor(...a: ConstructorParameters<typeof AudioContext>) { super(...a); w.zvuky.push(this); } };        // so that a test can see whether anything sounds
   performance.now = () => v0 + (teraz() - r0) * N; w.tempo = n => { v0 = performance.now(); r0 = teraz(); N = n; };
   w.setTimeout = (f: (...a: unknown[]) => void, ms = 0, ...a: unknown[]) => { const t = performance.now() + ms, o = { id: 0 }, id = ++c, tik = (): void => { const z = t - performance.now(); if (z <= .5) { m.delete(id); f(...a); } else o.id = st(tik, Math.min(30, Math.max(1, z / N))) as unknown as number; }; o.id = st(tik, Math.min(30, ms / N)) as unknown as number; m.set(id, o); return id; };
   w.clearTimeout = (id: number) => { const o = m.get(id); if (o) { ct(o.id); m.delete(id); } else ct(id); };
@@ -45,11 +46,11 @@ const HODINY = (): void => {
 
 /* ── One page with a watch over it ── */
 export interface Nastroj { b: Browser; meno: Meno; url: string; strana(x?: Moznosti): Promise<Strana> }
-export interface Moznosti extends BrowserContextOptions { velkost?: [number, number]; save?: string; kam?: string; hodiny?: boolean }
+export interface Moznosti extends BrowserContextOptions { velkost?: [number, number]; save?: string; kam?: string; hodiny?: boolean; tempo?: number }
 export type Strana = Page & { chyby: string[]; cudzie: string[]; spi(ms: number): Promise<void>; tempo(n: number): Promise<void>; po(sel: string, ms?: number): Promise<void>; tab(sel: string, max?: number): Promise<void> };
 export function tvrd(ano: unknown, veta: string): asserts ano { if (!ano) throw new Error(veta); }
 export function nastroj(b: Browser, meno: Meno, url: string, otvorene: BrowserContext[]): Nastroj {
-  return { b, meno, url, async strana({ velkost = [390, 844], save, kam = url, hodiny = true, ...x } = {}) {
+  return { b, meno, url, async strana({ velkost = [390, 844], save, kam = url, hodiny = true, tempo, ...x } = {}) {
     const mobil = velkost[0] < 700 && meno !== 'firefox', c = await b.newContext({ viewport: { width: velkost[0], height: velkost[1] }, hasTouch: mobil, isMobile: mobil, ...x }); otvorene.push(c);
     const s = await c.newPage() as Strana; s.setDefaultTimeout(9000); s.chyby = []; s.cudzie = [];
     /* WebKit does not know the word interactive-widget yet and says so; that is not a mistake of ours */
@@ -59,7 +60,8 @@ export function nastroj(b: Browser, meno: Meno, url: string, otvorene: BrowserCo
     s.spi = ms => s.waitForTimeout(ms); s.tempo = async n => { await s.evaluate(q => (window as unknown as { tempo(n: number): void }).tempo(q), n); }; s.po = async (sel, ms = 12000) => { await s.locator(sel).first().waitFor({ state: 'visible', timeout: ms }); };
     /* Tab until the focus stands on what is wanted. It must never fall out of the page on the way. */
     s.tab = async (sel, max = 60) => { for (let i = 0; i <= max; i++) { const [je, kde] = await s.evaluate(q => [!!document.activeElement?.matches(q), document.activeElement?.tagName ?? '?'] as [boolean, string], sel); if (je) return; void kde; await s.keyboard.press('Tab'); } throw new Error(`klávesnicou sa nedá dostať na ${sel}`); };
-    if (hodiny) await s.addInitScript(HODINY); if (save) await s.addInitScript(t => { try { if (!sessionStorage.getItem('uz')) { localStorage.setItem('mirror2', t); sessionStorage.setItem('uz', '1'); } } catch { /* a page without storage */ } }, save);
+    if (hodiny) await s.addInitScript(HODINY); if (tempo) await s.addInitScript(q => (window as unknown as { tempo(n: number): void }).tempo(q), tempo);      // slow from its first moment: what has to be done before the next message cannot be missed on a busy computer
+    if (save) await s.addInitScript(t => { try { if (!sessionStorage.getItem('uz')) { localStorage.setItem('mirror2', t); sessionStorage.setItem('uz', '1'); } } catch { /* a page without storage */ } }, save);
     await s.goto(kam, { timeout: 25000 }); return s;
   } };
 }

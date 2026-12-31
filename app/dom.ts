@@ -30,5 +30,15 @@ export const sAdresou = (t: string, a = (ADRESA.exec(t) ?? HOLA.exec(t))?.[0]): 
   return [t.slice(0, i), el('span.adr', { text: t.slice(i, n) }), t.slice(n)];
 };
 export const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document): T | null => r.querySelector<T>(s);
+/* Two quick clicks in one place are one click. On a school computer everything is opened with two, and the second would press whatever has just come under the pointer: the row opens the list of calls, and the phone is already calling Nina.
+   It is the time the taps were made that counts, not the time a slow phone got to them. A tap that has hit nothing is not the first of two: that one is allowed to be put right at once */
+export function dvaSuJeden(): void {
+  let x = 0, y = 0, kedy = -1e9;
+  for (const u of ['pointerdown', 'click'] as const) addEventListener(u, e => {
+    if (u === 'click' && !e.detail) return;                                      // from the keyboard
+    if (e.timeStamp - kedy < 400 && Math.hypot(e.clientX - x, e.clientY - y) < 24) { e.preventDefault(); e.stopImmediatePropagation(); }
+    else if (u === 'click' && (e.target as Element).closest('button,a,.bub')) { x = e.clientX; y = e.clientY; kedy = e.timeStamp; }
+  }, true);
+}
 export const cakaj = (ms: number): Promise<void> => new Promise(ok => setTimeout(ok, ms));
 export const skryte = (t: string): HTMLElement => el('span.len-citac', { text: t });

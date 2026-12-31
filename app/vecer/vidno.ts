@@ -29,5 +29,5 @@ export function scenaVidno(v: Vecer): Scena {
   /* Where nothing moves, what a stranger has is a page of its own: everything is there at once, from its first word, and nothing had to scroll by. */
   function este2(): boolean { if (!druha?.hidden) return false; druha.hidden = false; hlava.hidden = zoznam.hidden = true; [druhy, ...cudzie].forEach(ukaz); text.scrollTop = 0; okraje(); nadpis.focus({ preventScroll: true }); return true; }
   J.silueta.fill(0); p.odraz(null); p.svetlo(0); p.utlm(1, 600); p.ciara('klud', 500); p.tvar('silueta', 1500); i = p.potom(KLUD ? 0 : 1500, dalsia);
-  return { el: e, dalej: 'Ďalej', este: este2, rozmer, zrus() { i(); } };
+  return { el: e, dalej: 'Ďalej', este: este2, nazad() { if (!KLUD || !druha || druha.hidden) return false; v.chod('vidno'); return true; }, rozmer, zrus() { i(); } };
 }

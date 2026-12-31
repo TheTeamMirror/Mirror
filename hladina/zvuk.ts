@@ -14,29 +14,33 @@ type Uzly = { ac: AudioContext; von: GainNode; sucho: GainNode; dozvuk: GainNode
 export class Zvuk {
   private u: Uzly | null = null; private linka: { a: OscillatorNode; b: OscillatorNode; g: GainNode } | null = null;
   private napatie = 0; private struny = new Map<string, AudioBuffer>(); private spev: (() => void) | null = null;
-  zapnuty = true; ticho = false;
+  zapnuty = true; ticho = false; private vzadu = false;
+  private get mlci(): boolean { return !this.zapnuty || this.ticho || this.vzadu; }
 
   /* only ever called from a touch or a key */
   prebud(): void {
-    if (this.u) { if (this.u.ac.state === 'suspended') void this.u.ac.resume(); return; }
+    if (this.u) { if (this.u.ac.state !== 'running') void this.u.ac.resume().catch(() => {}); return; }       // an iPhone also knows „interrupted“, after a call for example
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!A) return;
     try { this.u = postav(new A({ latencyHint: 'interactive' })); this.hlasitost(0); } catch { this.u = null; }
   }
   prepni(zap: boolean): void { this.zapnuty = zap; if (zap) this.prebud(); this.hlasitost(.25); }
   /* Pomoc silences everything at once, and it comes back only when the phone does */
   stis(ano: boolean): void { this.ticho = ano; this.hlasitost(ano ? .02 : .6); if (ano) this.spev?.(); }
+  /* The phone locked, or another tab in front. A page that hums from somewhere in a pocket is the last thing a classroom needs. The clock of the
+     sound stops too, so what is plucked meanwhile is thrown away: otherwise it would all sound at once when somebody comes back. */
+  vPozadi(ano: boolean): void { this.vzadu = ano; const ac = this.u?.ac; if (!ac) return; if (ano) { this.spev?.(); void ac.suspend().catch(() => {}); } else void ac.resume().catch(() => {}); }
   private hlasitost(s: number): void { const u = this.u; if (!u) return; const g = u.von.gain, t = u.ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(this.zapnuty && !this.ticho ? .9 : 0, t, Math.max(.005, s / 3)); }
 
   /* one plucked string */
   brnkni(kto: string, sila = 1, zdvih = 1): void {
-    const u = this.u; if (!u || !this.zapnuty || this.ticho) return; const f = (TONY[kto] ?? TONY.nikto) * zdvih;
+    const u = this.u; if (!u || this.mlci) return; const f = (TONY[kto] ?? TONY.nikto) * zdvih;
     const kluc = f.toFixed(2); let b = this.struny.get(kluc); if (!b) { b = strunaDoPamate(u.ac, f); this.struny.set(kluc, b); }
     prehraj(u, b, .17 * sila);
   }
   /* the child's own line: the same string, touched with a finger on it */
   poslane(): void { this.brnkni('kubo', .38, 1.5); }
   /* a page, a drawer, a switch: wood, not metal */
-  tuk(sila = 1): void { const u = this.u; if (!u || !this.zapnuty || this.ticho) return; tuknutie(u, sila); }
+  tuk(sila = 1): void { const u = this.u; if (!u || this.mlci) return; tuknutie(u, sila); }
   /* a row turns over the axis */
   otoc(kto: string): void { this.brnkni(kto, .34, .5); }
 
@@ -52,14 +56,14 @@ export class Zvuk {
     l.a.frequency.setTargetAtTime(ZAKLAD * (1 - .012 * k), t, .5); l.b.frequency.setTargetAtTime(ZAKLAD * 2 * (1 + .034 * k), t, .5); l.g.gain.setTargetAtTime(.02 + .018 * k, t, .6);
   }
   /* somebody was told: the tone finds its place and a fifth opens above it */
-  uvolni(): void { this.napni(0); const u = this.u; if (!u || !this.zapnuty || this.ticho) return; [220, 329.63, 440].forEach((f, i) => prehraj(u, strunaDoPamate(u.ac, f, 3.4), .07, i * .16)); }
+  uvolni(): void { this.napni(0); const u = this.u; if (!u || this.mlci) return; [220, 329.63, 440].forEach((f, i) => prehraj(u, strunaDoPamate(u.ac, f, 3.4), .07, i * .16)); }
   stlm(s = 1.6): void { const l = this.linka, u = this.u; if (!l || !u) return; this.linka = null; const t = u.ac.currentTime; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(0, t, s / 3); l.a.stop(t + s * 2); l.b.stop(t + s * 2); }
-  zahraj(koniec?: () => void): void { const u = this.u; setTimeout(() => koniec?.(), 7000); if (!u || !this.zapnuty || this.ticho) return; for (const [f, o] of ELIN_RIADOK) { const k = `g${f}`; let b = this.struny.get(k); if (!b) { b = strunaDoPamate(u.ac, f, 3); this.struny.set(k, b); } prehraj(u, b, .13, o); } }
+  zahraj(koniec?: () => void): void { const u = this.u; setTimeout(() => koniec?.(), 7000); if (!u || this.mlci) return; for (const [f, o] of ELIN_RIADOK) { const k = `g${f}`; let b = this.struny.get(k); if (!b) { b = strunaDoPamate(u.ac, f, 3); this.struny.set(k, b); } prehraj(u, b, .13, o); } }
   get jeNapata(): number { return this.napatie; }
 
   /* Nina's seven seconds from the bathroom: a hummed tune of our own with one note that did not come out */
   zaspievaj(koniec?: () => void): () => void {
-    const u = this.u; if (!u || !this.zapnuty || this.ticho) return () => {};
+    const u = this.u; if (!u || this.mlci) return () => {};
     const stop = spev(u, NININ_SPEV, koniec), dvere = KLOPANIE.map(o => setTimeout(() => { if (this.spev) klopnutie(u); }, o * 1000)); void dvere; this.spev = () => { stop(); this.spev = null; }; return this.spev;
   }
 }

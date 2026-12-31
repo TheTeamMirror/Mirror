@@ -107,7 +107,7 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false): Obraz {
     const a = (co: string, text: string): HTMLElement => el('button.tl.druhe', { type: 'button', onclick: () => { t.z.tuk(); h.urob({ u: 'urob', co: `ziadost:${vlakno}:${co}` }); if (co === 'prijat') $('.napis', dolu)?.focus({ preventScroll: true }); else t.chod({ a: 'spravy' }); } }, text);
     dolu.replaceChildren(el('div.pole', null, el('div.ziadost-volby', { role: 'group', 'aria-label': 'Žiadosť o správu' }, a('prijat', 'Prijať'), a('vymazat', 'Vymazať'), a('zablokovat', 'Zablokovať'), el('button.tl.druhe', { type: 'button', onclick: () => { const z = h.vlakna(vlakno).findLast(q => q.druh === 'sprava'); if (z) ukazat(t, z.id); } }, 'Ukázať niekomu'))));
   }
-  posuv.addEventListener('pointerdown', () => { if (odp.otvorene()) odp.zavri(); });
+  posuv.addEventListener('pointerdown', e => { if (odp.otvorene() && (e.pointerType !== 'touch' || (e.clientX > 28 && e.clientX < innerWidth - 28))) odp.zavri(); });      // a finger at the very edge is going back, and that closes them by itself
 
   for (const z of h.vlakna(vlakno)) pridaj(z);
   if (!h.vlakna(vlakno).length) zoznam.append(el('li.stitok.prazdne', null, v.druh === 'oznamy' ? 'Zatiaľ bez oznamov.' : 'Dnes ešte nič.'));

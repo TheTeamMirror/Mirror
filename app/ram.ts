@@ -21,10 +21,12 @@ export class Ram {
      other one stays where it was, so Pomoc never moves. Both stay in reach while the page scrolls: sometimes a page has to be closed fast. */
   private otvor(nazov: string, sPomocou: boolean, ...deti: (HTMLElement | null)[]): void {
     const spat = this.strana ? this.spat : document.activeElement as HTMLElement | null; this.zavri(false); this.spat = spat; this.o.skry(true); const od = performance.now();
-    const zavri = el(`button.v-rame${sPomocou ? '.vlavo' : ''}`, { type: 'button', onclick: () => { if (performance.now() - od > 350) this.zavri(); } }, 'Zavrieť');      // a finger that touches twice must not close what it has just opened
+    const zavri = el(`button.v-rame${sPomocou ? '.vlavo' : ''}`, { type: 'button', onclick: () => { if (performance.now() - od > 350) this.zavri(); } }, 'Zavrieť');      // whoever is still tapping must not close what has just opened
     this.strana = el(`div.strana${sPomocou ? '.s-pomocou' : ''}`, { role: 'dialog', 'aria-modal': 'true', 'aria-label': nazov }, zavri, sPomocou ? el('button.v-rame', { type: 'button', onclick: () => this.pomoc() }, 'Pomoc') : null, el('div', null, el('h1', { tabindex: -1 }, nazov), deti)); document.body.append(this.strana); this.strana.scrollTop = 0; $('h1', this.strana)!.focus();
     this.strana.addEventListener('keydown', e => { if (e.key === 'Escape') { this.zavri(); return; } if (e.key !== 'Tab') return; const f = [...this.strana!.querySelectorAll<HTMLElement>('a,button:not([disabled]),[tabindex="0"]')], a = document.activeElement as HTMLElement, i = f.indexOf(a); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } });
   }
+  /* the back button of the real phone; false when no page of the frame is open */
+  nazad(): boolean { const je = !!this.strana; this.zavri(); return je; }
   zavri(ukaz = true): void { if (!this.strana) return; this.strana.remove(); this.strana = null; if (ukaz) { this.o.skry(false); if (this.spat?.isConnected) this.spat.focus({ preventScroll: true }); } }
 
   /* checked on 27 December 2026: 116 111 and its chat and e-mail at ldi.sk, 158 and 112 at minv.sk, ochranma.sk through INHOPE */
