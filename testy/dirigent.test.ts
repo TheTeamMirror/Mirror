@@ -13,10 +13,10 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 function telefon(po: string, cestou: Record<string, Udalost[]> = {}) {
   const h = new Hra(PONDELOK, 'Miki'); let je = false;
   while (!je) for (const d of h.urob({ u: 'dalej' })) if (d.d === 'prislo') { for (const e of cestou[d.zapis.id] ?? []) h.urob(e); je ||= d.zapis.id === po; }
-  const oci = { otvorene: null as string | null, mysli: false }, prislo: { id: string; vlakno: string; ms: number }[] = []; let od = 0;
+  const oci = { otvorene: null as string | null, mysli: false }, pisali = new Set<string>(), prislo: { id: string; vlakno: string; ms: number }[] = []; let od = 0;
   h.pocuvaj(deje => { for (const d of deje) if (d.d === 'prislo') prislo.push({ id: d.zapis.id, vlakno: d.zapis.vlakno, ms: performance.now() - od }); });
-  const d = new Dirigent(h, { mysli: () => oci.mysli, vRozhovore: () => oci.otvorene, inde: () => false, pise: () => {}, plynie: () => {} }); d.spusti();
-  return { h, d, oci, prislo, urob(e: Udalost) { d.cinnost(); prislo.length = 0; od = performance.now(); return h.urob(e); }, cas(ms: number) { vi.advanceTimersByTime(ms); } };
+  const d = new Dirigent(h, { mysli: () => oci.mysli, vRozhovore: () => oci.otvorene, inde: () => false, pise: (_, kto) => { if (kto) pisali.add(kto); }, plynie: () => {} }); d.spusti();
+  return { h, d, oci, pisali, prislo, urob(e: Udalost) { d.cinnost(); prislo.length = 0; od = performance.now(); return h.urob(e); }, cas(ms: number) { vi.advanceTimersByTime(ms); } };
 }
 const ODPOVEDE = (vlakno: string, prislo: { vlakno: string; ms: number }[]): number[] => prislo.filter(p => p.vlakno === vlakno).map((p, i, a) => p.ms - (a[i - 1]?.ms ?? 0));
 const VYPLN: Udalost[] = [{ u: 'urob', co: 'odkaz:vyhra' }, { u: 'urob', co: 'stranka:vyhra:vyplnit' }];
@@ -36,6 +36,10 @@ describe('kto dostane otázku, odpovie hneď', () => {
 describe('nová scéna čaká na dieťa', () => {
   const PRED = { 'rezen-2': [] as Udalost[] };
   it('najdlhšie, keď je pred ním otvorená otázka', () => { const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(12500); expect(t.prislo).toEqual([]); t.cas(2000); expect(t.prislo.length).toBeGreaterThan(0); });
+  /* Mama has two ways of saying it and one of them is never sent. Nobody waits for that one, and nobody sees her typing it */
+  it('aj vtedy, keď pred ňou v rade stojí veta, ktorú už nikto nepošle', () => {
+    const t = telefon('bodka'); expect(t.h.stav.front[0].id).toBe('bez-bodky'); t.cas(4900); expect(t.prislo).toEqual([]); expect([...t.pisali]).toEqual([]); t.cas(5000); expect(t.prislo[0].id).toBe('nastenka');
+  });
   it('kratšie, keď otázku prešlo a ukázalo tam niečo iné', () => {
     const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.urob({ u: 'ukaz', sprava: 'zosit', komu: 'kubo' }); t.cas(12500);
     expect(t.prislo.map(p => p.id)).toContain('rezen-nic');

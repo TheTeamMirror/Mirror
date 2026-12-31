@@ -80,7 +80,7 @@ export function scenaSpat(v: Vecer): Scena {
       p.potom(KLUD ? 0 : 650, () => t.el.classList.add('odlozene')); p.potom(KLUD ? 0 : 1250, () => { t.zrus(); v.o.telefon(null); v.el.classList.remove('hra'); if (ziva) kridla(u, vetva(den, meno, h.vstupy, u, vstupy).vstupy); });
     };
     /* what was decided is allowed to be answered; then the phone lies down by itself */
-    const ticho = (n: number): void => { const d = dalsie(h2.stav); if (n > 6 || !d || d.o - h2.stav.cas > 1.3) dost(); else kon = p.potom(1300, () => ticho(n + 1)); };
+    const ticho = (n: number): void => { const d = dalsie(den, h2.stav); if (n > 6 || !d || d.o - h2.stav.cas > 1.3) dost(); else kon = p.potom(1300, () => ticho(n + 1)); };
     const stop = h2.pocuvaj(() => { if (!kon && plati(u.hotovo, h2.stav)) kon = p.potom(2600, () => ticho(0)); }); t.priPolozeni = () => { dost(); return true; }; t.priKonci = dost;
     upraceme.push(() => { if (!uzs) { uzs = true; stop(); t.zrus(); v.o.telefon(null); v.el.classList.remove('hra'); } });
   }

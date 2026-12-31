@@ -37,7 +37,11 @@ export function zaciatok(den: Den, ja: string): Stav {
 const poradie = (a: Planovane, b: Planovane): number => (b.prv ?? 0) - (a.prv ?? 0) || (a.prv ? 0 : a.o - b.o) || a.por - b.por;
 
 /* ── Questions about a state ── */
-export const dalsie = (s: Stav): Planovane | undefined => s.front[0];
+/* What will be seen or heard next. A line whose condition does not hold at its hour will never be sent, and the silence of a question already answered is over: nobody waits for those, and nobody is seen typing them */
+export function dalsie(den: Den, s: Stav): Planovane | undefined {
+  const x = index(den);
+  return s.front.find(p => p.druh === 'nula' || (p.druh === 'ticho' ? s.uzly[x.uzol.get(p.id)!.vlakno] === p.id : plati(x.sprava.get(p.id)!.ak, { ...s, cas: Math.max(s.cas, p.o) })));
+}
 export const prislo = (s: Stav, id: string): boolean => s.zaznam.some(z => z.druh === 'sprava' && z.id === id);
 
 /* the replies on offer in a thread: the open node, or the first free one the child has not used yet */
@@ -89,18 +93,13 @@ class Krok {
 
   /* takes things off the front until one of them can be seen or heard */
   dalej(): void {
-    for (let p = this.s.front.shift(); p; p = this.s.front.shift()) {
-      if (p.druh === 'ticho') {
-        const u = this.x.uzol.get(p.id)!;
-        if (this.s.uzly[u.vlakno] !== u.id) continue;
-        this.s.cas = Math.max(this.s.cas, p.o); this.ucinky(u.ticho!.ucinky); continue;
-      }
-      if (p.druh === 'nula') { this.s.cas = Math.max(this.s.cas, p.o); this.fakt(`nula:${p.id}`, true); this.deje.push({ d: 'nula', sprava: p.id }); this.ucinky(this.x.sprava.get(p.id)!.nula); return; }
-      const m = this.x.sprava.get(p.id)!;
-      const cas = this.s.cas; this.s.cas = Math.max(cas, p.o);
-      if (!plati(m.ak, this.s)) { this.s.cas = cas; continue; }
-      this.pristan(m, p); return;
+    for (let p = dalsie(this.den, this.s); p; p = dalsie(this.den, this.s)) {
+      this.s.front.splice(0, this.s.front.indexOf(p) + 1); this.s.cas = Math.max(this.s.cas, p.o);
+      if (p.druh === 'ticho') { this.ucinky(this.x.uzol.get(p.id)!.ticho!.ucinky); continue; }
+      const m = this.x.sprava.get(p.id)!; if (p.druh === 'sprava') { this.pristan(m, p); return; }
+      this.fakt(`nula:${p.id}`, true); this.deje.push({ d: 'nula', sprava: p.id }); this.ucinky(m.nula); return;
     }
+    this.s.front = [];
   }
   pristan(m: Sprava, p: Planovane): void {
     if (m.typ === 'koniec') { this.s.koniec = true; this.deje.push({ d: 'koniec' }); return; }

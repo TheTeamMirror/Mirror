@@ -9,9 +9,9 @@ Začnite týmito tromi súbormi: zadanie [Mirror_prompt_2_full_app.md](Mirror_pr
 | `npm run dev` | vývojový server na http://127.0.0.1:5188 |
 | `npm run typy` | kontrola typov |
 | `npm run kontrola` | prečíta príbeh a nahlási slepé uličky, rod hráča, skutočné firmy a čísla |
-| `npm test` | testy jadra, dirigenta, čiar a toho, či si ľudia v príbehu pamätajú |
+| `npm test` | testy jadra, dirigenta, čiar a toho, či si ľudia v príbehu pamätajú, čo už vedia |
 | `npm run pokrytie` | to isté a jadro musí byť pokryté na 100 % |
-| `npm run boti` | desaťtisíc náhodných dní a tri povahy |
+| `npm run boti` | desaťtisíc náhodných dní, tri povahy a vety, na ktoré náhoda nenatrafí. Veta, ku ktorej nevedie nič, je chyba |
 | `npm run build` | postaví `dist/`. Pri chybe v príbehu, odkaze von alebo priveľkom súbore odmietne |
 | `npm run prehliadac` | hrá hotové `dist/` v Chrome, Firefoxe a WebKite. Za `--` sa dá napísať časť názvu skúšky |
 | `npm run vsetko` | všetko naraz |
@@ -35,7 +35,7 @@ jadro/      stroj príbehu: čistý, deterministický, bez obrazovky
 pribeh/     pondelok ako údaje: ľudia, správy, odpovede, večer
 hladina/    čiary na vode, zvuk
 app/        telefón, večer, rám so Simuláciou a Pomocou; v app/kto.ts doplňte, kto za Mirrorom stojí, a to isté na začiatok README.md
-testy/      testy jadra, dirigenta, pamäti príbehu a čiar, boti, skúšky v prehliadači
+testy/      testy jadra, dirigenta, pamäti príbehu a čiar, boti, vedené dni, skúšky v prehliadači
 nastroje/   zostavenie
 ```
 
@@ -43,6 +43,8 @@ Mená v kóde sú po slovensky, poznámky po anglicky. Žiadna knižnica sa do s
 
 - **Deň je zoznam ťahov.** Stroj dostane deň, meno a ťahy a vždy z nich vyjde to isté. Preto sa ukladá len zoznam, preto sa deň otvorí presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Do jadra nepatrí náhoda ani skutočný čas.
 - **Kedy čo príde, rozhoduje `app/dirigent.ts`.** Jadro vie poradie a hodinu v príbehu, dirigent vie, či dieťa práve číta, píše alebo rozmýšľa. Kým má pred sebou otázku, ostatní počkajú. Kým má otvorenú ponuku alebo stránku s tlačidlom, nepríde vôbec nič nové, ani uprostred rozhovoru; bežia iba sekundy podvodníka. Kým je prst na obrazovke, nepristane nič, ani odpoveď, inak by sa ťuknutie stratilo v riadku, ktorý sa pod ním vymenil. Odpoveď na to, čo práve spravilo alebo ukázalo, nečaká nikdy. Stráži to `testy/dirigent.test.ts`.
+- **Kam pristane karta so správou,** určuje obrazovka: v rozhovore a na stránke webu stojí pod hlavičkou, na každom zozname na mieste nadpisu (`data-karty` v `app/telefon/telefon.ts`). Riadok, po ktorý dieťa prišlo, nesmie zakryť nikdy, lebo o 18:40 naraz píšu traja a dieťa hľadá *Účet*. A karta, na ktorej je prst alebo po ktorú práve prišla myš, sa nevymení za inú. Stráži to skúška „karta nezavadzia“.
+- **Kto naozaj príde ďalej,** povie `dalsie(den, stav)`, nie prvé miesto v rade. V rade stoja aj vety, ktorých podmienka už neplatí, a ticho po otázkach, na ktoré sa medzitým odpovedalo. Na tie nikto nečaká a nikto pri nich „nepíše“.
 - **Časovače večera patria hladine,** nie prehliadaču: `p.potom(ms, f)` stojí, kým je otvorená *Pomoc* alebo *Simulácia* a kým je karta na pozadí. S obyčajným `setTimeout` by večer za *Pomocou* bežal ďalej.
 - **Scéna večera** vracia prvok a to, čo je na tlačidle. `este()` povie, že má ešte jednu vlastnú stranu, `rozmer()` ju premeria po otočení telefónu a po návrate z *Pomoci*. Ďalšie ťuknutie sa tretinu sekundy po každej zmene nepočíta, skúšky preto musia počkať tiež.
 - **Nízke obrazovky:** notebook 1366 × 768 nechá stránke asi 620 bodov, telefón naležato 390. Kto niečo pridá do večera, nech spustí `npm run prehliadac -- "večer sa"`: zmeria, či nič neleží na ničom.
@@ -70,8 +72,12 @@ p.ukaz('retaz', 'triedna', [['triedna', 'Nemusíš to posielať ďalej. Ruža sa
 
 - **Keď veta zrkadla závisí od toho, čo dieťa spravilo,** je `robi` zoznam: `[{ ak: podmienka, t: 'veta' }, { t: 'inak táto' }]`. Platí prvá, ktorej podmienka sedí večer.
 - **Pravidlá sa hľadajú v poradí, v akom sú napísané,** a platí prvé, ktoré sedí. S `raz` sa použije iba raz, preto pod ním stojí ďalšie na druhý pokus. Kto dostane tú istú vážnu správu znova, odpovie spoločnou vetou `uz-vie-…`.
-- **Kto sa o hesle dozvedel,** má fakt `vie-<meno>`, kto videl cudzie prihlásenie, `login-<meno>`. Nová vetva, v ktorej to dieťa niekomu povie, ich musí nastaviť, inak sa ten človek o hodinu spýta znova. Deň, v ktorom sa to stane, pridajte do `testy/pamat.test.ts`.
-- **`vecer.vazne`** sú správy, pri ktorých zrkadlo počíta, koľko ľudí o nich vie. Ukázať niekomu fotku langoša je pekné, ale na osi po tom nič neostane.
+- **Kto sa o hesle dozvedel,** má fakt `vie-<meno>`, kto videl cudzie prihlásenie, `login-<meno>`, kto s dieťaťom telefonoval, `pocula-<meno>`. Nová vetva, v ktorej to dieťa niekomu povie, ich musí nastaviť, inak sa ten človek o hodinu spýta znova. Deň, v ktorom sa to stane, pridajte do `testy/pamat.test.ts`.
+- **Keď mama povie, že to spravíte spolu, naozaj príde.** Vety, po ktorých ide k dieťaťu, nastavia `mama-pri-ucte` a o sedem minút je heslo nové a cudzí preč (`spolu`, `spolu-von`). Nová vetva, v ktorej mama niečo sľúbi, to musí aj splniť.
+- **Hovor a to, čo sa v ňom povie, je jeden čin.** *Späť* ich berie alebo necháva spolu. Preto sa vlákno hovoru aj otázka v ňom volajú `hovor-<meno>`.
+- **Otázka, ktorá sa medzitým vyriešila inak,** sa zavrie cez `{ zavri: vlakno, iba: otazka }`. Bez `iba` sa zavrie čokoľvek, čo je v tom vlákne otvorené.
+- **Veta, na ktorú náhoda za desaťtisíc dní nenatrafí,** potrebuje dôkaz, že sa k nej dá dostať: deň zložený rukou v `testy/vedeny.ts`, v zozname `ZRIEDKA`.
+- **`vecer.vazne`** hovorí, ktorá správa alebo odpoveď patrí ku ktorému trápeniu (`vyhra`, `ucet`, `mina`, `tomas`). Zrkadlo ráta, koľkí vedia o jednom trápení, aj keď sa to dozvedeli po telefóne alebo z inej správy. Ukázať niekomu fotku langoša je pekné, ale na osi po tom nič neostane.
 - **Stránka na webe** má `patri` (čo sa z telefónu dá vedieť o majiteľovi, nikdy nie verdikt), `rozhoduje` (časť adresy, ktorá sa rozsvieti) a `vzhlad`: `papier` je škola, `lesk` je ten druhý.
 - **Adresa falošnej výhry** je na jednom mieste, v `MENO_VYHRY` na začiatku `pribeh/pondelok.ts`. Zadanie chce `apple-vyhra.sk`, lebo je na slajdoch. Také meno si však môže kúpiť hocikto: buď si ho zaregistruje tím, alebo ho na tom jednom riadku zmeňte na `apple-vyhra.nanecisto`. Všetko ostatné sa prispôsobí a test to stráži.
 

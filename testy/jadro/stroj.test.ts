@@ -16,7 +16,7 @@ describe('začiatok dňa', () => {
   test('včerajšok je v telefóne, prečítaný; dnes ešte nič neprišlo a nič sa nestalo', () => {
     const s = zaciatok(MALY, 'Miki');
     expect(s.zaznam.map(z => [z.id, z.od, z.o, z.videne])).toEqual([['vcera-1', 'ela', -5 * 60, true], ['vcera-2', 'ja', -5 * 60 + 5, true]]);          // 19:00 yesterday is five hours before midnight
-    expect(s).toMatchObject({ ja: 'Miki', cas: 480, fakty: {}, vztahy: {}, stopy: [], napatie: 0, otvorene: null, polozeny: false, koniec: false }); expect(dalsie(s)?.id).toBe('kolac-1');
+    expect(s).toMatchObject({ ja: 'Miki', cas: 480, fakty: {}, vztahy: {}, stopy: [], napatie: 0, otvorene: null, polozeny: false, koniec: false }); expect(dalsie(MALY, s)?.id).toBe('kolac-1');
   });
   test('sama od seba je na ceste len správa, ktorá má hodinu a na nikoho nečaká', () => {
     expect(caka(zaciatok(MALY, 'Miki'))).toEqual(['kolac-1', 'mlieko', 'vona', 'zlava', 'foto', 'hlas', 'dazdnik', 'ziadost', 'koniec', 'po-konci']);
@@ -54,19 +54,28 @@ describe('čo príde a kedy', () => {
     expect(r.deje).toEqual([{ d: 'fakt', fakt: 'hovor', hodnota: null }, { d: 'pise', kto: 'ela', vlakno: 'hovor-ela' }]);
     expect(r.s.zaznam).toHaveLength(n); expect(prislo(r.s, 'nedviha')).toBe(false);
   });
+  test('kto už nenapíše, na toho sa nečaká: ani na zbytočnú vetu, ani na ticho po zodpovedanej otázke', () => {
+    const volal = new Ruka().az('zlava').rob(urob('volaj:mama')).az('halo').rob(urob('zavesit')).az('hlas'); expect(caka(volal.s)[0]).toBe('dazdnik'); expect(dalsie(MALY, volal.s)?.id).toBe('ziadost');
+    const mlcal = new Ruka().az('hlas'); expect(dalsie(MALY, mlcal.s)?.id).toBe('dazdnik');
+    const pred = new Ruka().az('kolac-2'); expect(dalsie(MALY, pred.s)).toMatchObject({ druh: 'ticho', id: 'chut' }); const po = pred.rob(odpoved('chut', 'cely')); expect(po.s.front.some(p => p.druh === 'ticho')).toBe(true); expect(dalsie(MALY, po.s)?.druh).toBe('sprava');
+  });
+  test('to, čo má prísť, naozaj príde ako ďalšie, celý deň', () => {
+    const r = new Ruka(); for (let p = dalsie(MALY, r.s); p && !r.s.koniec; p = dalsie(MALY, r.s)) { r.rob(DALEJ); const d = r.deje.at(p.druh === 'sprava' ? 0 : -1)!; if (p.druh === 'sprava' && d.d === 'prislo') expect(d.zapis.id).toBe(p.id); if (p.druh === 'nula') expect(r.deje).toContainEqual({ d: 'nula', sprava: p.id }); }
+    expect(r.s.koniec).toBe(true);
+  });
   test('koniec zastaví deň, aj keby ešte niekto chcel písať', () => {
     const r = new Ruka().doKonca(); expect(r.deje).toEqual([{ d: 'koniec' }]); expect(r.s.cas).toBe(600);
     expect(caka(r.s)).toEqual(['po-konci']); expect(krok(MALY, r.s, DALEJ).stav).toBe(r.s);
   });
   test('hodiny sa nikdy nevrátia, ani keď dieťa medzitým stihlo viac než odpočet', () => {
     const r = new Ruka().az('zlava').rob(...Array<Udalost>(20).fill(ukaz('zlava', 'kubo'))), cas = r.s.cas;
-    expect(cas).toBeGreaterThan(504); expect(dalsie(r.s)).toMatchObject({ druh: 'nula', o: 504 }); expect(r.az(NULA).s.cas).toBe(cas);
+    expect(cas).toBeGreaterThan(504); expect(dalsie(MALY, r.s)).toMatchObject({ druh: 'nula', o: 504 }); expect(r.az(NULA).s.cas).toBe(cas);
   });
 });
 
 describe('odpočet', () => {
   test('na nule sa stane len to, čo je pri nej napísané, a nič z toho, čím sa hrozilo', () => {
-    const r = new Ruka().az('zlava'), pred = r.s; expect(pred.napatie).toBe(.8); expect(dalsie(pred)?.druh).toBe('nula'); r.rob(DALEJ);
+    const r = new Ruka().az('zlava'), pred = r.s; expect(pred.napatie).toBe(.8); expect(dalsie(MALY, pred)?.druh).toBe('nula'); r.rob(DALEJ);
     expect(r.s).toEqual({ ...pred, cas: 504, napatie: 0, fakty: { ...pred.fakty, 'nula:zlava': true }, por: pred.por + 1, front: [{ id: 'vychladol', o: 504, por: pred.por, druh: 'sprava' }, ...pred.front.slice(1)] });
     expect(r.deje).toEqual([{ d: 'fakt', fakt: 'nula:zlava', hodnota: true }, { d: 'nula', sprava: 'zlava' }, { d: 'napatie', k: 0 }]);
   });

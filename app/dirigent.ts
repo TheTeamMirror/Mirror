@@ -30,7 +30,7 @@ export class Dirigent {
   private tik(): void {
     if (!this.timer) return; const t = performance.now(), dt = Math.min(250, t - this.posledne); this.posledne = t; if (this.stoji || document.hidden) { this.naposledy += dt; return; }
     for (const [id, z] of this.odpocty) if (z > 0) this.odpocty.set(id, Math.max(0, z - dt));
-    if (t < this.dovtedy || this.skonci()) return; const p = dalsie(this.h.stav); if (!p || this.h.stav.koniec) return;
+    if (t < this.dovtedy || this.skonci()) return; const p = dalsie(this.h.den, this.h.stav); if (!p || this.h.stav.koniec) return;
     /* only whoever is answering them goes on, and the seconds of a manipulator */
     if (!p.prv && p.druh !== 'nula' && !this.h.stav.polozeny && this.o.mysli()) { this.cakane = 0; this.naposledy = t; this.ukazPisanie(null); return; }
     const kluc = `${p.druh}:${p.id}`; if (kluc !== this.ciel) { this.ciel = kluc; this.cakane = 0; }

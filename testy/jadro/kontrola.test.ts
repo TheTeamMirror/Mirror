@@ -49,6 +49,9 @@ describe('všetko má jedno meno a ukazuje na niečo, čo je', () => {
 });
 
 describe('na čo sa deň pýta a na čo ukazuje, to v ňom je', () => {
+  test('otázka v hovore sa volá ako jeho vlákno', () => {
+    expect(po(d => { const u = d.uzly.find(q => q.id === 'hovor-mama')!; u.id = 'telefonat'; d.spravy.find(m => m.id === 'halo')!.ucinky = [{ uzol: 'telefonat' }]; })).toEqual(['telefonat: otázka v hovore sa musí volať hovor-mama, inak ju Späť nepozná']);
+  });
   const NIC = (k: string): string => `„${k}“ nie je o ničom, čo by v tomto dni bolo`;
   test.each<[string, (d: Den) => void, string]>([
     ['správa v podmienke, aj hlboko', d => { sprava(d, 'dazdnik').ak = { alebo: [{ prislo: 'mlieko' }, { a: [{ nie: { prislo: 'nic' } }] }] }; }, 'dazdnik: pýta sa na správu nic, ktorá neexistuje'],

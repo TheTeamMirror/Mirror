@@ -22,7 +22,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 ## Čo je hotové
 
 - **Stroj príbehu** (`jadro/`): čistý a deterministický. Deň je zoznam ťahov, preto sa dá otvoriť presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Pokrytý testami na 100 %.
-- **Pondelok** (`pribeh/pondelok.ts`): 522 správ vo všetkých vetvách, 69 miest na odpoveď, 232 pravidiel. Za jeden deň ich samých príde 61 až 94, najčastejšie okolo 73. Viac než polovica z nich nič nechce.
+- **Pondelok** (`pribeh/pondelok.ts`): 639 správ vo všetkých vetvách, 73 miest na odpoveď, 332 pravidiel. Kto hrá ako človek, tomu ich za deň samých príde 63 až 65. Náhodným robotom, ktoré skúšajú všetko, 60 až 100. V bežnom dni ich viac než polovica nič nechce.
 - **Hladina** (`hladina/`): 96 čiar, WebGL2 a záloha bez neho, zvuk zo syntézy, žiadny súbor.
 - **Telefón a večer** (`app/`): osem aplikácií, os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
 - **Rám:** Simulácia, Zvuk a Pomoc sú mimo príbehu a na každej obrazovke rovnaké.
@@ -71,7 +71,12 @@ Okrem toho: motýľ je motýľom aj na telefóne, falošná stránka sa zmestí 
 
 Okrem toho: keď prišla správa práve vtedy, keď mal niekto prst na obrazovke, ťuknutie sa stratilo a v *Správach* sa pod prstom posunuli riadky. Prišlo sa na to iba preto, že jedna skúška z tridsiatich pokusov raz zlyhala. Teraz, kým je prst dole, nepristane nič. A návod sľuboval, že pri otvorenej ponuke deň stojí, a nestál. Teraz stojí naozaj, beží iba odpočet pod výhrou. V liste rodičom pribudlo, že sa ukladá aj slovo, ktoré si dieťa večer vyberie.
 
-<!-- KOLO 8 -->
+**8. kolo**
+1. Povedať to mame nepomohlo. Sľúbila „spravíme to spolu“, a potom sa nestalo nič: cudzí ostal v účte a zrkadlo večer radilo, nech to dieťa niekomu povie. A ľudia sa ešte stále pýtali na veci, ktoré boli dávno hotové, najmä keď sa vyriešili po telefóne. Spolu osemnásť takých miest. → Mama naozaj príde, o sedem minút je heslo nové a cudzí preč. Čo niekto vie, vie aj po hovore, a zrkadlo ráta, koľkí vedia o jednej veci, nie o jednej správe.
+2. V druhej verzii dňa po *Späť* ostal niekedy visieť telefonát až do noci a všetky ďalšie hovory sa stratili. → Hovor a to, čo sa v ňom povie, je jeden čin. Kto na linke nemá čo povedať, zloží.
+3. Krídla motýľa boli na telefóne polámané a mená na vrkoči ležali cez čiary. → Na úzkej obrazovke majú krídla vlastný tvar a mená sa ukážu, až keď čiary prejdú.
+
+Okrem toho: karta s novou správou neodišla, keď na nej ležala myš, ktorou nikto nehýbal, a keď ju niekto stlačil práve vtedy, keď odchádzala, nestalo sa nič. O 18:40, keď je v účte niekto cudzí a naraz píšu traja, ležali ich karty v *Nastaveniach* trinásť sekúnd presne na riadku *Účet*. Na zoznamoch preto karta stojí na mieste nadpisu. Prišlo sa na to iba preto, že jedna skúška vo Firefoxe raz nestihla kliknúť. A `npm run vsetko` nikdy nedobehlo do konca: roboti hlásili chybu pre vety, na ktoré náhoda za desaťtisíc dní nenatrafí. Dokáže ich vedený deň, pozri `testy/vedeny.ts`.
 
 ## Čo sa nepodarilo alebo dalo najviac práce
 
@@ -86,7 +91,8 @@ Okrem toho: keď prišla správa práve vtedy, keď mal niekto prst na obrazovke
 - **Písma sa sťahovali, až keď ich bolo treba,** teda aj večer. Školská wifi vtedy už nemusí ísť, preto sa všetky stiahnu hneď po prvej obrazovke.
 - **Tenká čiara sa nedá naťahovať.** Struna pod riadkom, ktorá sa chvela zmenou výšky, po ceste mizla. Chveje sa posunom.
 - **WebKit** láme riadky inak. Šírku bubliny preto nerátame, ale meriame.
-- **Skúška, ktorá zlyhá raz z tridsiatich,** nemusí byť pokazená skúška. Za touto bola skutočná chyba, ktorú by dieťa zažilo ako „nereaguje to“. Pustite takú skúšku tridsaťkrát, viac naraz, a pozrite sa, v ktorom kroku padá.
+- **Skúška, ktorá zlyhá raz z tridsiatich,** nemusí byť pokazená skúška. Za touto bola skutočná chyba, ktorú by dieťa zažilo ako „nereaguje to“. Pustite takú skúšku tridsaťkrát, viac naraz, a pozrite sa, v ktorom kroku padá. V 8. kole sa to potvrdilo druhý raz: skúška nestihla kliknúť, lebo riadok zakrývali karty, a tie by ho zakryli aj dieťaťu.
+- **Veta, ktorú nikto nepošle.** Mama má na tú istú chvíľu dve vety, podľa toho, čo už vie, a tá nepoužitá ostáva v rade. Telefón na ňu čakal, ukázal, že niekto píše, nenapísal nikto a namiesto nej pristála celkom iná scéna, hneď za predošlou. Dva až päť ráz za deň. Čo naozaj príde ďalej, určuje teraz pre stroj aj pre dirigenta jedna funkcia, `dalsie` v `jadro/stroj.ts`. Aj na toto sa prišlo iba preto, že zlyhala skúška o niečom inom.
 - **Menšie písmo pre nízke okno** vyrobilo na telefóne naležato slová vysoké 11 bodov. Slová majú preto spodnú hranicu 17 bodov, čas a meno 13.
 
 ## Kde sme sa odchýlili od zadania

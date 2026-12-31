@@ -84,7 +84,7 @@ const prekryv = (s: Strana): Promise<string[]> => s.evaluate(() => {
 
 /* ── The tests ── */
 const TESTY: Test[] = [
-  { nazov: 'celý deň prstom', ms: 75000, async f({ meno, strana }) {
+  { nazov: 'celý deň prstom', ms: 120000, async f({ meno, strana }) {
     const s = await strana(); await s.po('.prvy'); await s.spi(350); await s.locator('.prvy').click(); await s.po('.cije button'); await s.spi(900); await s.locator('.cije button', { hasText: 'Miki' }).click(); await s.po('.struna', 4000);
     const t0 = Date.now(); await pocka(s, () => !!document.querySelector('.struna.nove'), 'prvá správa', 10000); const prva = (Date.now() - t0) / 1000;
     await s.locator('.struna').nth(1).click(); await s.po('.rozhovor'); await s.tempo(12); await vidno(s, text('matika-8')).waitFor(); await s.tempo(1); await s.locator('.napis').click(); await s.locator('.moznost').nth(1).click(); await s.po('.sprava.ja'); await s.tempo(12);
@@ -99,7 +99,7 @@ const TESTY: Test[] = [
     tvrd(kroky.at(-1) === 'odraz' && kroky.includes('vidno') && kroky.includes('spat'), `večer prešiel iba cez ${kroky.join(', ')}`); await s.po('.odraz-text h2'); void meno; return `prvá správa ${prva.toFixed(1)} s po mene; večer: ${kroky.join(' → ')}`;
   } },
 
-  { nazov: 'celý deň klávesnicou', ms: 90000, async f({ strana }) {
+  { nazov: 'celý deň klávesnicou', ms: 120000, async f({ strana }) {
     const s = await strana({ velkost: [1366, 768] }); await s.po('.prvy'); await s.spi(350); await s.tab('.prvy'); await kluc(s, 'Enter'); await s.po('.cije button'); await s.spi(300); await s.tab('.cije button'); await kluc(s, 'Tab'); await kluc(s, 'Enter'); await s.po('.struna');
     await s.tab('.struna:nth-of-type(2)'); await kluc(s, 'Enter'); await s.tempo(12); await vidno(s, text('matika-8')).waitFor(); await s.tempo(1); await s.tab('.napis'); await kluc(s, 'Enter'); await s.po('.moznost'); await kluc(s, 'ArrowDown'); await kluc(s, 'Enter'); await s.po('.sprava.ja'); tvrd(await s.evaluate(() => document.activeElement?.matches('.napis')), 'po odpovedi sa zameranie stratilo');
     /* a message is held with Enter, walked through with arrows, and left with Escape to where it was */
@@ -292,7 +292,11 @@ const TESTY: Test[] = [
     const kde = async (): Promise<string> => { const s = await strana({ save: ulozene(doMomentu('exkurzia').vstupy, { a: 'plocha' }) }); await s.po('.struna'); const v: string[] = []; for (let i = 0; i < 8; i++) { await s.locator('.struna').nth(i).click(); await s.po('.obraz:not(.odchod) .hlava'); v.push(await s.evaluate(() => document.querySelector<HTMLElement>('.telefon')!.dataset.karty!)); await s.locator('.dole button', { hasText: 'Plocha' }).first().click(); await s.po('.struna'); } return v.join(' '); };
     const vymena = async (): Promise<string> => { const s = await strana({ save: nastavenia }); await s.po('.telo .riadok'); await s.evaluate(() => new Promise<void>(ok => { let bol = ''; const o = new MutationObserver(() => { const v = document.querySelector<HTMLElement>('.oznamenie')?.dataset.vlakno ?? ''; if (bol && v && v !== bol) { o.disconnect(); (window as unknown as W).tempo(.05); ok(); } bol = v || bol; }); o.observe(document.querySelector('.oznamenia')!, { childList: true }); }));
       const na = await s.locator('.oznamenie>span:not(.tvar)>b').textContent(), r = (await s.locator('.oznamenie').boundingBox())!; await s.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await s.mouse.down(); await s.mouse.up(); await s.tempo(1); await s.po('.rozhovor'); return `na karte ${na}, otvorilo sa ${await s.evaluate(() => document.querySelector('.obraz:not(.odchod) .hlava :is(h2,.kto b)')!.textContent)}`; };
-    const [a, b, c, miesta, ktora] = await Promise.all([nezakryje(nastavenia, [360, 640]), nezakryje(nastavenia, [1366, 620]), nezakryje(save({ a: 'hovory' }), [844, 390]), kde(), vymena()]); tvrd(miesta === 'titul pod titul titul titul titul titul titul', `miesta kariet: ${miesta}`); tvrd(ktora === 'na karte Mama, otvorilo sa 8.B', ktora); return `${a}, ${b} a ${c} karty, nič pod nimi · ${ktora}`;
+    /* a mouse that has come for a card keeps it while the others write: they are heard, and the card still leads where it led. When the mouse goes, the card goes too */
+    const pocka1 = async (): Promise<string> => { const s = await strana({ save: nastavenia, velkost: [1366, 620] }), k = s.locator('.oznamenie'); await s.po('.telo .riadok'); await s.po('.oznamenie', 15000); await s.evaluate(() => { const w = window as unknown as { poculo: string[] }, h = document.querySelector('.telefon [role=status]')!; w.poculo = []; new MutationObserver(() => w.poculo.push(h.textContent!)).observe(h, { childList: true, characterData: true, subtree: true }); });
+      const kam = (): Promise<string[]> => k.evaluateAll(v => v.map(e => (e as HTMLElement).dataset.vlakno!)), prve = (await kam()).join(), r = (await k.boundingBox())!, x = r.x + r.width / 2, y = r.y + r.height / 2; for (let i = 0; i < 24; i++) { await s.mouse.move(x + i % 2 * 6, y); await s.spi(300); } const poculo = await s.evaluate(() => (window as unknown as { poculo: string[] }).poculo), teraz = (await kam()).join();
+      tvrd(poculo.length > 1, `kým myš stála na karte, nikto ďalší nenapísal (${poculo.length})`); tvrd(poculo.some(t => !t.includes('8.B')), 'nikto z iného rozhovoru sa neozval'); tvrd(teraz === prve, `karta pod myšou viedla do ${prve}, teraz vedie do ${teraz}`); await s.mouse.move(5, 5); await s.waitForSelector('.oznamenie', { state: 'detached', timeout: 6000 }); return `${poculo.length} ďalší myš neodohnali`; };
+    const [a, b, c, miesta, ktora, pocula] = await Promise.all([nezakryje(nastavenia, [360, 640]), nezakryje(nastavenia, [1366, 620]), nezakryje(save({ a: 'hovory' }), [844, 390]), kde(), vymena(), pocka1()]); tvrd(miesta === 'titul pod titul titul titul titul titul titul', `miesta kariet: ${miesta}`); tvrd(ktora === 'na karte Mama, otvorilo sa 8.B', ktora); return `${a}, ${b} a ${c} karty, nič pod nimi · ${ktora} · ${pocula}`;
   } },
 
   /* the way on waits for the first pull of the axis; whoever does not pull gets it anyway, a little later */

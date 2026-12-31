@@ -38,6 +38,8 @@ export function skontroluj(den: Den): string[] {
   /* ── everything has one name and points at something that exists ── */
   const videne = new Set<string>();
   for (const id of [...den.predtym, ...den.spravy].map(s => `sprava ${s.id}`).concat(den.uzly.map(u => `uzol ${u.id}`))) { if (videne.has(id)) zle(id, 'tento názov už existuje'); videne.add(id); }
+  /* the second version of the day keeps a call and what is said in it together, and knows them by this one name */
+  for (const u of den.uzly) if (den.vlakna.find(v => v.id === u.vlakno)?.druh === 'hovor' && u.id !== u.vlakno) zle(u.id, `otázka v hovore sa musí volať ${u.vlakno}, inak ju Späť nepozná`);
   const odkazy = (kde: string, a: Ucinok[] | undefined): void => {
     for (const u of a ?? []) {
       if ('naplanuj' in u && !spravy.has(u.naplanuj)) zle(kde, `plánuje správu ${u.naplanuj}, ktorá neexistuje`);

@@ -63,7 +63,7 @@ export class Telefon {
   }
   /* between two scenes the hours run and the water runs with them */
   private plynie(): void {
-    const od = this.h.stav.cas, p = dalsie(this.h.stav); if (!p || p.o - od < 3 || KLUD) return;
+    const od = this.h.stav.cas, p = dalsie(this.h.den, this.h.stav); if (!p || p.o - od < 3 || KLUD) return;
     this.p.tempo(7, 200); setTimeout(() => this.p.tempo(1, 900), 420); let n = 0; const ku = p.o; const i = setInterval(() => { n++; const c = od + (ku - od) * Math.min(1, n / 9); if (this.h.stav.cas > c || n > 9) { clearInterval(i); return; } this.hodiny.textContent = naHodiny(c); }, 40);
   }
 
@@ -182,6 +182,8 @@ export class Telefon {
     this.z.brnkni(o.ton, tu ? .8 : 1); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(tu ? 8 : 18); } catch { /* not everywhere */ }
     const trieda = ['8b', 'oznamy'].includes(z.vlakno); if (this.kam.a === 'plocha') this.p.brnkni(trieda ? 1 : v.id === 'telefon' ? 7 : 0);
     if (tu || v.druh === 'mail') return; const text = m.typ === 'obrazok' ? '① Obrázok' : m.typ === 'hlas' ? 'hlasová správa' : this.h.t(m.text), kto = v.druh === 'ziadost' ? 'Žiadosť o správu' : trieda ? `${o.meno} · ${v.nazov}` : o.meno;
+    /* The card under somebody's hand stays. Where there is room for one only, whoever writes meanwhile is heard and marked but gets none; the prize alone never waits */
+    const naraz = m.cez || this.el.dataset.karty === 'titul' ? 1 : 2, pod = this.podRukou(); if (pod && !m.cez && (pod.matches(':active') || (naraz === 1 && pod.dataset.vlakno !== z.vlakno))) { this.hlas.textContent = `${kto}: ${text}`; return; }
     /* one conversation is one card; the same person's second line joins the first */
     const kde = this.polozeny ? $('.prislo', this.polozeny)! : this.oznamenia, boli = ([...kde.children] as HTMLElement[]).map(q => q.dataset.vlakno!), stara = ([...kde.children] as HTMLElement[]).find(q => q.dataset.vlakno === z.vlakno && !q.classList.contains('prec')), pred = stara?.dataset.od === z.od ? [...stara.querySelectorAll('.t')].at(-1)!.textContent! : null; stara?.remove();
     const b = el(`button.oznamenie${pred ? '.dalsia' : ''}`, { type: 'button', 'data-vlakno': z.vlakno, 'data-od': z.od, onclick: () => { const kam = b.dataset.pre || z.vlakno; b.dataset.pre = ''; if (kam === z.vlakno) b.remove(); if (this.polozeny) this.zdvihni(false); this.kVlaknu(kam); } }, tvar(z.od, o.nikto), el('span', null, el('b', { text: kto }), pred ? el('span.t', null, pred) : null, el('span.t', null, text)));
@@ -189,13 +191,15 @@ export class Telefon {
     const vymena = performance.now(), ustal = (): void => ([...kde.children] as HTMLElement[]).forEach((q, i) => { q.dataset.bol = boli[i] ?? ''; q.dataset.kedy = String(vymena); }); b.addEventListener('pointerdown', () => { b.dataset.pre = performance.now() - Number(b.dataset.kedy) < 300 ? b.dataset.bol : ''; });
     if (this.polozeny) { const p = kde; p.prepend(b); this.skrat(b); while (p.children.length > 5) p.lastElementChild!.remove(); ustal(); this.j.dopad(b, .06); return; }
     this.hlas.textContent = `${kto}: ${text}`; if (this.kam.a === 'plocha') { const r = this.plocha.querySelectorAll('.struna')[trieda ? 1 : v.id === 'telefon' ? 7 : 0]; r?.classList.remove('pride'); void (r as HTMLElement)?.offsetWidth; r?.classList.add('pride'); this.j.dopad(r?.querySelector('.co'), .045); return; }
-    this.oznamenia.append(b); this.skrat(b); while (this.oznamenia.children.length > (this.h.sprava(z.id).cez || this.el.dataset.karty === 'titul' ? 1 : 2)) this.oznamenia.firstElementChild!.remove(); ustal(); this.j.dopad(b, .05);
+    this.oznamenia.append(b); this.skrat(b); while (this.oznamenia.children.length > naraz) ([...this.oznamenia.children].find(q => q !== pod && q !== b) ?? this.oznamenia.firstElementChild!).remove(); ustal(); this.j.dopad(b, .05);
     let y = 0; b.addEventListener('pointerdown', ev => { y = ev.clientY; if (b.classList.contains('prec')) { b.classList.remove('prec'); setTimeout(() => this.zmizni(b), 1200); } }); b.addEventListener('pointermove', ev => { if (y && ev.clientY - y < -14) this.schovaj(b); }); setTimeout(() => this.zmizni(b), 5200);
   }
   /* the browser would cut a long message anywhere; here it ends after a whole word */
   private skrat(b: HTMLElement): void { for (const e of b.querySelectorAll<HTMLElement>('.t')) { const w = e.textContent!.split(' '); while (w.length > 1 && e.scrollHeight > e.clientHeight + 2) { w.pop(); e.textContent = `${w.join(' ').replace(/[\s.,:;!?„“–-]+$/, '')}…`; } } }
-  /* a card goes away by itself, but not from under a finger or a pointer that has just come for it */
-  private zmizni(b: HTMLElement): void { if (b.isConnected && b.matches(performance.now() - this.ukazuje < 3000 ? ':hover,:active' : ':active')) setTimeout(() => this.zmizni(b), 400); else this.schovaj(b); }
+  /* the card a finger lies on, or a mouse has just come for */
+  private podRukou(): HTMLElement | null { return $(`.oznamenie:is(${performance.now() - this.ukazuje < 3000 ? ':hover,:active' : ':active'})`, this.oznamenia); }
+  /* a card goes away by itself, but not from under a hand */
+  private zmizni(b: HTMLElement): void { if (b.isConnected && this.podRukou() === b) setTimeout(() => this.zmizni(b), 400); else this.schovaj(b); }
   private schovaj(b: HTMLElement): void { if (!b.isConnected || b.classList.contains('prec') || b.matches(':focus-visible')) return; b.classList.add('prec'); setTimeout(() => { if (b.classList.contains('prec')) b.remove(); }, KLUD ? 0 : 230); }
   kVlaknu(id: string): void { this.chod(id === '8b' || id === 'oznamy' ? { a: 'trieda', v: id } : id === 'telefon' ? { a: 'nastavenia', cast: 'ucet' } : { a: 'vlakno', id }); }
 
