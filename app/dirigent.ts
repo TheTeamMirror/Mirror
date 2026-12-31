@@ -11,12 +11,14 @@ const BURST = 1.3;                                                              
 
 export class Dirigent {
   h: Hra; o: Oci; stoji = false; koniec?: () => void; odpocty = new Map<string, number>();            // counters under a manipulator's link, real milliseconds left
-  private timer = 0; private posledne = 0; private cakane = 0; private naposledy = performance.now(); private ciel = ''; private lezi = 0; private navrat = false; private pisane = ''; private drzi: { vlakno: string; kto: string } | null = null;
+  private timer = 0; private posledne = 0; private cakane = 0; private naposledy = performance.now(); private ciel = ''; private lezi = 0; private navrat = false; private pisane = ''; private dovtedy = 0; private drzi: { vlakno: string; kto: string } | null = null;
   constructor(h: Hra, o: Oci) { this.h = h; this.o = o; }
   spusti(): void { if (this.timer) return; this.posledne = performance.now(); this.timer = window.setInterval(() => this.tik(), 80); }
   zastav(): void { clearInterval(this.timer); this.timer = 0; this.drzi = null; this.ukazPisanie(null); }
   /* the child did something: a new scene keeps its distance, a burst in progress does not */
   cinnost(): void { this.naposledy = performance.now(); }
+  /* a finger is down: what it lies on must still be there when it lifts, or the browser finds nobody to give the tap to. A finger that nobody saw lifting is forgotten after a while */
+  prst(dole: boolean): void { this.dovtedy = performance.now() + (dole ? 4000 : 150); }
   /* laid down: time passes until something happens */
   nechajLezat(): void { this.lezi = 1; this.cakane = 0; }
   /* back after a while: something has been going on without them */
@@ -28,7 +30,7 @@ export class Dirigent {
   private tik(): void {
     if (!this.timer) return; const t = performance.now(), dt = Math.min(250, t - this.posledne); this.posledne = t; if (this.stoji || document.hidden) { this.naposledy += dt; return; }
     for (const [id, z] of this.odpocty) if (z > 0) this.odpocty.set(id, Math.max(0, z - dt));
-    if (this.skonci()) return; const p = dalsie(this.h.stav); if (!p || this.h.stav.koniec) return;
+    if (t < this.dovtedy || this.skonci()) return; const p = dalsie(this.h.stav); if (!p || this.h.stav.koniec) return;
     /* only whoever is answering them goes on, and the seconds of a manipulator */
     if (!p.prv && p.druh !== 'nula' && !this.h.stav.polozeny && this.o.mysli()) { this.cakane = 0; this.naposledy = t; this.ukazPisanie(null); return; }
     const kluc = `${p.druh}:${p.id}`; if (kluc !== this.ciel) { this.ciel = kluc; this.cakane = 0; }

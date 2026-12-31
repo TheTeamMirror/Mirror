@@ -4,7 +4,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 
 ## Kde sme
 
-**Brána G1 · Pondelok je hotová** (30. 12. 2026): celý deň, večer, *Späť*, zvuk a hladina, na telefóne aj na počítači. Nič z ďalších brán sa nezačalo, presne ako žiada zadanie.
+**Brána G1 · Pondelok je hotová** (31. 12. 2026): celý deň, večer, *Späť*, zvuk a hladina, na telefóne aj na počítači. Nič z ďalších brán sa nezačalo, presne ako žiada zadanie.
 
 **S deťmi to ešte nikto nevyskúšal.** Všetko, čo je tu napísané o tom, čo deti zaujme alebo čo im pomôže, je odhad.
 
@@ -22,7 +22,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 ## Čo je hotové
 
 - **Stroj príbehu** (`jadro/`): čistý a deterministický. Deň je zoznam ťahov, preto sa dá otvoriť presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Pokrytý testami na 100 %.
-- **Pondelok** (`pribeh/pondelok.ts`): 467 správ vo všetkých vetvách, 64 miest na odpoveď, 195 pravidiel. Za jeden deň ich príde 60 až 91, najčastejšie okolo 73. Viac než polovica z nich nič nechce.
+- **Pondelok** (`pribeh/pondelok.ts`): 522 správ vo všetkých vetvách, 69 miest na odpoveď, 232 pravidiel. Za jeden deň ich samých príde 61 až 94, najčastejšie okolo 73. Viac než polovica z nich nič nechce.
 - **Hladina** (`hladina/`): 96 čiar, WebGL2 a záloha bez neho, zvuk zo syntézy, žiadny súbor.
 - **Telefón a večer** (`app/`): osem aplikácií, os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
 - **Rám:** Simulácia, Zvuk a Pomoc sú mimo príbehu a na každej obrazovke rovnaké.
@@ -64,7 +64,14 @@ V každom kole sa deň prešiel v prehliadači, nafotil a prezrel. Potom dostali
 
 Okrem toho: motýľ je motýľom aj na telefóne, falošná stránka sa zmestí celá aj na nízky notebook, hladina po zmene veľkosti okna už neblikne načierno a kto má vypnutý pohyb, má „A toto má niekto cudzí“ na vlastnej strane.
 
-<!-- KOLO 7 -->
+**7. kolo**
+1. Ľudia v príbehu zabúdali. Mama, ktorej dieťa pred hodinou povedalo o hesle, prišla o 21:20 s „Nič sa nepýtam“. Kubo hádal, kto píše z tvojho účtu, hoci to už vedel. Kto exkurziu potvrdil, toho všetci posielali potvrdiť ju. A zrkadlo dovolilo počkať s Tomášom do zajtra, hoci každý v príbehu hovorí ešte dnes. Spolu dvadsať takých miest. → Každý si pamätá, čo sa mu povedalo. Otázka, ktorá sa medzitým vyriešila sama, má vlastné neskoré odpovede. Stráži to [testy/pamat.test.ts](testy/pamat.test.ts) na ručne zložených aj na náhodných dňoch.
+2. Školský notebook nechá stránke zo 768 bodov asi 620. Večer tam mal odpovede pod tlačidlom *Ďalej* a nadpis cez uzly vrkoča. → Nízke obrazovky majú vlastné rozloženie a každá večerná obrazovka sa v skúškach meria v piatich veľkostiach: nič nesmie ležať na ničom.
+3. Kto si uprostred večera otvoril *Pomoc*, po návrate ho našiel o kus ďalej, a keď medzitým otočil telefón, aj rozhádzaný. Dve rýchle ťuknutia preskočili celú obrazovku. → Za *Pomocou* večer stojí, po návrate sa premeria a druhé ťuknutie sa nepočíta.
+
+Okrem toho: keď prišla správa práve vtedy, keď mal niekto prst na obrazovke, ťuknutie sa stratilo a v *Správach* sa pod prstom posunuli riadky. Prišlo sa na to iba preto, že jedna skúška z tridsiatich pokusov raz zlyhala. Teraz, kým je prst dole, nepristane nič. A návod sľuboval, že pri otvorenej ponuke deň stojí, a nestál. Teraz stojí naozaj, beží iba odpočet pod výhrou. V liste rodičom pribudlo, že sa ukladá aj slovo, ktoré si dieťa večer vyberie.
+
+<!-- KOLO 8 -->
 
 ## Čo sa nepodarilo alebo dalo najviac práce
 
@@ -79,6 +86,8 @@ Okrem toho: motýľ je motýľom aj na telefóne, falošná stránka sa zmestí 
 - **Písma sa sťahovali, až keď ich bolo treba,** teda aj večer. Školská wifi vtedy už nemusí ísť, preto sa všetky stiahnu hneď po prvej obrazovke.
 - **Tenká čiara sa nedá naťahovať.** Struna pod riadkom, ktorá sa chvela zmenou výšky, po ceste mizla. Chveje sa posunom.
 - **WebKit** láme riadky inak. Šírku bubliny preto nerátame, ale meriame.
+- **Skúška, ktorá zlyhá raz z tridsiatich,** nemusí byť pokazená skúška. Za touto bola skutočná chyba, ktorú by dieťa zažilo ako „nereaguje to“. Pustite takú skúšku tridsaťkrát, viac naraz, a pozrite sa, v ktorom kroku padá.
+- **Menšie písmo pre nízke okno** vyrobilo na telefóne naležato slová vysoké 11 bodov. Slová majú preto spodnú hranicu 17 bodov, čas a meno 13.
 
 ## Kde sme sa odchýlili od zadania
 
@@ -95,11 +104,12 @@ Okrem toho: motýľ je motýľom aj na telefóne, falošná stránka sa zmestí 
 - **Účet: najprv nové heslo, potom odhlásiť všade.** Zadanie to má naopak. Kto pozná staré heslo, po odhlásení by sa hneď vrátil.
 - **Prvá obrazovka** má dole malú vetu „Telefón aj ľudia v ňom sú vymyslení.“ a **pod „Toto vidí ktokoľvek“** je „Reč je o požičanom telefóne. Tvoje sú len tie sekundy.“ Bez nich si časť čitateľov myslela, že sa díva na skutočné dieťa.
 - **Prvé tlačidlo na osi** príde až po prvom potiahnutí, inak samo o deväť sekúnd. Jasné tlačidlo pod niečím, čoho sa ešte nikto nedotkol, by bolo to jediné, čoho sa niekto dotkne.
+- **Odpočet pod výhrou** trvá minútu, nie dve. Nuly by sa inak nikto nedočkal a o to, že sa na nej nič nestane, práve ide.
 - **Dve z troch odpovedí Nine** a slová pri otázke „Čo ťa presvedčilo?“ sú prepísané do reči detí.
 
 ## Čo čitatelia chceli inak a nechali sme to
 
-- **„ponuka vyprší o 01:59“**: znenie zo zadania a po slovensky správne.
+- **„ponuka vyprší o …“** je znenie zo zadania a po slovensky správne.
 - **„ty si jediny clovek co mi povie pravdu“** a „Verí ti.“ sa niektorým zdalo ťaživé. Je to kľúč k sobote.
 - ***Vymazať* ako rovnocenné tlačidlo** pri žiadosti. Zadanie nechce žiadny dôraz. Ľudia v príbehu mazať neradia.
 - **Vernejšia falošná stránka.** Nepotrebujeme ju presnejšiu, než aby sa dala spoznať.

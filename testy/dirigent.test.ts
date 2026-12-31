@@ -16,7 +16,7 @@ function telefon(po: string, cestou: Record<string, Udalost[]> = {}) {
   const oci = { otvorene: null as string | null, mysli: false }, prislo: { id: string; vlakno: string; ms: number }[] = []; let od = 0;
   h.pocuvaj(deje => { for (const d of deje) if (d.d === 'prislo') prislo.push({ id: d.zapis.id, vlakno: d.zapis.vlakno, ms: performance.now() - od }); });
   const d = new Dirigent(h, { mysli: () => oci.mysli, vRozhovore: () => oci.otvorene, inde: () => false, pise: () => {}, plynie: () => {} }); d.spusti();
-  return { h, oci, prislo, urob(e: Udalost) { d.cinnost(); prislo.length = 0; od = performance.now(); return h.urob(e); }, cas(ms: number) { vi.advanceTimersByTime(ms); } };
+  return { h, d, oci, prislo, urob(e: Udalost) { d.cinnost(); prislo.length = 0; od = performance.now(); return h.urob(e); }, cas(ms: number) { vi.advanceTimersByTime(ms); } };
 }
 const ODPOVEDE = (vlakno: string, prislo: { vlakno: string; ms: number }[]): number[] => prislo.filter(p => p.vlakno === vlakno).map((p, i, a) => p.ms - (a[i - 1]?.ms ?? 0));
 const VYPLN: Udalost[] = [{ u: 'urob', co: 'odkaz:vyhra' }, { u: 'urob', co: 'stranka:vyhra:vyplnit' }];
@@ -46,5 +46,10 @@ describe('nová scéna čaká na dieťa', () => {
     const t = telefon('vyhra'); t.oci.mysli = true; t.urob({ u: 'otvor', vlakno: 'vyhra' }); t.cas(200000); expect(t.prislo).toEqual([]); t.oci.mysli = false; t.cas(12000); expect(t.prislo.map(p => p.id).slice(0, 2)).toEqual(['pointa', 'pointa-2']);
   });
   it('ale kto práve odpovedá, ten odpovie', () => { const t = telefon('vyhra'); t.oci.mysli = true; t.urob({ u: 'ukaz', sprava: 'vyhra', komu: 'ela' }); t.cas(12000); expect(t.prislo.length).toBeGreaterThan(0); expect(t.prislo.every(p => p.vlakno === 'ela')).toBe(true); });
+  /* a list that changes under a finger swallows the tap */
+  it('kým je prst dole, nepristane nič, ani odpoveď, a potom hneď', () => {
+    const t = telefon('vyhra'); t.urob({ u: 'ukaz', sprava: 'vyhra', komu: 'ela' }); t.d.prst(true); t.cas(3900); expect(t.prislo).toEqual([]); t.d.prst(false); t.cas(120); expect(t.prislo).toEqual([]); t.cas(3000); expect(t.prislo.length).toBeGreaterThan(0);
+  });
+  it('prst, ktorý nikto nevidel zdvihnúť, deň nezastaví', () => { const t = telefon('vyhra'); t.d.prst(true); t.cas(12000); expect(t.prislo.length).toBeGreaterThan(0); });
   it('dieťa, ktoré stále niečo robí, nikto neruší', () => { const t = telefon('rezen-2', PRED); for (let i = 0; i < 20; i++) { t.urob({ u: 'otvor', vlakno: i % 2 ? 'kubo' : '8b' }); t.cas(3000); } expect(t.prislo).toEqual([]); });
 });

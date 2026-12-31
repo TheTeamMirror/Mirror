@@ -157,7 +157,7 @@ Súbor neposielajte žiakom do telefónov v správe. Najmä na iPhone sa nemusí
 
 **Žiak potrebuje** telefón, tablet alebo počítač s Chromom, Edgeom, Firefoxom alebo Safari a displej široký aspoň 360 bodov.
 
-**Sieť:** prvé otvorenie priečinka stiahne asi 200 kB, ak server súbory komprimuje, inak asi 400 kB. Toľko má aj `mirror.html`. Všetko príde v prvých sekundách, potom môže sieť aj vypadnúť.
+**Sieť:** prvé otvorenie priečinka stiahne asi 200 kB, ak server súbory komprimuje, inak asi 400 kB. Súbor `mirror.html` má asi 450 kB. Všetko príde v prvých sekundách, potom môže sieť aj vypadnúť.
 
 ## Nemám priečinok `dist`
 

@@ -28,13 +28,13 @@
 .os-dna::before{top:0;height:calc(var(--hore) + 5.4em);background:linear-gradient(var(--noc) calc(var(--hore) + .4em),transparent)}
 .os-dna::after{bottom:0;height:calc(var(--dole) + 3.4em);background:linear-gradient(transparent,var(--noc) 3.4em)}
 .os-stlp{position:absolute;left:50%;top:0;width:min(27em,calc(100% - 2.2em));will-change:transform}
-@media (min-width:761px){.os-dna{font-size:.86em}}
+@media (min-width:761px){.os-dna{font-size:max(17px,.86em)}}
 .os-lic,.os-rub{will-change:transform}
 /* the handle needs its place only beside what stands right at the line */
 .os-lic,.os-rub.spojeny{padding-right:3.1em}
 .os-lic{margin-top:.68em}
 .os-lic.spojeny{margin-top:.12em}
-.os-lic small,.os-rub small{display:flex;gap:.7em;font-size:.72em;line-height:1.3;color:var(--bridlica-4);font-variant-numeric:tabular-nums}
+.os-lic small,.os-rub small{display:flex;gap:.7em;font-size:max(13px,.72em);line-height:1.3;color:var(--bridlica-4);font-variant-numeric:tabular-nums}
 .os-rub small{min-height:1.3em;white-space:nowrap}
 .os-slova{display:none;flex:0 100 auto;min-width:3em;overflow:hidden;text-overflow:ellipsis}
 .os-rub.prave .os-slova,.os-nic .os-slova,.os-pokoj .os-slova{display:block}
@@ -189,9 +189,9 @@
 .uzko .k-strana.p{padding-top:.95em;justify-content:flex-start}
 .uzko .k-strana h3{padding-bottom:.1em}
 .uzko .k-stlp{padding-bottom:0}
-@media (min-width:761px){.k-strana{font-size:.86em}.k-nes{font-size:max(20px,.66em)}}
+@media (min-width:761px){.k-strana{font-size:max(17px,.86em)}.k-nes{font-size:max(20px,.66em)}}
 .k-kus{padding-top:.42em}
-.k-kus small{display:flex;gap:.7em;font-size:.72em;line-height:1.3;color:var(--bridlica-4);font-variant-numeric:tabular-nums}
+.k-kus small{display:flex;gap:.7em;font-size:max(13px,.72em);line-height:1.3;color:var(--bridlica-4);font-variant-numeric:tabular-nums}
 .k-kus p{overflow-wrap:break-word;text-wrap:pretty}
 .k-kus:not(:has(small)){padding-top:.12em}
 .k-kus.spolu p{color:#A9D3B4;font-weight:600}

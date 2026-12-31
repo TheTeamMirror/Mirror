@@ -9,7 +9,7 @@ import { el, sadzba, sAdresou } from '../dom.ts';
 import { IK } from '../ikony.ts';
 import type { Scena, Vecer } from './vecer.ts';
 
-const NIC = 'Nechce nič. Len píše.', NIC_HLAS = 'Nechce nič. Len hovorí.', TAH = 1.7;
+const NIC = 'Nechce nič. Len píše.', NIC_HLAS = 'Nechce nič. Len hovorí.', NEOTOCENE = 'Večer. Nič ešte nie je otočené.', TAH = 1.7;
 const CIARY = Array.from({ length: N }, (_, i) => i).filter(i => i !== 24);       // which line of the surface an ordinary message becomes; 24 is the axis itself
 
 export function scenaOsi(v: Vecer): Scena {
@@ -32,7 +32,7 @@ export function scenaOsi(v: Vecer): Scena {
 
   const stlp = el('div.os-stlp', { 'aria-hidden': 'true' }, lice), dno = el('div.os-stlp.dno', { 'aria-hidden': 'true' }, ruby), odlesk = el('div.os-stlp.odlesk', { 'aria-hidden': 'true' }, lice.slice(-9).map(r => r.cloneNode(true)));
   const slovaNic = el('p', null, NIC), ktoNic = el('small', null, el('span'), el('span'), el('q.os-slova')), ticho = el('div.os-rub.os-nic', null, ktoNic, slovaNic), tichoMiesto = el('div.os-stlp', { 'aria-hidden': 'true' }, ticho);      // the one place where the ordinary ones speak
-  const vstup = el('input.os-vstup', { type: 'range', min: 0, max: n, step: 1, value: 0, 'aria-label': 'Os zrkadla. Šípka hore prechádza deň od večera k obedu.', 'aria-orientation': 'vertical' }), navod = el('span.os-navod', { 'aria-hidden': 'true' }, 'ťahaj hore'), ciara = el('div.os-ciara', null, vstup, el('span.drzadlo', { 'aria-hidden': 'true', svg: IK.os }), navod);
+  const vstup = el('input.os-vstup', { type: 'range', min: 0, max: n, step: 1, value: 0, 'aria-label': 'Os zrkadla. Šípka hore prechádza deň od večera k obedu.', 'aria-orientation': 'vertical', 'aria-valuetext': NEOTOCENE }), navod = el('span.os-navod', { 'aria-hidden': 'true' }, 'ťahaj hore'), ciara = el('div.os-ciara', null, vstup, el('span.drzadlo', { 'aria-hidden': 'true', svg: IK.os }), navod);
   const e = el('div.os-dna', null, el('h2.len-citac', { tabindex: -1 }, 'Tvoj deň v zrkadle'), stlp, dno, tichoMiesto, odlesk, ciara, zoznam);
 
   let H = 1, Y = 1, y = 0, rych = 0, ciel: number | null = null, i3 = (): void => {}, naklon = 0, bezi = false, tah: { y: number; t: number; spolu: number } | null = null, prvy = n, kolecko = 0, posledny = 0, stopDema: (() => void) | null = null, dotknute = false, zrusene = false;
@@ -71,7 +71,7 @@ export function scenaOsi(v: Vecer): Scena {
   /* the day played backwards on its own strings */
   let vlnene = 0;
   function zaznej(i: number): void { const t = performance.now(), r = data[i]; if (t - posledny < (r.druh === 'hrozba' ? 0 : 58)) return; posledny = t; zv.brnkni(h.osoba(r.od).ton, r.druh === 'hrozba' ? .62 : .32, r.druh === 'hrozba' ? .5 : 1); if (r.druh === 'hrozba' && t - vlnene > 420) { vlnene = t; p.dopad(innerWidth / 2, lezi(), .02); } }      // the prize is four rows long: one low wave for all of them, so that it stays between the words
-  function povedz(): void { const r = data[prvy], t = r ? `${naHodiny(r.o)}, ${kto(r)}: ${napis(r)}${nic(prvy) && nic(prvy + 1) ? '' : povie(r)}` : 'Večer. Nič ešte nie je otočené.'; vstup.setAttribute('aria-valuetext', t); }
+  function povedz(): void { const r = data[prvy], t = r ? `${naHodiny(r.o)}, ${kto(r)}: ${napis(r)}${nic(prvy) && nic(prvy + 1) ? '' : povie(r)}` : NEOTOCENE; vstup.setAttribute('aria-valuetext', t); }
 
   /* everything that moves the axis ends here */
   function posun(d: number, dt: number): void {

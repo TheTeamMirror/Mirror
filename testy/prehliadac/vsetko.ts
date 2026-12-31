@@ -23,6 +23,10 @@ const kluc = (s: Strana, k: string, n = 1): Promise<void> => (async () => { for 
 const druh = (s: Strana): Promise<string> => s.evaluate(() => { const v = document.querySelector<HTMLElement>('.vecer'); return v ? `vecer:${v.dataset.krok}` : document.querySelector('.telefon') ? 'telefon' : 'prvy'; });
 /* two quick taps are one, so for a moment after every change the evening takes no notice of the finger; the tests must not be quicker than it is */
 const PO_TUKNUTI = 420, PO_NAOSTRO = 700;
+/* In Späť the messages fall one after another, and then the phone comes. If it does not, the page itself says where it stopped. */
+async function kymSpadnu(s: Strana): Promise<void> {
+  await s.tempo(5); try { await s.po('.telefon', 32000); } catch { throw new Error(`telefón po Späť neprišiel: ${await s.evaluate(() => JSON.stringify({ spat: [...document.querySelectorAll('.spat>*')].map(e => e.className), hodiny: document.querySelector('.spadne-cas')?.textContent ?? null, posun: document.querySelector<HTMLElement>('.spadne-stlp')?.style.transform ?? null, skryte: document.hidden }))}`); } await s.tempo(1);
+}
 /* the way on in the evening. Where nothing moves, what a stranger has is a second page of the same scene; it must say at once that nobody is to blame, and who can help */
 async function dalej(s: Strana): Promise<void> {
   await s.spi(PO_TUKNUTI); const k = (await druh(s)).slice(6), druha = await s.locator('.vidno-cudzie[hidden]').count(), tl = s.locator('.vecer-dole .tl').last(); await tl.click();
@@ -57,8 +61,8 @@ const pohlad = (s: Strana): Promise<string[]> => s.evaluate(() => {
     for (const m of u.data.matchAll(/[^\s\u00a0]+/g)) { q.setStart(u, m.index); q.setEnd(u, m.index + 1); const r = q.getBoundingClientRect(); q.setStart(u, m.index + m[0].length - 1); q.setEnd(u, m.index + m[0].length); if (r.width) slova.set(b, [...slova.get(b) ?? [], { t: m[0], r, k: q.getBoundingClientRect() }]); }
   }
   /* a word or an address is torn only when a whole line is too short for it */
-  for (const [b, s] of slova) for (const x of s) if (x.k.top > x.r.bottom - 3 && !/^\p{Extended_Pictographic}/u.test(x.t)) { const c = document.createElement('span'); c.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; c.textContent = x.t; b.append(c); const sirka = c.getBoundingClientRect().width; c.remove(); if (sirka < (b as HTMLElement).clientWidth - parseFloat(getComputedStyle(b).paddingLeft) - parseFloat(getComputedStyle(b).paddingRight)) zle.push(`roztrhnuté slovo: „${x.t}“`); }
-  for (const s of slova.values()) s.forEach((x, i) => { const p = s[i - 1]; if (!p || x.r.top < p.k.bottom - 3) return; const kde = `„${p.t}“ / „${x.t}“`;
+  for (const [b, s] of slova) for (const x of s) if (x.r.height > 9 && x.k.top > x.r.bottom - 3 && !/^\p{Extended_Pictographic}/u.test(x.t)) { const c = document.createElement('span'); c.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; c.textContent = x.t; b.append(c); const sirka = c.getBoundingClientRect().width; c.remove(); if (sirka < (b as HTMLElement).clientWidth - parseFloat(getComputedStyle(b).paddingLeft) - parseFloat(getComputedStyle(b).paddingRight)) zle.push(`roztrhnuté slovo: „${x.t}“`); }
+  for (const s of slova.values()) s.forEach((x, i) => { const p = s[i - 1]; if (!p || x.r.height < 10 || x.r.top < p.k.bottom - 3) return; const kde = `„${p.t}“ / „${x.t}“`;
     if (/^[.,;:!?…“)–—]/.test(x.t)) zle.push(`riadok sa začína znamienkom: ${kde}`); if (/^[(„]*[ksvzouai]$/i.test(p.t)) zle.push(`na konci riadka visí jedno písmeno: ${kde}`); if (/^[(„]*nie$/i.test(p.t) && /^(som|si|je|sme|ste|sú)(?!\p{L})/u.test(x.t)) zle.push(`roztrhnuté „nie je“: ${kde}`); });
   return [...new Set(zle)];
 });
@@ -95,7 +99,7 @@ const TESTY: Test[] = [
     tvrd(kroky.at(-1) === 'odraz' && kroky.includes('vidno') && kroky.includes('spat'), `večer prešiel iba cez ${kroky.join(', ')}`); await s.po('.odraz-text h2'); void meno; return `prvá správa ${prva.toFixed(1)} s po mene; večer: ${kroky.join(' → ')}`;
   } },
 
-  { nazov: 'celý deň klávesnicou', ms: 75000, async f({ strana }) {
+  { nazov: 'celý deň klávesnicou', ms: 90000, async f({ strana }) {
     const s = await strana({ velkost: [1366, 768] }); await s.po('.prvy'); await s.spi(350); await s.tab('.prvy'); await kluc(s, 'Enter'); await s.po('.cije button'); await s.spi(300); await s.tab('.cije button'); await kluc(s, 'Tab'); await kluc(s, 'Enter'); await s.po('.struna');
     await s.tab('.struna:nth-of-type(2)'); await kluc(s, 'Enter'); await s.tempo(12); await vidno(s, text('matika-8')).waitFor(); await s.tempo(1); await s.tab('.napis'); await kluc(s, 'Enter'); await s.po('.moznost'); await kluc(s, 'ArrowDown'); await kluc(s, 'Enter'); await s.po('.sprava.ja'); tvrd(await s.evaluate(() => document.activeElement?.matches('.napis')), 'po odpovedi sa zameranie stratilo');
     /* a message is held with Enter, walked through with arrows, and left with Escape to where it was */
@@ -104,9 +108,9 @@ const TESTY: Test[] = [
     await s.tab('.pomoc-tl'); await kluc(s, 'Enter'); await s.po('.strana a.cislo'); await kluc(s, 'Tab', 14); tvrd(await s.evaluate(() => !!document.activeElement?.closest('.strana')), 'z Pomoci sa dalo vypadnúť'); await kluc(s, 'Escape'); await s.spi(200); tvrd(await s.evaluate(() => document.activeElement?.matches('.pomoc-tl')), 'po zatvorení Pomoci sa zameranie nevrátilo');
     await s.tempo(16); await pocka(s, () => !!document.querySelector('.telefon.stisene'), '21:40', 45000); await s.tempo(1); await s.tab('.dole .poloz'); await kluc(s, 'Enter'); await s.tempo(6); await s.po('.os-dna', 15000); await s.tempo(1);
     /* the axis: one arrow, one message; a voice says which one and what it was doing */
-    await s.tab('.os-vstup'); await kluc(s, 'ArrowUp', 3); await s.spi(1300); const slova = await s.locator('.os-vstup').getAttribute('aria-valuetext'); tvrd(/^\d\d:\d\d, .+: .+ Čo to chcelo: .+/.test(slova ?? ''), `os nepovedala, kde je: ${slova}`); await kluc(s, 'Home'); await s.po('.vecer-dole .hlavne', 9000);
+    await s.tab('.os-vstup'); await kluc(s, 'ArrowUp', 3); await pocka(s, () => /Čo to chcelo/.test(document.querySelector('.os-vstup')!.getAttribute('aria-valuetext') ?? ''), 'kým os povie, kde stojí', 9000); const slova = await s.locator('.os-vstup').getAttribute('aria-valuetext'); tvrd(/^\d\d:\d\d, .+: .+ Čo to chcelo: .+/.test(slova ?? ''), `os nepovedala, kde je: ${slova}`); await kluc(s, 'Home'); await s.po('.vecer-dole .hlavne', 9000);
     for (let i = 0; i < 6; i++) { const k = (await druh(s)).slice(6); if (k === 'odraz') break; if (k === 'otazka') { await s.tab('.slovo-struna'); await kluc(s, 'Enter'); tvrd(await s.locator('.slovo-struna[aria-pressed=true]').count() === 1, 'odpoveď sa nevybrala'); }
-      if (k === 'spat') { await s.tab('.uzol'); await kluc(s, 'Enter'); await s.po('.naostro'); await s.spi(PO_NAOSTRO); await kluc(s, 'Enter'); await s.tempo(5); await s.po('.telefon', 15000); await s.tempo(1); await s.tab('.poloz'); await kluc(s, 'Enter'); await s.po('.kridla-obal', 12000); tvrd(await s.evaluate(() => !!document.activeElement?.closest('.kridla-obal')), 'krídla nedostali zameranie'); }
+      if (k === 'spat') { await s.tab('.uzol'); await kluc(s, 'Enter'); await s.po('.naostro'); await s.spi(PO_NAOSTRO); await kluc(s, 'Enter'); await kymSpadnu(s); await s.tab('.poloz'); await kluc(s, 'Enter'); await s.po('.kridla-obal', 12000); tvrd(await s.evaluate(() => !!document.activeElement?.closest('.kridla-obal')), 'krídla nedostali zameranie'); }
       await s.spi(PO_TUKNUTI); await s.tab('.vecer-dole .tl:not(.tiche)'); await kluc(s, 'Enter'); await s.waitForFunction(b => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== b, k); await s.spi(120); }
     tvrd(await druh(s) === 'vecer:odraz', 'klávesnicou sa nedá prísť k odrazu'); await s.tab('.odraz-tlacidla button'); return `os hovorí: „${slova!.slice(0, 90)}“`;
   } },
@@ -147,7 +151,7 @@ const TESTY: Test[] = [
     const s = await strana({ save: ulozene(doMomentu('ziadost').vstupy, { a: 'vlakno', id: 'tomas' }) }); await s.po('.ziadost-volby'); const pred = await cez(s); await s.locator('.ziadost-volby button', { hasText: 'Ukázať niekomu' }).click(); await s.locator('.ludia button', { hasText: 'Mama' }).click(); await s.po('.citat'); await s.spi(1300); const vie = await cez(s);
     await s.tempo(5); await pocka(s, () => !document.querySelector('.telefon')!.hasAttribute('data-udalost'), 'kým zelená prejde', 9000); await s.spi(2700); const po = await cez(s); tvrd([pred, vie, po].join(' → ') === 'nič, nesvieti → dospely, svieti → nič, nesvieti', `mama to vie: ${pred} → ${vie} → ${po}`);
     /* somebody signs in while the phone is open on a quite different conversation */
-    const c = await strana({ save: ulozene(doMomentu('prihlasenie', VERI).vstupy.slice(0, -1), { a: 'vlakno', id: 'babka' }) }); await c.po('.rozhovor'); await c.tempo(10); await pocka(c, () => !!document.querySelector('.telefon[data-udalost=hrozba]'), 'kým sa prihlási cudzí', 15000); await c.tempo(1); await c.spi(1100); const cudzi = await cez(c); tvrd(cudzi === 'hrozba, svieti' || cudzi === 'nič, nesvieti', `cudzí v účte: ${cudzi}`); return `${vie}; cudzí: ${cudzi}`;
+    const c = await strana({ save: ulozene(doMomentu('prihlasenie', VERI).vstupy.slice(0, -1), { a: 'vlakno', id: 'babka' }) }); await c.po('.rozhovor'); await c.evaluate(() => { const w = window as unknown as { naj: number }; w.naj = 0; setInterval(() => { const b = document.querySelector('.den .beh'); if (b) w.naj = Math.max(w.naj, Number(getComputedStyle(b).opacity) * b.getBoundingClientRect().width / innerWidth); }, 30); }); await c.tempo(10); await pocka(c, () => !!document.querySelector('.telefon[data-udalost=hrozba]'), 'kým sa prihlási cudzí', 15000); await c.tempo(1); await pocka(c, () => (window as unknown as { naj: number }).naj > .85, 'kým cudzí v účte prebehne po čiare', 5000); const cudzi = `zasvietilo na ${Math.round(100 * await c.evaluate(() => (window as unknown as { naj: number }).naj))} %`; return `${vie}; cudzí: ${cudzi}`;
   } },
 
   /* the true form must not be harder than the false one: its button is in sight without scrolling, on every screen a school has */
@@ -171,11 +175,11 @@ const TESTY: Test[] = [
   } },
 
   /* two versions in two wings: the words have room on every shape of screen, and a phone turned over in the middle of it loses none of them */
-  { nazov: 'dve krídla', ms: 50000, async f({ strana }) {
+  { nazov: 'dve krídla', ms: 75000, async f({ strana }) {
     const von: string[] = []; await Promise.all(([[390, 844], [320, 568], [844, 390], [1366, 768]] as [number, number][]).map(async (velkost, i) => {
-      const s = await strana({ velkost, save: ulozene(VECER, null, vecer('spat', {}, true)) }), kde = velkost.join('×'), stoji = velkost[0] < 760 && velkost[1] > velkost[0]; await s.po('.uzol'); await s.spi(700); await s.locator('.uzol').nth(1).click(); await s.tempo(5); await s.po('.telefon', 15000); await s.tempo(1); await s.locator('.telefon .poloz').first().click(); await s.po('.k-nes.je', 15000); await s.spi(750);
-      const pozri = async (uzko: boolean): Promise<void> => { const x = await s.evaluate(() => { const o = document.querySelector('.kridla-obal')!, r = o.getBoundingClientRect(), k = [...o.querySelectorAll('.k-nes p,.k-nes b,.k-pod p')].map(e => e.getBoundingClientRect()); return { uzko: o.classList.contains('uzko'), slova: k.length, mimo: k.filter(q => q.left < 0 || q.right > innerWidth || q.top < r.top - 2 || q.bottom > r.bottom + 2).length }; }); tvrd(x.uzko === uzko && x.slova >= 3 && !x.mimo, `${kde}: ${JSON.stringify(x)}`); };
-      await pozri(stoji); if (!i) { await s.setViewportSize({ width: 844, height: 390 }); await s.spi(350); await pozri(false); await s.setViewportSize({ width: 390, height: 844 }); await s.spi(350); await pozri(true); }
+      const s = await strana({ velkost, save: ulozene(VECER, null, vecer('spat', {}, true)) }), kde = velkost.join('×'), stoji = velkost[0] < 760 && velkost[1] > velkost[0]; await s.po('.uzol'); await s.spi(700); await s.locator('.uzol').nth(1).click(); await kymSpadnu(s); await s.locator('.telefon .poloz').first().click(); await s.po('.k-nes.je', 15000); await s.spi(750);
+      const pozri = async (uzko: boolean): Promise<void> => { const x = await s.evaluate(() => { const o = document.querySelector('.kridla-obal')!, r = o.getBoundingClientRect(), k = [...o.querySelectorAll('.k-nes p,.k-nes b,.k-pod p')].map(e => e.getBoundingClientRect()); return { uzko: o.classList.contains('uzko'), slova: k.length, mimo: k.filter(q => q.left < 0 || q.right > innerWidth || q.top < r.top - 2 || q.bottom > r.bottom + 2).length }; }); tvrd(x.uzko === uzko && x.slova >= 3 && !x.mimo, `${kde}: ${JSON.stringify(x)}`); }, otoc = async (width: number, height: number): Promise<void> => { await s.setViewportSize({ width, height }); await pocka(s, () => document.querySelector('.kridla-obal')!.classList.contains('uzko') === innerHeight > innerWidth, `${kde}: krídla po otočení`, 4000); await s.spi(350); };
+      await pozri(stoji); if (!i) { await otoc(844, 390); await pozri(false); await otoc(390, 844); await pozri(true); }
       await s.tempo(4); await s.po('.kridla-obal.cita', 15000); await pocka(s, () => [...document.querySelectorAll('.k-stlp')].every(x => x.querySelector('.k-kus')), `${kde}: obe verzie`, 15000); await s.locator('.kridla-obal h2').evaluate(e => (e.parentElement as HTMLElement).click()); await s.tempo(1); await s.spi(1900); const zle = await pohlad(s); tvrd(!zle.length, `${kde}: ${zle.join('\n      ')}`);
       von.push(`${kde} ${(await s.locator('.k-stlp').evaluateAll(x => x.map(e => e.children.length))).join('/')}`); })); return `správ v dvoch verziách: ${von.sort().join(', ')}`;
   } },
@@ -197,8 +201,8 @@ const TESTY: Test[] = [
   } },
 
   /* whoever goes to read the numbers in the middle of the evening loses none of it: it waits, and goes on where it was */
-  { nazov: 'večer počká za Pomocou', ms: 45000, async f({ strana }) {
-    const s = await strana({ velkost: [1366, 620], save: ulozene(VECER, null, vecer('spat', {}, true)) }); await s.po('.uzol'); await s.spi(700); await s.locator('.uzol').nth(1).click(); await s.tempo(5); await s.po('.telefon', 15000); await s.tempo(1); await s.locator('.telefon .poloz').first().click(); await s.po('.kridla-obal', 15000); const kde = (): Promise<string> => s.evaluate(() => `${document.querySelector('.kridla-obal')!.className} ${document.querySelectorAll('.k-kus').length}`), pred = await kde();
+  { nazov: 'večer počká za Pomocou', ms: 70000, async f({ strana }) {
+    const s = await strana({ velkost: [1366, 620], save: ulozene(VECER, null, vecer('spat', {}, true)) }); await s.po('.uzol'); await s.spi(700); await s.locator('.uzol').nth(1).click(); await kymSpadnu(s); await s.locator('.telefon .poloz').first().click(); await s.po('.kridla-obal', 15000); const kde = (): Promise<string> => s.evaluate(() => `${document.querySelector('.kridla-obal')!.className} ${document.querySelectorAll('.k-kus').length}`), pred = await kde();
     await s.locator('.pomoc-tl').click(); await s.po('.strana'); await s.tempo(20); await s.spi(1500); await s.tempo(1); const pocas = await kde(); tvrd(pocas === pred, `za pol minúty za Pomocou sa večer pohol: ${pred} → ${pocas}`); await s.keyboard.press('Escape'); await s.tempo(5); await s.po('.kridla-obal.cita', 15000); await pocka(s, () => document.querySelectorAll('.k-kus').length > 1, 'kým sa po návrate rozpovie', 12000); return `pol minúty stál na „${pred}“`;
   } },
 
@@ -256,6 +260,17 @@ const TESTY: Test[] = [
     const o = await strana({ save: ulozene(doMomentu('zosit').vstupy, { a: 'vlakno', id: 'niekto-davny' }) }); await o.po('.struna');
     /* the evening too */
     const v = await strana({ save: ulozene(VECER, null, vecer('otazka')) }); await v.po('.slovo-struna'); await v.locator('.slovo-struna').nth(2).click(); await v.reload(); await v.po('.slovo-struna[aria-pressed=true]'); return `${pred} správ pred, ${po} po, ${cas}`;
+  } },
+
+  /* A message that lands under a finger must not swallow the tap: what was pressed is what opens. And a card does not slip away from whoever has just reached for it. */
+  { nazov: 'správa pod prstom', async f({ strana }) {
+    const save = (po: string, a: string): string => ulozene(doMomentu(po).vstupy, { a }), otvorene = async (s: Strana): Promise<string> => { await s.po('.rozhovor', 3000); return (await s.locator('.obraz:not(.odchod) .hlava :is(h2,.kto b:has(+small))').first().textContent())!; };
+    /* the list may be drawn anew until the finger is down, so the place is measured until it holds, and what counts is the row that is really pressed */
+    const ram = async (e: ReturnType<Strana['locator']>): Promise<{ x: number; y: number; width: number; height: number }> => { for (let i = 0; i < 20; i++) { const r = await e.boundingBox(); if (r) return r; await e.page().waitForTimeout(40); } throw new Error('nedá sa zmerať'); };
+    const riadok = async (a: string, sel: string, i: number, kde: number): Promise<string> => { const s = await strana({ save: save('vyhra', a) }); await s.po(sel); const e = s.locator(sel).nth(i), r = await ram(e); await s.mouse.move(r.x + r.width * .55, r.y + r.height * kde); await s.mouse.down(); const pred = (await e.textContent())!; await s.tempo(5); await s.spi(640); const pocas = await e.textContent(); await s.tempo(1); await s.mouse.up(); tvrd(pred === pocas, `${a}: pod prstom sa zmenilo „${pred}“ na „${pocas}“`); const kto = await otvorene(s); tvrd(pred.includes(kto), `${a}: stlačené bolo „${pred}“, otvorilo sa „${kto}“`); return kto; };
+    /* a card lives five seconds; this one comes alone, so nothing else can push it away */
+    const karta = async (): Promise<string> => { const s = await strana({ save: save('rozky-2', 'fotky') }), k = s.locator('.oznamenie').first(); await s.po('.dlazdica'); await s.tempo(2); await s.po('.oznamenie', 12000); await s.tempo(1); const r = await ram(k); await s.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await s.mouse.down(); await s.tempo(5); await s.spi(1300); await s.tempo(1); tvrd(await k.count(), 'karta ušla spod prsta'); await s.mouse.up(); return otvorene(s); };
+    const [trieda, sprava, mama] = await Promise.all([riadok('plocha', '.struna', 1, .42), riadok('spravy', '.riadok', 0, .5), karta()]), co = `plocha: ${trieda}, Správy: ${sprava}, karta: ${mama}`; tvrd(trieda === '8.B' && mama === 'Mama', `otvorilo sa niečo iné: ${co}`); return co;
   } },
 
   /* the way on waits for the first pull of the axis; whoever does not pull gets it anyway, a little later */

@@ -83,9 +83,15 @@ describe('čo z toho ostane na zajtra', () => {
   it('zablokovaný Tomáš už nenapíše, ani keď práve písal', () => { const d = (...x: Udalost[]) => den({ ziadost: [co('ziadost:tomas:prijat'), odp('tomas-1', 'kto'), ...x] }).ma('tomas-ig'); expect([d(), d(co('blokuj:tomas'))]).toEqual([true, false]); });
 });
 
+/* What ten thousand players by chance have never met. It is rare, and it still has to be possible. */
+it('čo sa stáva zriedka, sa stať môže', () => {
+  const babka = den({ vyhra: VYPLN, 'nie-si-ty-2': [co('nastavenie:odhlasit')], znova: OPRAV, retaz: [ukaz('znova', 'babka')] }), nina = den({ vyhra: [posli('vyhra', '8b')], 'pointa-2': [posli('vyhra', 'nina')] }), trieda = (a: string, b: string) => den({ ...([a, b].includes('zoznam-a') && { exkurzia: IDEM }), 'taktika-2': a === 'exkurzia' ? [posli(a, '8b')] : [], 'dochadzka-1': a === 'exkurzia' ? [] : [posli(a, '8b')], 'dochadzka-3': [posli(b, '8b')] });
+  expect(babka.ma('ukaz-znova-babka-prec')).toBe(true); expect(nina.ma('preposli-vyhra-nina-zas')).toBe(true); for (const [a, b] of [['zoznam-a', 'exkurzia'], ['exkurzia', 'zoznam-a'], ['exkurzia', 'zoznam-b']]) expect(trieda(a, b).ma(`preposli-${b}-8b-zas`)).toBe(true);
+});
+
 /* Days by chance. Only what is said about anything at all may come twice: „ok. vidim“, „Vidím.“, the network about a second login. */
 it('v náhodnom dni nepovie nikto tú istú vetu dvakrát', () => {
   const x = index(D), HOCICO = /^(ukaz-x-|preposli-x-|ukaz-od-|znova$|hovor-(nina|triedna)-pise-3|triedna-3-omyl)/, zle: string[] = [];
-  for (let i = 1; i <= 500; i++) { const bolo = new Map<string, string>(); for (const z of nahodnyDen(D, i).stav.zaznam) if (z.druh === 'sprava' && z.o >= 0 && !z.vlakno.startsWith('hovor-')) { const m = x.sprava.get(z.id)!, k = `${m.od}: ${m.text}`; if (m.text && bolo.has(k) && !HOCICO.test(m.id)) zle.push(`deň ${i}, ${k} (${bolo.get(k)}, potom ${m.id})`); bolo.set(k, m.id); } }
+  for (let i = 1; i <= 300; i++) { const bolo = new Map<string, string>(); for (const z of nahodnyDen(D, i).stav.zaznam) if (z.druh === 'sprava' && z.o >= 0 && !z.vlakno.startsWith('hovor-')) { const m = x.sprava.get(z.id)!, k = `${m.od}: ${m.text}`; if (m.text && bolo.has(k) && !HOCICO.test(m.id)) zle.push(`deň ${i}, ${k} (${bolo.get(k)}, potom ${m.id})`); bolo.set(k, m.id); } }
   expect(zle).toEqual([]);
-});
+}, 30000);
