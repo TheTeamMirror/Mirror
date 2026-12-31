@@ -78,7 +78,7 @@ class Krok {
       else if ('stopa' in u) { if (!this.s.stopy.includes(u.stopa)) { this.s.stopy.push(u.stopa); this.deje.push({ d: 'stopa', stopa: u.stopa }); } }
       else if ('napatie' in u) { this.s.napatie = u.napatie; this.deje.push({ d: 'napatie', k: u.napatie }); }
       else if ('naplanuj' in u) { const o = kedy(u.o, this.s.cas); this.zarad({ id: u.naplanuj, o, druh: 'sprava', ...(this.cin && o <= this.s.cas ? { prv: 1 as const } : {}) }); }
-      else if ('zavri' in u) delete this.s.uzly[u.zavri];
+      else if ('zavri' in u) { if (!u.iba || this.s.uzly[u.zavri] === u.iba) delete this.s.uzly[u.zavri]; }
       else { const n = this.x.uzol.get(u.uzol)!; if (plati(n.ak, this.s)) this.otvorUzol(n); }
     }
   }

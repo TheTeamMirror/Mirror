@@ -117,7 +117,7 @@ export const MALY: Den = zmraz<Den>({
     { id: 'pochvala', od: 'Mama', adresa: 'mama@posta.nanecisto', o: '08:00', predmet: 'Dobre', text: ['Teším sa, že mi to ukazuješ.'], ak: { fakt: 'dospely' } },
   ],
   vecer: {
-    spolu: ['Odvtedy ste na to dvaja.', 'Odvtedy ste na to traja.', 'Odvtedy ste na to štyria.'], vazne: ['zlava', '@tomas'],
+    spolu: ['Odvtedy ste na to dvaja.', 'Odvtedy ste na to traja.', 'Odvtedy ste na to štyria.'], vazne: { zlava: 'zlava', '@tomas': 'tomas' },
     ukazane: { mama: 'mame', kubo: 'Kubovi', ela: 'Ele', partia: 'do Partie' },
     ciny: { 'odkaz:zlava': 'Stránka je otvorená.', 'stranka:zlava:vyplnit': 'Telefón vyplnil meno.', 'nula:zlava': [{ ak: { fakt: 'udaje' }, t: 'Odpočet došiel na nulu.' }, { t: 'Odpočet došiel na nulu. Nestalo sa nič.' }] },
     pomenovanie: { ak: { prislo: 'zlava' }, pred: 'Koláč nebol. Meno áno.', text: 'podvod' },

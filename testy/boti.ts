@@ -3,6 +3,7 @@ import { PONDELOK as D } from '../pribeh/pondelok.ts';
 import { plati } from '../jadro/podmienky.ts';
 import type { Stav, Udalost } from '../jadro/typy.ts';
 import { nahodnyDen, povaha, prichodzie } from './bot.ts';
+import { bolo, vedeny, ZRIEDKA } from './vedeny.ts';
 
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
@@ -33,9 +34,10 @@ console.log(`${N} náhodných dní, ${chyb} chýb, ${((performance.now() - t0) /
 if (process.argv.includes('--caste')) for (const [id, n] of [...doslo].filter(([id, n]) => n > .4 * N && D.spravy.some(s => s.id === id)).sort((a, b) => D.spravy.findIndex(s => s.id === a[0]) - D.spravy.findIndex(s => s.id === b[0]))) { const m = D.spravy.find(s => s.id === id)!; console.log(String(Math.round(100 * n / N)).padStart(4), m.o ?? '     ', id.padEnd(24), `${m.od}@${m.vlakno}`.padEnd(18), m.text.replaceAll('\n', ' ').slice(0, 110), m.robi || m.casti ? '●' : ''); }
 console.log(`prichádzajúce správy (min · 5 % · medián · 95 % · max): ${pas(samy)}   spolu s vyžiadanými: ${pas(spolu)}`);
 console.log(`z nich nič nechce: ${pas(nic, x => `${Math.round(x * 100)} %`)}`);
-const nikdy = D.spravy.filter(s => !doslo.has(s.id) && !['pise', 'koniec'].includes(s.typ ?? '')), nikdyO = D.uzly.flatMap(u => u.odpovede.filter(o => !o.vyber).map(o => `${u.id}/${o.id}`)).filter(o => !odpovede.has(o));
-if (nikdy.length) console.log(`nikdy neprišlo (${nikdy.length}): ${nikdy.map(s => s.id).join(', ')}`);
-if (nikdyO.length) console.log(`nikdy sa nepovedalo (${nikdyO.length}): ${nikdyO.join(', ')}`);
+/* what is too rare for chance is reached by a day put together by hand, or nobody ever will see it */
+const nestretla = [...D.spravy.filter(s => !doslo.has(s.id) && !['pise', 'koniec'].includes(s.typ ?? '')).map(s => s.id), ...D.uzly.flatMap(u => u.odpovede.filter(o => !o.vyber).map(o => `${u.id}/${o.id}`)).filter(o => !odpovede.has(o))], nikdy = nestretla.filter(id => !ZRIEDKA[id] || !bolo(vedeny(ZRIEDKA[id]), id)), vedene = nestretla.filter(id => !nikdy.includes(id));
+if (vedene.length) console.log(`náhoda nestretla, vedený deň áno (${vedene.length}): ${vedene.join(', ')}`);
+if (nikdy.length) console.log(`✗ nestretol to nikto (${nikdy.length}): ${nikdy.join(', ')}`);
 
 /* ── three characters ── */
 const prva = (_: Stav, uz: string, od: string): Udalost => ({ u: 'odpoved', uzol: uz, odpoved: od, za: 3 }), urob = (co: string): Udalost => ({ u: 'urob', co });
@@ -55,4 +57,4 @@ const stopy = (s: Stav): { zle: string[]; dobre: string[]; vidno: number; ticho:
 const vysledky = ([['verí všetkému', VERI], ['neverí ničomu', NEVERI], ['pýta sa a overuje', PYTA]] as const).map(([n, c]) => { const v = povaha(D, c), k = stopy(v.stav), p = prichodzie(D, v.stav); console.log(`${n}: zárezy ${k.zle.length} (${k.zle.join(', ') || 'žiadne'}), vidno ${k.vidno} vecí, správ ${p.samy}`); return k; });
 const horsie = vysledky[0].zle.length > vysledky[2].zle.length && vysledky[1].zle.length > vysledky[2].zle.length;
 console.log(horsie ? 'obaja prví majú viditeľne horší deň než ten, kto sa pýta' : '✗ povahy sa nelíšia tak, ako majú');
-process.exit(chyb || nikdy.length || nikdyO.length || !horsie ? 1 : 0);
+process.exit(chyb || nikdy.length || !horsie ? 1 : 0);

@@ -109,6 +109,9 @@ describe('čo sa dá povedať', () => {
     r.rob(urob('fotka:drobky:partia')); expect(r.s.zaznam.at(-1)).toMatchObject({ druh: 'fotka', id: 'drobky', vlakno: 'partia', od: 'ja' });
     expect(r.s.stopy).toEqual(['fotka']); expect(r.s.uzly).toEqual({}); expect(dovolene(MALY, r.s, 'fotka:drobky:partia')).toBe(false);
   });
+  test('zavrieť sa dá aj len jedna otázka; ak vo vlákne visí iná, ostane', () => {
+    for (const [iba, ostane] of [['chut', {}], ['lyzica', { partia: 'chut' }]] as const) { const d = inak(q => { q.pravidla.push({ na: 'ukaz:kolac-2:ela', ucinky: [{ zavri: 'partia', iba }] }); }), s = new Ruka(d).az('kolac-2').s; expect(s.uzly).toEqual({ partia: 'chut' }); expect(krok(d, s, ukaz('kolac-2', 'ela')).stav.uzly).toEqual(ostane); }
+  });
   test('začať môže aj dieťa: každú vetu raz, poslednú dookola; čo je nové, má prednosť', () => {
     const r = new Ruka(), je = (): string | undefined => uzolVlakna(MALY, r.s, 'ela')?.id;
     expect(je()).toBe('ela-1'); r.rob(odpoved('ela-1', 'robis')); expect(je()).toBe('ela-stale');

@@ -54,7 +54,7 @@ export class Ram {
     this.otvor('Simulácia', true, el('div.stlpce', null, el('div', null, el('p.vrch', null, 'Tento telefón nie je skutočný. Ľudia v ňom sú vymyslení, aj škola, správy a stránky.'),
       el('p', null, 'Ak sa niekto alebo niečo volá rovnako, je to náhoda. Firma Apple nemá s Mirrorom nič spoločné.'),
       el('p', null, 'Adresy z príbehu nepíš do skutočného prehliadača. Môžu patriť hocikomu.'),
-      el('p', null, 'Nič, čo v ňom spravíš, sa nikomu nepošle. Mirror nechce tvoje meno, vek ani účet a nič neposiela na internet.'),
+      el('p', null, 'Nič, čo spravíš v príbehu, sa nikomu nepošle. Mirror nechce tvoje meno, vek ani účet a nič neposiela na internet.'),
       el('p', null, 'Je to prvá verzia. S deťmi v škole ju zatiaľ nikto nevyskúšal.'), KTO.meno ? el('p', null, `Kto za tým stojí: ${KTO.meno}`, KTO.kontakt ? `, ${KTO.kontakt}` : '') : null),
       el('div', null, el('h2', null, 'Čo o tebe Mirror vie'),
       s ? el('p', null, `Meno na telefóne: ${meno ?? 'žiadne'}. Dnešný deň má zatiaľ ${kroky} ${slovo}. Pri odpovediach je aj to, koľko sekúnd trvali.`) : el('p', null, 'Nič. V tomto prehliadači nie je uložené vôbec nič.'),

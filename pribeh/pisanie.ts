@@ -45,11 +45,11 @@ export class Pisar {
     this.pravidla.push({ na: vzor, ...(kde.ak && { ak: kde.ak }), ...(kde.raz && { raz: true }), ucinky });
   }
   /* somebody is shown a message; an adult who was told is an event of its own */
-  ukaz(sprava: string, komu: Kto, vety: Veta[], kde: Kde = {}): void { this.ked(`ukaz:${sprava}:${komu}`, { ...kde, u: [...(kde.u ?? []), ...(DOSPELI.has(komu) && VAZNE.has(sprava) ? [...VIE_TO, napatie(0)] : [])] }, vety); }
+  ukaz(sprava: string, komu: Kto, vety: Veta[], kde: Kde = {}): void { this.ked(`ukaz:${sprava}:${komu}`, { ...kde, u: [...(kde.u ?? []), ...(DOSPELI.has(komu) && sprava in VAZNE ? [...VIE_TO, napatie(0)] : [])] }, vety); }
   davno(vlakno: string, kedy: string, vety: [Kto | 'ja', string, string][]): void {
     vety.forEach(([od, o, text], i) => this.predtym.push({ id: `predtym-${vlakno}-${i + 1}`, od, vlakno, text, o, kedy }));
   }
 }
 /* the messages of the week that nobody should have to carry without somebody else knowing */
-export const VAZNE = new Set(['vyhra', 'prihlasenie', 'znova', 'mina-vyhra', 'ziadost', '@tomas']);
+export const VAZNE: Record<string, string> = { vyhra: 'vyhra', prihlasenie: 'ucet', znova: 'ucet', 'preco-mi': 'ucet', 'preco-mi-vie': 'ucet', 'aj-mne': 'ucet', 'mina-vyhra': 'mina', ziadost: 'tomas', '@tomas': 'tomas' };
 const DOSPELI = new Set(['mama', 'triedna', 'trenerka', 'babka']);

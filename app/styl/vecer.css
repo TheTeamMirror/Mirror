@@ -139,6 +139,9 @@
 .uzol .meno small{color:var(--bridlica-4);font-size:.8em;font-variant-numeric:tabular-nums}
 .uzol:is(:hover,:focus-visible) .bod{border-color:var(--bridlica-2);background:rgba(226,232,240,.1)}
 .uzol.skusene .bod{border-color:rgba(202,213,226,.55)}
+/* on a phone the lines sweep over this side of the screen while they plait, so the names wait until they are past */
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){.uzol .meno{animation:meno-pride 1650ms both}}
+@keyframes meno-pride{0%,73%{opacity:0}}
 @media (min-width:761px),(orientation:landscape) and (max-height:480px){
   .vrkoc-obal{text-align:center}
   .vrkoc{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:center;width:min(100%,86em);margin:0 auto;padding-bottom:3em}

@@ -34,6 +34,22 @@ describe('slová v krídle', () => {
     for (let j = 1; j < M - 1; j++) for (let k = 1; k < cary.length; k++) { const a = (cary[k - 1] * M + j) * 4, b = (cary[k] * M + j) * 4; expect(Math.hypot(P[b], P[b + 1]), `stĺpec ${j}, čiara ${cary[k]}`).toBeGreaterThan(Math.hypot(P[a], P[a + 1])); }
   });
 });
+/* a narrow wing on three phones, measured in the app: the size of the window, the wing, where the words stand and how large they are */
+describe('slovo v úzkom krídle na telefóne', () => {
+  const P = new Float32Array(N * M * 4), cary = Array.from({ length: 32 }, (_, k) => k * 3), stupne = (r: number): number => { const q = Math.abs(r) % (2 * Math.PI); return Math.min(q, 2 * Math.PI - q) * 180 / Math.PI; };
+  const MOBILY = { '360×640': { S: 640, s: .551, sirka: .8743, x: .152, y: -.1647, a: .0873, b: .0518 }, '390×844': { S: 844, s: .4527, sirka: .8743, x: .1249, y: -.1353, a: .0662, b: .0393 }, '412×915': { S: 915, s: .4411, sirka: .8743, x: .1217, y: -.1318, a: .0617, b: .0362 } };
+  for (const [kde, q] of Object.entries(MOBILY)) for (const l of [1, .9]) it(`${kde}, krídlo otvorené na ${l * 100} %: čiary sa ohýbajú, nelámu sa, a slovo má okolo seba miesto`, () => {
+    Object.assign(J.kridla, { l, p: l, s: q.s, x: 0, y: 0, sirka: q.sirka, oko: 1, okoA: q.a, okoB: q.b, uzke: true }); pripravOko(q.x, q.y); RYCHLE.wings!(1.4, P); J.kridla.uzke = false;
+    const sir = (q.a * Math.sqrt(1 - (1 / 1.7) ** 2)) * q.S - 7, vys = q.b / 1.7 * q.S - 6; let zlom = 0, blizko = 1e9, kde2 = '';
+    for (const i of cary) for (let j = 1; j < (M >> 1) - 3; j++) {
+      const b = [-1, 0, 1].map(d => { const o = (i * M + j + d) * 4; return [P[o] * q.S, P[o + 1] * q.S]; }), [u, v] = [Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]), Math.hypot(b[2][0] - b[1][0], b[2][1] - b[1][1])];
+      if (j > 2 && Math.min(u, v) > 2.5) { const z = stupne(Math.atan2(b[2][1] - b[1][1], b[2][0] - b[1][0]) - Math.atan2(b[1][1] - b[0][1], b[1][0] - b[0][0])); if (z > zlom) { zlom = z; kde2 = `čiara ${i}, stĺpec ${j}`; } }
+      for (let f = 0; f <= 1; f += .125) { const x = Math.abs(b[0][0] + (b[1][0] - b[0][0]) * f), y = b[0][1] + (b[1][1] - b[0][1]) * f; blizko = Math.min(blizko, Math.max(Math.abs(x - (q.x * q.S - 3)) - sir, Math.abs(y - q.y * q.S) - vys)); }
+    }
+    expect(zlom, kde2).toBeLessThan(32); expect(blizko).toBeGreaterThan(l === 1 ? 7.5 : 5);
+    for (let j = 1; j < M - 1; j++) for (let k = 1; k < cary.length; k++) { const a = (cary[k - 1] * M + j) * 4, b = (cary[k] * M + j) * 4; expect(Math.hypot(P[b], P[b + 1]), `stĺpec ${j}, čiara ${cary[k]}`).toBeGreaterThan(Math.hypot(P[a], P[a + 1])); }
+  });
+});
 describe('odraz', () => {
   it('kruhy sa nikde nedotknú, nech sa v deň stalo čokoľvek', () => {
     for (let k = 0; k < 243; k++) { let najmenej = 1; const znaky = [0, 1, 2, 3, 4].map(n => Math.floor(k / 3 ** n) % 3 - 1); pripravOdraz(znaky); for (let j = 0; j < M; j++) for (let i = 1, r0 = 0; i < N; i++) { const u = i / (N - 1), r = (.04 + u * .42) * (1 + OD.A[j] + OD.B[j] * u + OD.C[j]); najmenej = Math.min(najmenej, r - r0); r0 = r; } expect(najmenej, String(znaky)).toBeGreaterThan(0); }

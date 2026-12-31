@@ -99,8 +99,8 @@ export function scenaSpat(v: Vecer): Scena {
       const pata = uzko ? 14 + Math.max(...[...spolu.keys(), spolu.length].map(i => { const q = podKridlami(i); s.append(q); const vys = q.offsetHeight; q.remove(); return vys; })) : 0;        // on a phone the words stand under the wings: as much room as the tallest of them need
       const L = uzko ? Math.min(.48 * W, (b.height - pata - 12) / 1.87) : Math.min((rovnake ? .4 : .5) * b.height, rovnake ? .52 * W : 1e9), bok = uzko ? Math.min(1.12 * L, .47 * W) : Math.min(rovnake ? 1.4 * L : Math.max(1.66 * L, 470), .47 * W);
       const y = uzko ? (b.height - 1.87 * L - pata) / 2 + 1.09 * L : b.height * (rovnake ? .42 : .5) + .155 * L, von = (uzko ? .575 : .54) * bok, dlz = (uzko ? .61 : .5) * L;       // the middle of its body, which is longer above than below; then where the words stand: this far from it and this far up along it
-      Object.assign(K, { s: L / .49 / S, sirka: bok / 1.12 / L, x: (b.left + x - W / 2) / S, y: (b.top + y - H / 2) / S }); pripravOko(von / S, -dlz / S); p.ozivni(300);
-      for (const [k, z] of [['l', -1], ['p', 1]] as const) Object.assign(nes[k].style, { left: `${(x + z * von).toFixed(1)}px`, top: `${(y - dlz).toFixed(1)}px`, maxWidth: `${(.7 * bok).toFixed(1)}px` });
+      Object.assign(K, { s: L / .49 / S, sirka: bok / 1.12 / L, x: (b.left + x - W / 2) / S, y: (b.top + y - H / 2) / S, uzke: uzko }); pripravOko(von / S, -dlz / S); p.ozivni(300);
+      for (const [k, z] of [['l', -1], ['p', 1]] as const) Object.assign(nes[k].style, { left: `${(x + z * (uzko ? von - 3 : von)).toFixed(1)}px`, top: `${(y - dlz).toFixed(1)}px`, maxWidth: `${(.7 * bok).toFixed(1)}px` });
       s.style.setProperty('--pod', `${(y + .78 * L + 14).toFixed(1)}px`); if (uzko) { J.os = (b.top + b.height / 2 - H / 2) / S; J.zaves.fill(J.os); }
       if (bolo !== uzko) { if (teraz >= 0) slova(teraz); if (rozisli) p.tvar(uzko ? 'zaves' : 'wings', 0); } if (nes.l.firstChild) otvorOko(0);                                          // a phone turned over in the middle of it
     };

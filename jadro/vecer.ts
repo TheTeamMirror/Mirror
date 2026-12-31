@@ -14,12 +14,14 @@ export interface Riadok {
 }
 export function osDna(den: Den, s: Stav): Riadok[] {
   const x = index(den), w = den.vecer, cudzi = new Set(den.ludia.filter(l => l.tvar === 'nikto').map(l => l.id)), vedia = new Map<string, Set<string>>(), v: Riadok[] = [];
+  /* two messages about one stranger are one trouble, and whoever has been told by phone knows as well. Somebody told twice is still one person */
+  const vie = (vec: string, kto: string): number => { const k = vedia.get(vec) ?? new Set<string>(); vedia.set(vec, k.add(kto)); return k.size; };
   for (const z of s.zaznam) {
     if (z.o < 0) continue;
     if (z.druh === 'citat') {                                                   // shown to somebody
-      const kto = vedia.get(z.id) ?? new Set<string>(); vedia.set(z.id, kto.add(z.vlakno));      // somebody shown it twice is still one person
-      if (w.vazne.includes(z.id) || w.vazne.includes(`@${x.sprava.get(z.id)?.od}`)) v.push({ id: `${z.id}>${z.vlakno}`, od: z.vlakno, vlakno: z.vlakno, o: z.o, text: `Ukázané ${w.ukazane[z.vlakno]}`, popis: null, robi: w.spolu[Math.min(kto.size, w.spolu.length) - 1], druh: 'spolu' }); continue;
+      const vec = w.vazne[z.id] ?? w.vazne[`@${x.sprava.get(z.id)!.od}`]; if (vec) v.push({ id: `${z.id}>${z.vlakno}`, od: z.vlakno, vlakno: z.vlakno, o: z.o, text: `Ukázané ${w.ukazane[z.vlakno]}`, popis: null, robi: w.spolu[Math.min(vie(vec, z.vlakno), w.spolu.length) - 1], druh: 'spolu' }); continue;
     }
+    if (z.druh === 'ja' && w.vazne[z.id]) vie(w.vazne[z.id], z.vlakno.replace('hovor-', ''));
     if (z.druh !== 'sprava' || z.od === 'ja') continue;
     const m = x.sprava.get(z.id)!, zly = cudzi.has(m.od) || m.pravda === false;
     for (const [i, c] of (m.casti ?? [{ t: m.text, robi: m.robi }]).entries()) {

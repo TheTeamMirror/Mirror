@@ -24,7 +24,8 @@ describe('všetko má jedno meno a ukazuje na niečo, čo je', () => {
     ['správy', 'zlava', d => sprava(d, 'zlava').ucinky!], ['nuly', 'zlava', d => sprava(d, 'zlava').nula!], ['ticha', 'chut', d => uzol(d, 'chut').ticho!.ucinky], ['odpovede', 'chut/kusok', d => uzol(d, 'chut').odpovede[0].ucinky], ['pravidla', 'ukaz:*:mama', d => d.pravidla[0].ucinky],
   ])('účinok %s vedie len na správu, uzol a vlákno, ktoré sú', (_, kde, ucinky) => {
     expect(po(d => { ucinky(d).push({ naplanuj: 'nic', o: '+0' }); })).toEqual([`${kde}: plánuje správu nic, ktorá neexistuje`]); expect(po(d => { ucinky(d).push({ uzol: 'nic' }); })).toEqual([`${kde}: otvára uzol nic, ktorý neexistuje`]);
-    expect(po(d => { ucinky(d).push({ zavri: 'nic' }); })).toEqual([`${kde}: zatvára vlákno nic, ktoré neexistuje`]); expect(po(d => { ucinky(d).push({ naplanuj: 'pekne', o: '+0' }, { uzol: 'chut' }, { zavri: 'partia' }); })).toEqual([]);
+    expect(po(d => { ucinky(d).push({ zavri: 'nic' }); })).toEqual([`${kde}: zatvára vlákno nic, ktoré neexistuje`]); expect(po(d => { ucinky(d).push({ naplanuj: 'pekne', o: '+0' }, { uzol: 'chut' }, { zavri: 'partia' }, { zavri: 'partia', iba: 'chut' }); })).toEqual([]);
+    for (const iba of ['pohar', 'nic']) expect(po(d => { ucinky(d).push({ zavri: 'partia', iba }); })).toEqual([`${kde}: zatvára otázku ${iba}, ktorá vo vlákne partia nie je`]);
   });
   test('správa aj uzol sú vo vlákne, ktoré je', () => {
     expect(po(d => { sprava(d, 'kolac-2').vlakno = 'nikde'; })).toEqual(['kolac-2: vlákno nikde neexistuje']); expect(po(d => { uzol(d, 'mejl').vlakno = 'nikde'; })).toEqual(['mejl: vlákno nikde neexistuje']);
@@ -59,7 +60,7 @@ describe('na čo sa deň pýta a na čo ukazuje, to v ňom je', () => {
     ['ukázať niekomu, kto nie je', d => { d.vecer.uzliky[1].kluce[2] = 'ukaz:zlava:sused'; }, 'zlava: „ukaz:zlava:sused“ vedie do vlákna, ktoré neexistuje'],
     ['čo sa spravilo, slovami', d => { d.vecer.ciny['odkaz:nic'] = 'Nič nie je otvorené.'; }, `večer: ${NIC('odkaz:nic')}`],
     ['podmienka vo význame správy', d => { sprava(d, 'mlieko').robi = [{ ak: { prislo: 'nic' }, t: 'Raz.' }, { t: 'Dva.' }]; }, 'mlieko: pýta sa na správu nic, ktorá neexistuje'], ['podmienka v slovách o čine', d => { d.vecer.ciny['odkaz:zlava'] = [{ ak: { fakt: 'udaj' }, t: 'Raz.' }]; }, 'odkaz:zlava: pýta sa na „udaj“, a to nikto nikdy nezapíše'],
-    ['vážna správa, ktorá v dni nie je', d => { d.vecer.vazne.push('nic'); }, `večer: ${NIC('ukaz:nic')}`], ['časť adresy, ktorá v nej nie je', d => { d.stranky[1].rozhoduje = 'kolace.nanecisto'; }, 'recepty: v adrese nie je kolace.nanecisto'],
+    ['vážna správa, ktorá v dni nie je', d => { d.vecer.vazne.nic = 'nic'; }, `večer: ${NIC('ukaz:nic')}`], ['časť adresy, ktorá v nej nie je', d => { d.stranky[1].rozhoduje = 'kolace.nanecisto'; }, 'recepty: v adrese nie je kolace.nanecisto'],
     ['uzol s menom, ktoré si stroj necháva pre seba', d => { uzol(d, 'mejl').id = 'hovor'; }, 'hovor: takto si stroj zapisuje niečo svoje'],
     ['odpoveď na mail', d => { d.posta[0].vlakno = 'nikde'; }, 'recept: vlákno nikde neexistuje'], ['stránka v maili', d => { d.posta[0].stranka = 'nikde'; }, 'recept: stránka nikde neexistuje'],
     ['odkaz zo stránky na stránku', d => { d.stranky[1].bloky.push({ b: 'odkaz', t: 'Ďalej', kam: 'nikde' }); }, 'recepty: odkaz na nikde nikam nevedie'],

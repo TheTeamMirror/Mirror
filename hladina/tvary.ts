@@ -29,7 +29,8 @@ export const JAVISKO = {
   silueta: new Float64Array(N), siluetaX: 0, siluetaY: 0, siluetaS: 1,
   vrkoc: { x: -.8, y: 0, dl: 1.6, sirka: .13, zvislo: false, uzly: [] as number[], svieti: -1, sila: new Float64Array(12) },
   kridla: { l: 1, p: 1, s: 1, x: 0, y: 0, sirka: 1,             // how far each wing is open
-    oko: 0, okoS: .1, okoX: .2, okoY: 0, okoA: .1, okoB: .1 },  // the eye in a wing: how far it is open, the size of the outline it splits, where the words stand (away from the body, along it) and how large they are
+    oko: 0, okoS: .1, okoX: .2, okoY: 0, okoA: .1, okoB: .1,    // the eye in a wing: how far it is open, the size of the outline it splits, where the words stand (away from the body, along it) and how large they are
+    uzke: false },                                             // a phone: one short line in a narrow wing
   odraz: { s: 1, x: 0, y: 0 },
   hustota: 1, hlavicka: null as number | null,                   // where a conversation has its head: Čiara 24 is the edge of the water under it
 };
@@ -63,15 +64,17 @@ for (let j = 0; j < M; j++) {
 /* Where a wing carries words, its lines part around them like water around a stone. A wing is one outline in many sizes, so every
    point lies on exactly one line, and to move a line there means to change its size there. The ones smaller than okoS always go round
    the inner side, the others round the outer one. Both are only squeezed, so no line can cross another, and none can cross a letter.
-   Written into `o`: how much smaller the inner ones are, where the outer ones begin, how much closer together they are. */
-const kladne = (x: number): number => (x + Math.sqrt(x * x + 1.6e-5)) / 2;
+   Written into `o`: how much smaller the inner ones are, where the outer ones begin, how much closer together they are.
+   In a narrow wing the words fill nearly all of its width, and lines that gave way just beside them would have to break. There they start
+   giving way long before the words and come back long after them. */
+const kladne = (x: number, mak = 1.6e-5): number => (x + Math.sqrt(x * x + mak)) / 2;
 /* 1 while the wings are open. As they fold, Čiara 24 grows into the outermost outline and the others leave: what remains is one line. */
 export const zlozene = (): number => plynule(.04, .4, Math.max(J.kridla.l, J.kridla.p));
 export function oko(j: number, w: number, o: Float64Array): void {
   const K = J.kridla, x = BFX[j] * w / K.okoA, y = BFY[j] / K.okoB, a = x * x + y * y, cx = K.okoX / K.okoA, cy = K.okoY / K.okoB, s = a > 1e-9 ? (cx * x + cy * y) / a : 0, d = cx * cx + cy * cy - s * s * a;
-  const g = K.oko && s > 0 ? Math.max(0, 1 - d / 2.9) ** 2 : 0, z = K.oko * plynule(0, .42, g); if (!z) { o[0] = o[2] = 1; o[1] = K.okoS; return; }
-  const pol = 1.12 * g / Math.sqrt(a), kraj = .49 * K.s; o[0] = Math.max(.05, 1 - z * kladne(K.okoS - s + pol) / K.okoS); o[1] = K.okoS + z * kladne(s + pol - K.okoS);
-  o[2] = (kraj + kladne(o[1] + .07 * kraj - kraj) - o[1]) / (kraj - K.okoS);
+  const U = K.uzke, g = K.oko && s > 0 ? Math.max(0, 1 - d / (U ? 4.6 : 2.9)) ** 2 : 0, z = !K.oko || s <= 0 ? 0 : K.oko * (U ? plynule(0, 1, 1 - Math.sqrt(d / 8.5)) * plynule(0, .4, s * Math.sqrt(a / (cx * cx + cy * cy))) : plynule(0, .42, g)); if (!z) { o[0] = o[2] = 1; o[1] = K.okoS; return; }
+  const pol = (U ? 1.25 : 1.12) * g / Math.sqrt(a), posun = (U ? z : 1) * (s - K.okoS), mak = U ? (.16 * K.okoS) ** 2 : undefined, kraj = .49 * K.s; o[0] = Math.max(.05, 1 - z * kladne(pol - posun, mak) / K.okoS); o[1] = K.okoS + z * kladne(pol + posun, mak);
+  o[2] = (kraj + (U ? z : 1) * kladne(o[1] + .07 * kraj - kraj, mak) - o[1]) / (kraj - K.okoS);
 }
 /* the words stand here, in units of S; the outline that passes through their middle is the one that splits, always between two drawn lines */
 export function pripravOko(x: number, y: number): void {

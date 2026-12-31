@@ -99,7 +99,7 @@
 .riadok>span:not(.tvar,.strunka)>svg{width:1.5em;height:1.5em;color:var(--bridlica-3)}
 .velke .riadok{gap:.6em;padding-inline:.25em}
 .velke .riadok .text span{font-size:.86em}
-.riadok.siroky .text b,.riadok.siroky .text span{white-space:normal}
+.cele .text b,.cele .text span{white-space:normal}
 @media (hover:hover){button.riadok:hover{background:linear-gradient(rgba(69,85,108,0),rgba(69,85,108,.32))}button.riadok:hover .strunka{color:#fff}button.riadok:hover .strunka svg{animation:chvenie 1.1s linear}}
 button.riadok:focus-visible{outline-offset:-3px}
 
@@ -298,6 +298,7 @@ button.riadok:focus-visible{outline-offset:-3px}
 .web-papier .web-pole b{font-weight:600}
 .web-tl{display:grid}
 .web-papier .web-tl{display:block;position:sticky;bottom:0;margin:.25em -1.15em 0;padding:.75em 1.15em .7em;background:linear-gradient(rgba(226,232,240,0),var(--bridlica-2) .6em)}
+.web-papier .web-tl:has(p){padding-top:1.35em;background:linear-gradient(rgba(226,232,240,0),var(--bridlica-2) 1.1em)}
 .web-papier .tl{align-self:start}
 .web-papier .tl.hlavne{border-radius:.4em;background:#141A2C;color:#fff}
 .web-papier .tl.tiche{color:#141A2C;padding-inline:0;text-decoration-color:var(--bridlica-5);font-weight:600}

@@ -32,7 +32,7 @@ export const tvar = (id: string, nikto = false, znacka: 'span' | 'button' = 'spa
 export class Telefon {
   el: HTMLElement; plocha = el('div.plocha'); oznamenia = el('div.oznamenia'); h: Hra; p: Povrch; z: Zvuk; j: Javisko; d: Dirigent;
   obraz: Obraz | null = null; kam: Kam = { a: 'plocha' }; vrstva: { el: HTMLElement; zavri(): void } | null = null; hlas = el('div.len-citac', { role: 'status', 'aria-live': 'polite' });
-  private polozeny: HTMLElement | null = null; private stopHry: () => void; private stopJaviska: () => void; private hodiny: HTMLElement; private den: HTMLElement; private pisaneVo = ''; private odkial: Kam | null = null; priPolozeni?: () => boolean; priKonci?: () => void; priZvuku?: () => void; priChode?: (kam: Kam) => void; odchod = false; private dozvuk = 0;
+  private ukazuje = -1e9; private polozeny: HTMLElement | null = null; private stopHry: () => void; private stopJaviska: () => void; private hodiny: HTMLElement; private den: HTMLElement; private pisaneVo = ''; private odkial: Kam | null = null; priPolozeni?: () => boolean; priKonci?: () => void; priZvuku?: () => void; priChode?: (kam: Kam) => void; odchod = false; private dozvuk = 0;
 
   constructor(h: Hra, p: Povrch, z: Zvuk, j: Javisko) {
     this.h = h; this.p = p; this.z = z; this.j = j;
@@ -49,6 +49,8 @@ export class Telefon {
     for (const u of ['pointerdown', 'keydown', 'wheel'] as const) this.el.addEventListener(u, () => this.d.cinnost(), { passive: true, capture: true });
     for (const u of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup'] as const) this.el.addEventListener(u, e => { if (!(e instanceof KeyboardEvent) || (e.key === ' ' && !e.repeat)) this.d.prst(u.endsWith('down')); }, { passive: true, capture: true });
     this.el.addEventListener('keydown', e => this.klaves(e)); this.el.addEventListener('contextmenu', e => e.preventDefault());
+    /* when somebody last pointed at a card. A card that comes under a mouse left lying there has not been pointed at, so only a change of place counts */
+    let mx = NaN, my = NaN; this.oznamenia.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !isNaN(mx) && (e.clientX !== mx || e.clientY !== my)) this.ukazuje = performance.now(); mx = e.clientX; my = e.clientY; }, { passive: true });
     this.cas(true);
   }
   get lezi(): boolean { return !!this.polozeny; }
@@ -184,13 +186,13 @@ export class Telefon {
     if (this.polozeny) { const p = kde; p.prepend(b); this.skrat(b); while (p.children.length > 5) p.lastElementChild!.remove(); this.j.dopad(b, .06); return; }
     this.hlas.textContent = `${kto}: ${text}`; if (this.kam.a === 'plocha') { const r = this.plocha.querySelectorAll('.struna')[trieda ? 1 : v.id === 'telefon' ? 7 : 0]; r?.classList.remove('pride'); void (r as HTMLElement)?.offsetWidth; r?.classList.add('pride'); this.j.dopad(r?.querySelector('.co'), .045); return; }
     this.oznamenia.append(b); this.skrat(b); while (this.oznamenia.children.length > (this.h.sprava(z.id).cez ? 1 : 2)) this.oznamenia.firstElementChild!.remove(); this.j.dopad(b, .05);
-    let y = 0; b.addEventListener('pointerdown', ev => { y = ev.clientY; }); b.addEventListener('pointermove', ev => { if (y && ev.clientY - y < -14) this.schovaj(b); }); setTimeout(() => this.zmizni(b), 5200);
+    let y = 0; b.addEventListener('pointerdown', ev => { y = ev.clientY; if (b.classList.contains('prec')) { b.classList.remove('prec'); setTimeout(() => this.zmizni(b), 1200); } }); b.addEventListener('pointermove', ev => { if (y && ev.clientY - y < -14) this.schovaj(b); }); setTimeout(() => this.zmizni(b), 5200);
   }
   /* the browser would cut a long message anywhere; here it ends after a whole word */
   private skrat(b: HTMLElement): void { for (const e of b.querySelectorAll<HTMLElement>('.t')) { const w = e.textContent!.split(' '); while (w.length > 1 && e.scrollHeight > e.clientHeight + 2) { w.pop(); e.textContent = `${w.join(' ').replace(/[\s.,:;!?„“–-]+$/, '')}…`; } } }
   /* a card goes away by itself, but not from under a finger or a pointer that has just come for it */
-  private zmizni(b: HTMLElement): void { if (b.isConnected && b.matches(matchMedia('(hover:hover)').matches ? ':hover,:active' : ':active')) setTimeout(() => this.zmizni(b), 400); else this.schovaj(b); }
-  private schovaj(b: HTMLElement): void { if (!b.isConnected || b.classList.contains('prec') || b.matches(':focus-visible')) return; b.classList.add('prec'); setTimeout(() => b.remove(), KLUD ? 0 : 230); }
+  private zmizni(b: HTMLElement): void { if (b.isConnected && b.matches(performance.now() - this.ukazuje < 3000 ? ':hover,:active' : ':active')) setTimeout(() => this.zmizni(b), 400); else this.schovaj(b); }
+  private schovaj(b: HTMLElement): void { if (!b.isConnected || b.classList.contains('prec') || b.matches(':focus-visible')) return; b.classList.add('prec'); setTimeout(() => { if (b.classList.contains('prec')) b.remove(); }, KLUD ? 0 : 230); }
   kVlaknu(id: string): void { this.chod(id === '8b' || id === 'oznamy' ? { a: 'trieda', v: id } : id === 'telefon' ? { a: 'nastavenia', cast: 'ucet' } : { a: 'vlakno', id }); }
 
   /* ── Layers: menus and sheets ── */

@@ -1,5 +1,5 @@
 /* The other seven apps. Each does what the week needs from it and nothing pretends to be coming soon. */
-import type { Blok, Zapis } from '../../jadro/typy.ts';
+import type { Zapis } from '../../jadro/typy.ts';
 import { hm, naHodiny } from '../../jadro/cas.ts';
 import { plati } from '../../jadro/podmienky.ts';
 import { dovolene, odpovedeUzla } from '../../jadro/stroj.ts';
@@ -94,10 +94,10 @@ export function web(t: Telefon, id?: string): Obraz {
     return { el: obraz(t.hlava('Web'), telo), ohnisko: () => $('.riadok', telo) };
   }
   const p = h.den.stranky.find(x => x.id === id)!, strana = el('div.web-obsah'); telo.append(el(`div.web-strana.web-${p.vzhlad}`, null, p.hlavicka ? el('div.web-hlavicka', null, el('span', { 'aria-hidden': 'true', svg: LIPA }), el('span', null, p.hlavicka)) : null, strana)); telo.classList.add('web');
-  const blok = (b: Blok): HTMLElement => {
+  const blok = (b: typeof p.bloky[number]): HTMLElement => {
     switch (b.b) {
       case 'nadpis': return el('h3', null, h.t(b.t));
-      case 'text': return el(b.male ? 'p.male' : 'p', null, h.t(b.t));
+      case 'text': { const veta = el(b.male ? 'p.male' : 'p', null, h.t(b.t)); return b.ak ? el('div.web-tl', { tabindex: -1 }, veta) : veta; }      // what a page answers stands where its button stood, in sight
       case 'riadok': return el('div.web-riadok', null, el('span', null, h.t(b.t)), el('span', { text: h.t(b.vpravo ?? '') }));
       case 'pole': return el('div.web-pole', null, el('small', null, b.nazov), el('b', { text: !b.po || h.stav.fakty[b.po] ? h.t(b.vyplni) : '' }));
       case 'odkaz': return el('button.tl.tiche', { type: 'button', onclick: () => t.chod({ a: 'web', id: b.kam }) }, b.t);
@@ -108,7 +108,7 @@ export function web(t: Telefon, id?: string): Obraz {
       }
     }
   };
-  const obnov = (): void => { const drz = strana.contains(document.activeElement); strana.replaceChildren(...p.bloky.filter(b => plati(b.ak, h.stav)).map(blok)); if (drz) $('button', strana)?.focus({ preventScroll: true }); };
+  const obnov = (): void => { const drz = strana.contains(document.activeElement); strana.replaceChildren(...p.bloky.filter(b => plati(b.ak, h.stav)).map(blok)); if (drz) ($('button', strana) ?? $('.web-tl', strana))?.focus({ preventScroll: true }); };
   obnov(); const adr = el('button.riadok-adresy', { type: 'button', 'aria-label': `Adresa: ${p.adresa}`, onclick: () => ukazAdresu(t, p.adresa, p.id, null, null) }, el('span', { text: p.adresa }));
   return { el: obraz(t.hlava('Web'), adr, telo), zmena: obnov, mysli: () => p.bloky.some(b => b.b === 'tlacidlo' && dovolene(h.den, h.stav, `stranka:${p.id}:${b.co}`)) };
 }
@@ -149,7 +149,7 @@ export function nastavenia(t: Telefon, cast?: 'ucet' | 'blokovane' | 'profil'): 
   if (!cast) {
     const zvuk = el('button.riadok', { type: 'button', role: 'switch', 'aria-checked': String(t.z.zapnuty), onclick: () => { t.priZvuku?.(); obnov(); } });
     const obnov = (): void => { zvuk.setAttribute('aria-checked', String(t.z.zapnuty)); zvuk.replaceChildren(ikona(t.z.zapnuty ? IK.zvuk : IK.ticho), el('span.text', null, el('b', null, 'Zvuk'), el('span', null, t.z.zapnuty ? 'zapnutý' : 'vypnutý')), el('span'), naStrune('Zvuk')); }; obnov();
-    telo.append(el('div.riadky', null, riadok(ikona(IK.zamok), 'Účet', h.stav.fakty.ucet === 'cudzi' ? 'Nové prihlásenie. Neznáme zariadenie.' : 'prihlásené zariadenia, heslo', () => t.chod({ a: 'nastavenia', cast: 'ucet' }), ikona(IK.vpravo)), riadok(ikona(IK.ukazat), 'Môj profil', 'ako ťa vidia ostatní', () => t.chod({ a: 'nastavenia', cast: 'profil' }), ikona(IK.vpravo)), riadok(ikona(IK.zablokovat), 'Zablokované účty', 'kto ti nemôže písať', () => t.chod({ a: 'nastavenia', cast: 'blokovane' }), ikona(IK.vpravo)), zvuk));
+    telo.append(el('div.riadky.cele', null, riadok(ikona(IK.zamok), 'Účet', h.stav.fakty.ucet === 'cudzi' ? 'Nové prihlásenie. Neznáme zariadenie.' : 'prihlásené zariadenia, heslo', () => t.chod({ a: 'nastavenia', cast: 'ucet' }), ikona(IK.vpravo)), riadok(ikona(IK.ukazat), 'Môj profil', 'ako ťa vidia ostatní', () => t.chod({ a: 'nastavenia', cast: 'profil' }), ikona(IK.vpravo)), riadok(ikona(IK.zablokovat), 'Zablokované účty', 'kto ti nemôže písať', () => t.chod({ a: 'nastavenia', cast: 'blokovane' }), ikona(IK.vpravo)), zvuk));
     return { el: obraz(t.hlava('Nastavenia'), telo), ohnisko: () => $('.riadok', telo) };
   }
   if (cast === 'profil') {

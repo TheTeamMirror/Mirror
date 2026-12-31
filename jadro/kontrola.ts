@@ -43,6 +43,7 @@ export function skontroluj(den: Den): string[] {
       if ('naplanuj' in u && !spravy.has(u.naplanuj)) zle(kde, `plánuje správu ${u.naplanuj}, ktorá neexistuje`);
       if ('uzol' in u && !uzly.has(u.uzol)) zle(kde, `otvára uzol ${u.uzol}, ktorý neexistuje`);
       if ('zavri' in u && !vlakna.has(u.zavri)) zle(kde, `zatvára vlákno ${u.zavri}, ktoré neexistuje`);
+      if ('zavri' in u && u.iba && den.uzly.find(q => q.id === u.iba)?.vlakno !== u.zavri) zle(kde, `zatvára otázku ${u.iba}, ktorá vo vlákne ${u.zavri} nie je`);
     }
   };
   /* an act or a fact in the same words the engine uses: „ukaz:vyhra:mama“. What it is about has to exist. */
@@ -64,7 +65,7 @@ export function skontroluj(den: Den): string[] {
   for (const p of den.pravidla) cin(p.na, p.na);
   for (const k of Object.keys(den.vecer.ciny)) cin('večer', k);
   for (const u of den.vecer.uzliky) for (const k of u.kluce) cin(u.id, k);
-  for (const id of den.vecer.vazne) cin('večer', `ukaz:${id}`);
+  for (const id of Object.keys(den.vecer.vazne)) cin('večer', id.includes('/') ? `odpoved:${id.replace('/', ':')}` : `ukaz:${id}`);
   for (const u of den.uzly) if (['hovor', 'odpovede'].includes(u.id)) zle(u.id, 'takto si stroj zapisuje niečo svoje');
   for (const m of den.posta) { if (m.vlakno && !vlakna.has(m.vlakno)) zle(m.id, `vlákno ${m.vlakno} neexistuje`); if (m.stranka && !stranky.has(m.stranka)) zle(m.id, `stránka ${m.stranka} neexistuje`); }
   for (const s of den.stranky) for (const b of s.bloky) if (b.b === 'odkaz' && !stranky.has(b.kam)) zle(s.id, `odkaz na ${b.kam} nikam nevedie`);

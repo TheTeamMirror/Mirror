@@ -76,6 +76,24 @@ describe('ten istý deň ešte raz a inak', () => {
     expect(v.vstupy.slice(0, od + inak.length)).toEqual([...VERI.vstupy.slice(0, od), ...inak]);
     expect(ciny(v.vstupy).slice(3)).toEqual(['zlava → ukaz:zlava:mama', 'foto → uloz:zlava', 'foto → nahlas:zlava', 'foto → zblizka:foto', 'foto → otvor', 'hlas → prehraj:hlas', 'ziadost → ziadost:tomas:zablokovat']);
   });
+  /* the same small day with one more thing to say to Mama, and with other words when she picks up again */
+  const VOLA = structuredClone(MALY); VOLA.uzly.find(u => u.id === 'hovor-mama')!.odpovede.push({ id: 'heslo', text: 'Mám to vyplnené.', ak: { fakt: 'udaje' }, ucinky: [{ naplanuj: 'ahoj', o: '+0' }] });
+  VOLA.spravy.push({ id: 'zas', od: 'mama', vlakno: 'hovor-mama', text: 'Zase ty? Dobre.', ucinky: [{ uzol: 'hovor-mama' }] }); VOLA.pravidla.find(p => p.na === 'volaj:mama')!.raz = true; VOLA.pravidla.push({ na: 'volaj:mama', ucinky: [{ naplanuj: 'zas', o: '+0' }] });
+  const volaj = (r: Ruka, zdvihla: string, ...e: Udalost[]): Ruka => r.rob(urob('volaj:mama')).az(zdvihla).rob(...e), HESLO = odpoved('hovor-mama', 'heslo'), NIC = odpoved('hovor-mama', 'nic');
+  const inakVola = (r: Ruka, kluce = ZLAVA.kluce): string[] => { const v = vetva(VOLA, 'Miki', r.vstupy, { ...ZLAVA, kluce }, [ukaz('zlava', 'mama')]); expect(v.stav.fakty.hovor ?? null).toBeNull(); expect(prehraj(VOLA, 'Miki', v.vstupy)).toEqual(v.stav); const q = new Ruka(VOLA); let po = ''; return v.vstupy.flatMap(e => { q.rob(e); if (e.u !== 'dalej') return [`${po} → ${kluc(e)}`]; for (const d of q.deje) if (d.d === 'prislo') po = d.zapis.id; return []; }).filter(t => /volaj|hovor-|zavesit/.test(t)); };
+  test('kto v druhej verzii nemá čo povedať, nevolá, a linka ostane voľná', () => {
+    const r = volaj(volaj(new Ruka(VOLA).az('zlava').rob(urob('stranka:zlava:vyplnit')), 'halo', HESLO).az('foto'), 'zas', NIC).doKonca(); expect(r.s.fakty.udaje).toBe(true);
+    expect(inakVola(r)).toEqual(['foto → volaj:mama', 'halo → odpoved:hovor-mama:nic']);                              // the second call is the first one now, so she picks up with other words
+  });
+  test('kto má čo povedať, volá a povie to; kto zložil bez slova, zloží aj teraz', () => {
+    expect(inakVola(volaj(volaj(new Ruka(VOLA).az('zlava'), 'halo', NIC).az('foto'), 'zas', urob('zavesit')).doKonca())).toEqual(['zlava → volaj:mama', 'halo → odpoved:hovor-mama:nic', 'foto → volaj:mama', 'zas → zavesit']);
+  });
+  test('kto na už otvorenej linke nemá v druhej verzii čo povedať, zloží, a neskôr sa dovolá', () => {
+    const zdvihla = (): Ruka => new Ruka(VOLA).az('mlieko').rob(urob('volaj:mama')).az('zlava').rob(urob('stranka:zlava:vyplnit'));
+    expect(inakVola(zdvihla().rob(HESLO).az('foto').rob(urob('volaj:ela')).doKonca())).toEqual(['mlieko → volaj:mama', 'zlava → zavesit', 'foto → volaj:ela']);
+    expect(inakVola(volaj(zdvihla().rob(urob('zavesit')).az('foto'), 'zas', urob('zavesit')).doKonca())).toEqual(['mlieko → volaj:mama', 'zlava → zavesit', 'foto → volaj:mama', 'zas → zavesit']);
+  });
+  test('ak k uzlu patrí to, čo sa povedalo po telefóne, patrí k nemu aj ten hovor', () => { expect(inakVola(volaj(new Ruka(VOLA).az('zlava'), 'halo', NIC).doKonca(), [...ZLAVA.kluce, 'odpoved:hovor-mama'])).toEqual([]); });
   test('kto sa rozhodne rovnako, zažije ten istý deň', () => { const v = znova(CHUT, [odpoved('chut', 'cely', 4)]); expect(v.vstupy).toEqual(VERI.vstupy); expect(v.stav).toEqual(VERI.s); });
   test('druhá verzia je tiež deň: zo svojich činov sa prehrá do toho istého stavu', () => {
     for (const [uzlik, inak] of [[ZLAVA, []], [ZLAVA, [ukaz('zlava', 'mama'), DALEJ, DALEJ]], [ZLAVA, [urob('blokuj:zlava'), POLOZ]], [CHUT, []], [CHUT, [urob('fotka:drobky:partia')]]] as [typeof CHUT, Udalost[]][]) {
