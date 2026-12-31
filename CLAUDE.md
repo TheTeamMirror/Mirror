@@ -23,7 +23,7 @@ A single endless chat is what made G1 expensive. End the chat when its piece is 
 
 Ideas beyond the brief are in `DENNIK.md`, „Nápady na neskôr“. Do not build them unasked.
 
-**GitHub:** nothing was uploaded by 31 Dec 2026 (`git remote -v` tells whether that changed). The user has an existing repo with admin rights and will do it themselves or give you the address. The rehearsed way keeps what is already there, because Mirror gets its own branch: `git remote add origin <address>`, `git branch -m mirror`, `git push -u origin mirror`; afterwards a plain `git push`. `Mirror.html` contains four full names and a school, and every commit an e-mail address: if the repo is public, say so before the first push.
+**GitHub:** the project is at https://github.com/TheTeamMirror/Mirror (public), branch `mirror`; teammates push there too. Start every chat with `git pull --ff-only`. **Every push to `mirror` publishes** https://theteammirror.github.io/Mirror/ when types, validator, tests and build pass (`.github/workflows/pages.yml`), so push only finished work and only when the user says so. No names of team members, school or private e-mails in files. Until `apple-vyhra.sk` is registered, remind the user not to give the website to children.
 
 ## Read this much, not more
 
