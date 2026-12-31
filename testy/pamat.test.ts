@@ -49,7 +49,27 @@ describe('mama o 21:20', () => {
   it('a kto jej to povie nad prvým čajom, druhý už nedostane', () => { const d = den({ vyhra: VYPLN, caj: [odp('caj', 'povedat')] }); expect([d.ma('caj'), d.ma('caj-dva')]).toEqual([true, false]); });
 });
 
+describe('mama o 16:10 chce vedieť, že žiješ', () => {
+  const volaj = (po: string, ...x: Udalost[]): ReturnType<typeof den> => den({ [po]: [co('volaj:mama')], 'volaj-mama-1': x }), co_pisala = (d: ReturnType<typeof den>): string[] => ['bodka', 'bez-bodky', 'zelena', 'siesty', 'rozhovor'].filter(d.ma);
+  it('kto jej zavolal, bodku už posielať nemusí', () => expect(co_pisala(volaj('rozky-2', odp('hovor-mama', 'nic')))).toEqual(['bez-bodky', 'rozhovor']));
+  it('kto zavolal až potom, nedostane to isté druhý raz', () => expect(co_pisala(volaj('bodka', odp('hovor-mama', 'nic')))).toEqual(['bodka', 'rozhovor']));
+  it('kto zložil bez slova, toho nepočula', () => expect(co_pisala(volaj('rozky-2', co('zavesit')))).toEqual(['bodka', 'zelena', 'rozhovor']));
+  it('o rožkoch sa dá dohodnúť aj po telefóne, ale iba raz', () => { expect(co_pisala(volaj('rozky-2', odp('hovor-mama', 'rozky')))).toEqual(['siesty']); expect(() => den({ 'rozky-2': [odp('rozky', 'zijem'), co('volaj:mama')], 'volaj-mama-1': [odp('hovor-mama', 'rozky')] })).toThrow(/nedá/); });
+});
+
+describe('triedna nezdvihne a pýta sa, o čo ide', () => {
+  const volaj = (po: string, v: number, ...x: Udalost[]): ReturnType<typeof den> => den({ [po]: [co('volaj:triedna')], [`hovor-triedna-pise-${v}`]: x });
+  it('po tretej sa dá napísať, že na zozname niekto chýba', () => { const d = volaj('chybas', 1, odp('triedna-1', 'zoznam')); expect(d.od('triedna').join(' ')).toMatch(/Už ťa tam mám/); expect(d.h.stav.fakty['exkurzia-idem']).toBe(true); expect(() => volaj('taktika-1', 1, odp('triedna-1', 'zoznam'))).toThrow(/nedá/); });
+  it('o výhre sa jej dá povedať, a keď ju potom uvidí, spozná ju', () => {
+    const a = ukaz('vyhra', 'triedna'), d = volaj('pointa-2', 1, odp('triedna-1', 'vyhra'), a); expect(d.po(a, 'triedna').at(-1)).toBe('Áno, to je ona. Pán školník vyhral dvakrát.'); expect(d.ma('ukaz-vyhra-triedna-1')).toBe(false); expect(d.h.stav.fakty.dospely).toBe(true);
+    expect(() => den({ vyhra: [ukaz('vyhra', 'triedna'), co('volaj:triedna')], 'hovor-triedna-pise-1': [odp('triedna-1', 'vyhra')] })).toThrow(/nedá/);
+  });
+});
+
 describe('exkurzia', () => {
+  it('koho už triedna zapísala, toho Kubo neposiela napísať jej', () => {
+    expect(den({ chybas: [odp('dodatocne', 'uniklo'), odp('chybas', 'jakub')] }).od('kubo')).toContain('toho poznam. nosi dve desiaty'); expect(() => den({ chybas: [odp('dodatocne', 'overit'), odp('chybas', 'opravit')] })).toThrow(/nedá/); expect(() => den({ chybas: [odp('chybas', 'alergia')] })).toThrow(/nedá/);
+  });
   it('kto ju už potvrdil, toho nikto neposiela potvrdiť ju', () => {
     const d = den({ exkurzia: [...IDEM, ukaz('exkurzia', 'triedna')], 'taktika-1': [ukaz('exkurzia', 'mama'), ukaz('exkurzia', 'trenerka')], 'taktika-2': [posli('exkurzia', 'mama')] }); for (const k of ['triedna', 'mama', 'trenerka']) expect(d.od(k).join(' ')).not.toMatch(/potvr|napíš jej/i);
   });
