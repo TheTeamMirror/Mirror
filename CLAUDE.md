@@ -21,6 +21,10 @@ A single endless chat is what made G1 expensive. End the chat when its piece is 
 - [ ] 9. G4: Dávka, Dielňa, Doma, Prezentácia, Pre dospelých
 - [ ] 10. G5: everything in section 16 of the brief, PWA, Dockerfile
 
+Ideas beyond the brief are in `DENNIK.md`, „Nápady na neskôr“. Do not build them unasked.
+
+**GitHub:** nothing was uploaded by 31 Dec 2026 (`git remote -v` tells whether that changed). The user has an existing repo with admin rights and will do it themselves or give you the address. The rehearsed way keeps what is already there, because Mirror gets its own branch: `git remote add origin <address>`, `git branch -m mirror`, `git push -u origin mirror`; afterwards a plain `git push`. `Mirror.html` contains four full names and a school, and every commit an e-mail address: if the repo is public, say so before the first push.
+
 ## Read this much, not more
 
 1. `DENNIK.md`: sections „Kde sme“, „Čo je ďalej“, „Kde sme sa odchýlili“, „Čo čitatelia chceli inak“, „Pravidlá, ktoré sa osvedčili“. The rest when something breaks.

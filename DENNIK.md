@@ -159,3 +159,13 @@ Overené 27. 12. 2026: **116 111** nonstop, bezplatne, anonymne; čet denne 18:0
 - Mama sa podpisuje „Mama“ a robí to iba ona. Babka nepíše čiarky a dáva 🌹. Ela píše bez dĺžňov, ale s veľkým písmenom a bodkou. Triedna píše správne.
 - Ďalšie správy do pondelka nepridávajte. Osem minút je dosť.
 - Keď veta znie ako z letáku, dieťa by ju neposlalo. Preč s ňou.
+
+## Nápady na neskôr
+
+Nie sú v zadaní a nikto ich nesľúbil. Sú zoradené podľa toho, koľko by podľa nás zmenili. Každý musí prejsť časťou 13 zadania. A najprv treba vedieť, či deti dočítajú pondelok.
+
+1. **Ukázať niekomu naozaj.** Dve deti vedľa seba, dva telefóny, jeden príbeh. Keď jedno ukáže správu Kubovi, pristane druhému v ruke a ono vyberie, čo Kubo odpíše. Iba z ponúknutých viet, bez voľného textu a bez mien. Dá sa to postaviť na miestnostiach z G3.
+2. **Ten istý deň z druhej strany.** Tri minúty toho istého pondelka v maminom telefóne: čo videla ona, keď dieťa napísalo „ok“, a čo, keď jej niečo ukázalo. Nikdy nie telefón toho, kto podvádza.
+3. **Tón, ktorý chýba.** Každý z 8.B má v zvuku hladiny vlastný tón a spolu znejú ako jeden súzvuk. Vo štvrtok Ninin chýba. Nikto na to neupozorní, ale v čiarach to musí byť aj vidno, aby o to neprišiel ten, kto nepočuje.
+4. **Skutočné hlasy.** Hlasovky a hovory nahovoria ľudia: Nina v kúpeľni, babka pri rádiu. Zvuk sa stiahne, až keď ho treba, a prepis ostáva.
+5. **Trieda píše 8.B.** Deti na papieri vymyslia, čo by odpísal Kubo alebo čo by poslali do skupiny, a učiteľ to cez Dielňu pustí do príbehu. Iba obyčajné správy a pomoc, nikdy nie slová toho, kto podvádza.
