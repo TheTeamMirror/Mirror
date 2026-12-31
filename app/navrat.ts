@@ -8,8 +8,8 @@ const ZASOBA = 6;                                                               
 export function navrat(nazad: () => boolean): void {
   const teraz = (): number => (history.state as { mirror?: number } | null)?.mirror ?? 0; let kde = teraz(), sam = false;
   const priprav = (e: Event): void => {
-    if (e.isTrusted && !((e as PointerEvent).button > 2)) try {                 // the side buttons of a mouse are not a tap, they are this very button
-      for (; kde < ZASOBA; kde++) history.pushState({ mirror: kde + 1 }, ''); } catch { /* a page that may not touch the history lives without it */ }
+    if (!e.isTrusted || (e as PointerEvent).button > 2) return;                 // the side buttons of a mouse are not a tap, they are this very button
+    try { for (; kde < ZASOBA; kde++) history.pushState({ mirror: kde + 1 }, ''); } catch { /* a page that may not touch the history lives without it */ }
   };
   for (const u of ['click', 'pointerup', 'keyup'] as const) addEventListener(u, priprav, true);
   addEventListener('popstate', () => {
