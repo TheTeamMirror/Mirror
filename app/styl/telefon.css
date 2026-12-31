@@ -193,6 +193,7 @@ button.riadok:focus-visible{outline-offset:-3px}
 @keyframes zhora{from{opacity:0;transform:translateY(-1.2em)}}@keyframes hore{to{opacity:0;transform:translateY(-1.2em)}}
 .oznamenie b{display:block;font-weight:600;line-height:1.25;font-size:.92em;color:var(--bridlica-3)}
 .oznamenie span.t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.28}
+.oznamenie.dalsia .t:last-child{-webkit-line-clamp:3}
 
 /* ───── Holding a message ───── */
 .zaclona{position:absolute;inset:0;z-index:32;background:rgba(0,3,18,.78);display:flex;flex-direction:column;justify-content:flex-end;animation:objav 180ms linear both}

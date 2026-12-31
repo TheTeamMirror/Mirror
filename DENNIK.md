@@ -22,7 +22,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 ## Čo je hotové
 
 - **Stroj príbehu** (`jadro/`): čistý a deterministický. Deň je zoznam ťahov, preto sa dá otvoriť presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Pokrytý testami na 100 %.
-- **Pondelok** (`pribeh/pondelok.ts`): 446 správ vo všetkých vetvách, 63 miest na odpoveď, 151 pravidiel. Kto hrá obyčajne, dostane ich za deň asi 65, kto sa všetkého dotkne, do 91. Polovica až dve tretiny nič nechcú.
+- **Pondelok** (`pribeh/pondelok.ts`): 467 správ vo všetkých vetvách, 64 miest na odpoveď, 195 pravidiel. Za jeden deň ich príde 60 až 91, najčastejšie okolo 73. Viac než polovica z nich nič nechce.
 - **Hladina** (`hladina/`): 96 čiar, WebGL2 a záloha bez neho, zvuk zo syntézy, žiadny súbor.
 - **Telefón a večer** (`app/`): osem aplikácií, os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
 - **Rám:** Simulácia, Zvuk a Pomoc sú mimo príbehu a na každej obrazovke rovnaké.
@@ -57,7 +57,14 @@ V každom kole sa deň prešiel v prehliadači, nafotil a prezrel. Potom dostali
 2. Najťažšia večerná obrazovka začínala zoznamom a utešovala až na konci. V *Pomoci* nebolo nič pre dieťa, ktoré už cudziemu niečo poslalo. → Najprv „Nie je to tvoja vina“, až potom zoznam. V *Pomoci* je odsek o fotke a tajomstve a dve skratky hneď pod číslami.
 3. Na telefóne nebolo vidno ani červenú, ani zelenú, silueta bola malá a dve verzie po *Späť* sa nedali čítať. → Udalosť beží po čiare dňa, silueta je väčšia, krídla najprv povedia, čo sa v ktorej verzii stalo, a až potom sa zložia.
 
-<!-- KOLO 6 -->
+**6. kolo**
+1. Kto správu niekomu ukázal, čakal na druhú polovicu odpovede trinásť sekúnd. Telefón si myslel, že dieťa ešte premýšľa nad starou otázkou. Kto tú istú vec ukázal druhý raz, dostal vetu, akoby ju ten človek videl prvý raz. → Odpoveď na to, čo dieťa spravilo, nečaká nikdy a stráži to [testy/dirigent.test.ts](testy/dirigent.test.ts). Druhé ukázanie má vlastné odpovede.
+2. Keď sa os zastavila, stál pod čiarou význam správy, ktorá už zmizla, a nad čiarou iná veta toho istého človeka. → Správa, ktorá sa práve otočila, má pri mene aj svoje pôvodné slová.
+3. „daj nove heslo a vyhod ho“ sa dalo prečítať ako *vyhoď heslo*, Rišo neveril dieťaťu ako prvý a README dávalo deťom napísať falošnú správu, čo zakazuje bod 13.2. → Prepísané. Kto nehrá, dostane dve hotové správy a tri otázky.
+
+Okrem toho: motýľ je motýľom aj na telefóne, falošná stránka sa zmestí celá aj na nízky notebook, hladina po zmene veľkosti okna už neblikne načierno a kto má vypnutý pohyb, má „A toto má niekto cudzí“ na vlastnej strane.
+
+<!-- KOLO 7 -->
 
 ## Čo sa nepodarilo alebo dalo najviac práce
 
@@ -76,7 +83,7 @@ V každom kole sa deň prešiel v prehliadači, nafotil a prezrel. Potom dostali
 ## Kde sme sa odchýlili od zadania
 
 - **Večerné vety.** „Radosť vypína otázky.“, „Jediný krok…“, „Tlačí na teba čas…“ a „Zatiaľ nič…“ sme nahradili. Zrkadlo hovorí len to, čo je pravda aj pre dieťa, ktoré spravilo opak.
-- **„Nechce nič. Len píše.“** je pod správou, nie pri každej na osi zvlášť. Holé čiary majú jeden spoločný nápis „Tieto nechceli nič.“
+- **„Nechce nič. Len píše.“** je pri správe, ktorá sa práve otočila, nie pri každej na osi zvlášť. Holé čiary majú jeden spoločný nápis „Tieto nechceli nič.“
 - **Pod „Naostro toto tlačidlo neexistuje.“** je druhá veta: „Povedať to niekomu sa dá vždy. Aj po roku.“ Prvá sama nechávala dieťa, ktorému sa to stalo, bez východiska.
 - **Prvá veta** hovorí „Na deň dostaneš cudzí telefón.“ Týždeň ešte neexistuje. V G2 ju vráťte.
 - **Deň nekončí zadržanou správou.** Napínanie na zajtra by porušilo bod 13.9.
@@ -86,7 +93,7 @@ V každom kole sa deň prešiel v prehliadači, nafotil a prezrel. Potom dostali
 - **V aplikácii na telefóne** je svietiaca čiara hranou hlavičky. Inak by bežala za menami a adresami.
 - **Odkazy „Som učiteľ“, „Som rodič“ a „Prezentácia“** na prvej obrazovke nie sú, lebo ešte nikam nevedú.
 - **Účet: najprv nové heslo, potom odhlásiť všade.** Zadanie to má naopak. Kto pozná staré heslo, po odhlásení by sa hneď vrátil.
-- **Prvá obrazovka** má dole malú vetu „Telefón aj ľudia v ňom sú vymyslení.“ a **pod „Toto vidí ktokoľvek“** je „Vidí požičaný telefón. Teba nie.“ Bez nich si časť čitateľov myslela, že sa díva na skutočné dieťa.
+- **Prvá obrazovka** má dole malú vetu „Telefón aj ľudia v ňom sú vymyslení.“ a **pod „Toto vidí ktokoľvek“** je „Reč je o požičanom telefóne. Tvoje sú len tie sekundy.“ Bez nich si časť čitateľov myslela, že sa díva na skutočné dieťa.
 - **Prvé tlačidlo na osi** príde až po prvom potiahnutí, inak samo o deväť sekúnd. Jasné tlačidlo pod niečím, čoho sa ešte nikto nedotkol, by bolo to jediné, čoho sa niekto dotkne.
 - **Dve z troch odpovedí Nine** a slová pri otázke „Čo ťa presvedčilo?“ sú prepísané do reči detí.
 
@@ -101,7 +108,7 @@ V každom kole sa deň prešiel v prehliadači, nafotil a prezrel. Potom dostali
 - **Siedma odpoveď „nič, klikám na všetko“** pri otázke „Čo ťa presvedčilo?“ Zadanie chce šesť. Kto nechce odpovedať, stlačí *Ďalej*.
 - **Tomáš: „videl som tvoj ig“ a „16 😛“.** Sú zo slajdov a nič šikovnejšie nedostane.
 - **„Prúd“, „Pozrieť bližšie“, „Položiť telefón“** sú slová zo zadania.
-- **Motýľ.** Niekomu pripadal ako ozdoba. Je to obraz zo zadania a teraz aj niečo hovorí.
+- **Motýľ.** Niekomu pripadal ako ozdoba. Je to obraz zo zadania a teraz aj niečo hovorí. Na telefóne sa do krídel zmestia iba názvy oboch verzií, slová stoja pod nimi.
 
 ## Pomoc: čo sme overili a čo nás trápi
 

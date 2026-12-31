@@ -1,6 +1,6 @@
 /* The conductor. The engine knows what comes next; this decides when. Messages of one burst follow each other at the
-   pace of people typing. A new scene waits until the child has stopped doing things. Thinking costs nothing:
-   while something is open that the child is choosing in, the day stands still. */
+   pace of people typing. A new scene waits until the child has stopped doing things. Thinking costs nothing: while something
+   is open that the child is choosing in, nobody new comes, not even in the middle of a conversation. */
 import type { Planovane } from '../jadro/typy.ts';
 import { dalsie } from '../jadro/stroj.ts';
 import type { Hra } from './hra.ts';
@@ -29,6 +29,8 @@ export class Dirigent {
     if (!this.timer) return; const t = performance.now(), dt = Math.min(250, t - this.posledne); this.posledne = t; if (this.stoji || document.hidden) { this.naposledy += dt; return; }
     for (const [id, z] of this.odpocty) if (z > 0) this.odpocty.set(id, Math.max(0, z - dt));
     if (this.skonci()) return; const p = dalsie(this.h.stav); if (!p || this.h.stav.koniec) return;
+    /* only whoever is answering them goes on, and the seconds of a manipulator */
+    if (!p.prv && p.druh !== 'nula' && !this.h.stav.polozeny && this.o.mysli()) { this.cakane = 0; this.naposledy = t; this.ukazPisanie(null); return; }
     const kluc = `${p.druh}:${p.id}`; if (kluc !== this.ciel) { this.ciel = kluc; this.cakane = 0; }
     this.cakane += dt; const [treba, davka] = this.treba(p), cas = davka ? this.cakane : Math.min(this.cakane, t - this.naposledy);
     this.ukazPisanie(davka && treba < 1e6 && cas > 260 && p.druh === 'sprava' ? p.id : null); if (cas < treba) return;
@@ -43,7 +45,7 @@ export class Dirigent {
     const { stav } = this.h, blizko = p.o - stav.cas < BURST;
     if (stav.polozeny) return this.lezi === 1 ? [1500, true] : blizko && p.druh === 'sprava' ? [1100, true] : [Infinity, false];
     if (p.druh === 'nula') return [this.odpocty.get(p.id) ? 1e9 : 0, true];     // real seconds, and only a manipulator has them
-    if (this.navrat && !this.o.mysli()) return [1300, true];
+    if (this.navrat) return [1300, true];
     if (p.druh === 'ticho') return blizko ? [600, true] : [this.pokoj(), false];
     const m = this.h.sprava(p.id);
     if (m.cez || (blizko && (p.prv || this.o.vRozhovore() !== m.vlakno || !this.otazka()))) return [m.pauza ?? PISE([...m.text].length), true];
@@ -56,7 +58,6 @@ export class Dirigent {
   }
   /* the quiet a new scene waits for: longest while a question is open in front of the child */
   private pokoj(): number {
-    if (this.o.mysli()) { this.naposledy = performance.now(); return 13000; }
     if (this.otazka()) return 13000; if (this.o.inde()) return 11000; return this.h.neprecitane(...this.h.den.vlakna.map(x => x.id)) ? 9000 : 5200;
   }
   private ukazPisanie(id: string | null): void {

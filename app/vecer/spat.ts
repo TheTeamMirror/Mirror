@@ -17,14 +17,14 @@ const NADYCH = 4200;                                                            
 export function scenaSpat(v: Vecer): Scena {
   const { den, h, p, zv, j } = v.o, meno = h.meno, uz = uzliky(den, h.stav), o = uz.map(u => h.stav.zaznam.find(z => z.druh === 'sprava' && z.id === u.sprava)!.o);
   const e = el('div.spat'); let ziva = true, upraceme: (() => void)[] = [], meraj: () => void = () => {}; const skusene = new Set<string>();
-  const casovac = (f: () => void, ms: number): void => { const i = setTimeout(() => { if (ziva) f(); }, ms); upraceme.push(() => clearTimeout(i)); };
+  const casovac = (f: () => void, ms: number): void => { upraceme.push(p.potom(ms, () => { if (ziva) f(); })); };
   function ukaz(novy: HTMLElement, m: () => void = () => {}): void {
     upraceme.forEach(f => f()); upraceme = []; for (const s of [...e.children] as HTMLElement[]) { s.classList.add('odchod'); s.inert = true; setTimeout(() => s.remove(), KLUD ? 0 : 420); }
     novy.classList.add('scena'); novy.classList.toggle('po', !!e.children.length); e.append(novy); meraj = m; if (e.isConnected) m();
   }
 
   /* ── the braid ── */
-  function vrkoc(): void {
+  function vrkoc(kde?: Uzlik): void {
     const b = uz.map((u, i) => el(`button.uzol${skusene.has(u.id) ? '.skusene' : ''}`, { type: 'button', onclick: () => chyt(u, i), onpointerenter: () => zachvej(i), onfocus: () => zachvej(i) }, el('span.bod', { 'aria-hidden': 'true' }), el('span.meno', null, el('b', null, u.nazov), el('small', { text: naHodiny(o[i]) }))));
     const s = el('div.vrkoc-obal', null, el('h2', { tabindex: -1 }, 'Späť'), el('p', null, 'Vyber si chvíľu a skús ju inak.'), el('div.vrkoc', { role: 'group', 'aria-label': 'Uzly dňa' }, b));
     p.odraz(null); p.tempo(1); p.napni(0); p.svetlo(.95); p.utlm(1, 600); p.ciara('klud', 600); J.vrkoc.sila.fill(0);
@@ -33,7 +33,7 @@ export function scenaSpat(v: Vecer): Scena {
       const c = r.map(q => (zvislo ? q.top + q.height / 2 : q.left + q.width / 2)), krok = r.length > 1 ? c[1] - c[0] : 200, zac = zvislo ? c[0] - krok * .5 : -.03 * W, kon = zvislo ? c.at(-1)! + krok * .62 : 1.03 * W;
       Object.assign(V, { zvislo, dl: (kon - zac) / S, x: zvislo ? (r[0].left + r[0].width / 2 - W / 2) / S : (zac - W / 2) / S, y: zvislo ? (zac - H / 2) / S : (r[0].top + r[0].height / 2 - H / 2) / S, sirka: Math.min(zvislo ? .058 : .13, krok / S * .56), uzly: c.map(q => (q - zac) / (kon - zac)) }); p.ozivni(300);
     });
-    p.tvar('vrkoc', 1700); v.tlacidlo('Ďalej', skusene.size > 0); v.druhe(null);
+    p.tvar('vrkoc', 1700); v.tlacidlo('Ďalej', skusene.size > 0); v.druhe(null); if (kde) b[uz.indexOf(kde)].focus({ preventScroll: true });      // whoever comes back stands at the knot they came from
   }
   function zachvej(i: number): void { const s = J.vrkoc.sila[i]; if (s > .5 || KLUD) return; zv.brnkni(h.osoba(h.sprava(uz[i].sprava).od).ton, .3); p.prechod(900, k => { J.vrkoc.sila[i] = Math.sin(k * Math.PI) * 1.1; }, undefined, VLNKA); }
   function chyt(u: Uzlik, i: number): void {
@@ -43,7 +43,7 @@ export function scenaSpat(v: Vecer): Scena {
   /* once a day, and with room around it. Below the line, just as large, what does exist: whoever is reading this may need it.
      It stays for as long as they want; a touch goes on, and after a while a button says where to. */
   function naostro(kam: number, potom: () => void): void {
-    let raz = false; const dalej = (): void => { if (raz || !ziva) return; raz = true; v.druhe(null); potom(); };
+    let raz = false; const od = performance.now(), dalej = (): void => { if (raz || !ziva || performance.now() - od < 600) return; raz = true; v.druhe(null); potom(); };
     const veta = el('p', null, 'Naostro toto tlačidlo neexistuje.'), druha = el('p.druha', null, 'Povedať to niekomu sa dá vždy. Aj po roku.'), b = el('button.naostro', { type: 'button', onclick: dalej }, veta, druha);
     ukaz(b, () => { J.os = ((veta.getBoundingClientRect().bottom + druha.getBoundingClientRect().top) / 2 - p.h.H / 2) / p.h.S; J.zaves.fill(J.os); p.ozivni(300); });
     p.tvar('zaves', 1300); b.focus({ preventScroll: true }); casovac(() => { if (!raz) v.druhe(`Späť na ${naHodiny(kam)}`, dalej); }, NADYCH);
@@ -75,13 +75,13 @@ export function scenaSpat(v: Vecer): Scena {
     const t = new Telefon(h2, p, zv, j), vl = h.sprava(u.sprava).vlakno, kam: Kam = vl === 'telefon' ? { a: 'nastavenia', cast: 'ucet' } : vl === '8b' || vl === 'oznamy' ? { a: 'trieda', v: vl } : h.vlakno(vl).druh === 'mail' ? { a: 'posta', id: vl } : { a: 'vlakno', id: vl };
     ukaz(el('div')); v.el.classList.add('hra'); v.o.telefon(t); t.el.classList.add('vstava'); for (const d of t.el.querySelectorAll('.dnes')) d.textContent = 'ešte raz'; j.el.append(t.el); j.kamera(.44, .84, .03, 0); j.rozmer(); t.chod(kam); p.napni(h2.stav.napatie, 700); t.d.spusti();
     const m = h2.sprava(u.sprava); if (m.odpocet) t.d.odpocty.set(m.id, m.odpocet * 1000);
-    let kon = 0, uzs = false; const dost = (): void => {
-      if (uzs) return; uzs = true; clearTimeout(kon); stop(); t.odchod = true; t.d.zastav(); if (!t.lezi) t.zatmi(); const vstupy = h2.vstupy.slice(od);
-      setTimeout(() => t.el.classList.add('odlozene'), KLUD ? 0 : 650); setTimeout(() => { t.zrus(); v.o.telefon(null); v.el.classList.remove('hra'); if (ziva) kridla(u, vetva(den, meno, h.vstupy, u, vstupy).vstupy); }, KLUD ? 0 : 1250);
+    let kon: (() => void) | null = null, uzs = false; const dost = (): void => {
+      if (uzs) return; uzs = true; kon?.(); stop(); t.odchod = true; t.d.zastav(); if (!t.lezi) t.zatmi(); const vstupy = h2.vstupy.slice(od);
+      p.potom(KLUD ? 0 : 650, () => t.el.classList.add('odlozene')); p.potom(KLUD ? 0 : 1250, () => { t.zrus(); v.o.telefon(null); v.el.classList.remove('hra'); if (ziva) kridla(u, vetva(den, meno, h.vstupy, u, vstupy).vstupy); });
     };
     /* what was decided is allowed to be answered; then the phone lies down by itself */
-    const ticho = (n: number): void => { const d = dalsie(h2.stav); if (n > 6 || !d || d.o - h2.stav.cas > 1.3) dost(); else kon = window.setTimeout(() => ticho(n + 1), 1300); };
-    const stop = h2.pocuvaj(() => { if (!kon && plati(u.hotovo, h2.stav)) kon = window.setTimeout(() => ticho(0), 2600); }); t.priPolozeni = () => { dost(); return true; }; t.priKonci = dost;
+    const ticho = (n: number): void => { const d = dalsie(h2.stav); if (n > 6 || !d || d.o - h2.stav.cas > 1.3) dost(); else kon = p.potom(1300, () => ticho(n + 1)); };
+    const stop = h2.pocuvaj(() => { if (!kon && plati(u.hotovo, h2.stav)) kon = p.potom(2600, () => ticho(0)); }); t.priPolozeni = () => { dost(); return true; }; t.priKonci = dost;
     upraceme.push(() => { if (!uzs) { uzs = true; stop(); t.zrus(); v.o.telefon(null); v.el.classList.remove('hra'); } });
   }
 
@@ -91,7 +91,7 @@ export function scenaSpat(v: Vecer): Scena {
      them, and in the end all the lines fall into the axis, with one version above it and the other below. */
   function kridla(u: Uzlik, druhe: readonly Udalost[]): void {
     skusene.add(u.id); const { chvile, rozchod } = dvojica(den, meno, h.vstupy, druhe, u.sprava), K = J.kridla, rovnake = rozchod < 0; K.l = K.p = K.oko = 0;
-    p.odraz(null); p.tempo(1); p.napni(0); p.svetlo(.9); p.utlm(1, 600); p.ciara('klud', 500); v.tlacidlo('Ďalej', false); v.druhe('Iná chvíľa', vrkoc);
+    p.odraz(null); p.tempo(1); p.napni(0); p.svetlo(.9); p.utlm(1, 600); p.ciara('klud', 500); v.tlacidlo('Ďalej', false); v.druhe('Iná chvíľa', () => vrkoc(u));
     const stlp = { l: el('div.k-stlp', { tabindex: 0, role: 'region', 'aria-label': 'Prvý raz' }), p: el('div.k-stlp', { tabindex: 0, role: 'region', 'aria-label': 'Ešte raz' }) }, nes = { l: el('div.k-nes', { 'aria-hidden': 'true' }), p: el('div.k-nes', { 'aria-hidden': 'true' }) };
     const s = el('div.kridla-obal', { onclick: () => naraz() }, el('h2.len-citac', { tabindex: -1 }, `${u.nazov}: prvý raz a ešte raz`));
     let uzko = false, pod: HTMLElement | null = null, teraz = -1; const rozloz = (): void => {
@@ -102,7 +102,7 @@ export function scenaSpat(v: Vecer): Scena {
       Object.assign(K, { s: L / .49 / S, sirka: bok / 1.12 / L, x: (b.left + x - W / 2) / S, y: (b.top + y - H / 2) / S }); pripravOko(von / S, -dlz / S); p.ozivni(300);
       for (const [k, z] of [['l', -1], ['p', 1]] as const) Object.assign(nes[k].style, { left: `${(x + z * von).toFixed(1)}px`, top: `${(y - dlz).toFixed(1)}px`, maxWidth: `${(.7 * bok).toFixed(1)}px` });
       s.style.setProperty('--pod', `${(y + .78 * L + 14).toFixed(1)}px`); if (uzko) { J.os = (b.top + b.height / 2 - H / 2) / S; J.zaves.fill(J.os); }
-      if (bolo !== uzko && teraz >= 0) { slova(teraz); if (rozisli) p.tvar(uzko ? 'zaves' : 'wings', 0); } if (nes.l.firstChild) otvorOko(0);                                          // a phone turned over in the middle of it
+      if (bolo !== uzko) { if (teraz >= 0) slova(teraz); if (rozisli) p.tvar(uzko ? 'zaves' : 'wings', 0); } if (nes.l.firstChild) otvorOko(0);                                          // a phone turned over in the middle of it
     };
     const otvor = (ms: number): void => { p.tvar('wings', 1100); casovac(() => { p.prechod(ms, k => { K.l = K.p = k; }, undefined, VLNKA); }, 420); };
     if (rovnake) { s.classList.add('nic'); s.append(el('p.k-rovnake', null, 'Rovnaké. Až\u00a0do\u00a0večera.')); ukaz(s, rozloz); if (KLUD) { K.l = K.p = 1; p.tvar('wings', 0); } else otvor(1700); $('h2', s)!.focus({ preventScroll: true }); v.tlacidlo('Ďalej', true); return; }

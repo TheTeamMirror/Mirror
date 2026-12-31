@@ -22,14 +22,14 @@ export class Povrch {
   h: Kreslic; dvaD = false;
   private bezi = new Set<Slucka>(); private cas = 0; private n = 0; private suma = 0; private stupen = 0; private predtym = 0; private vlecie = 0; private zive = 0; private naposledy = 0;
   private farba = rgb(FARBY.klud); private stop24?: () => void; private stopy: Record<string, (() => void) | undefined> = {};
-  stav24: Farba24 = 'klud'; zastavene = false;
+  stav24: Farba24 = 'klud'; private casovace = new Set<(stoj: boolean) => void>(); private stoji = false;
 
   constructor(cv: HTMLCanvasElement) {
     let h: Kreslic;
     try { if (new URLSearchParams(location.search).has('2d')) throw Error('2d'); h = new Hladina2(cv); }
     catch { const c = cv.cloneNode() as HTMLCanvasElement; cv.replaceWith(c); h = new Hladina2D(c); this.dvaD = true; }
     this.h = h; h.paint(FARBY.klud); JAVISKO.zaves.fill(0);
-    addEventListener('resize', () => { this.rozmer(); this.ozivni(); });
+    addEventListener('resize', () => { this.rozmer(); this.ozivni(); }); document.addEventListener('visibilitychange', () => this.prestav());
     if (!this.dvaD) h.cv.addEventListener('webglcontextlost', () => setTimeout(() => { if (this.h.strata) this.naDvaD(); }, 2500));
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { [this.h.mx, this.h.my] = this.h.zPixelov(e.clientX, e.clientY); this.ozivni(400); } }, { passive: true });
     if (!KLUD) requestAnimationFrame(t => this.snimka(t)); else h.kresli();
@@ -71,6 +71,17 @@ export class Povrch {
   private naDvaD(): void {
     const a = this.h as Hladina2, c = a.cv.cloneNode() as HTMLCanvasElement, b = new Hladina2D(c); for (const k of STAV) (b as unknown as Record<string, unknown>)[k] = a[k];
     c.style.cssText = a.cv.style.cssText; c.style.visibility = ''; a.cv.replaceWith(c); b.size(); this.h = b; this.dvaD = true; this.stupen = Math.min(this.stupen, 1); a.g.getExtension('WEBGL_lose_context')?.loseContext(); b.kresli();
+  }
+
+  /* The surface stands under Pomoc and in a tab nobody is looking at. Its timers stand with it, so nothing in the story goes by without the child. */
+  get zastavene(): boolean { return this.stoji; }
+  set zastavene(ano: boolean) { this.stoji = ano; this.prestav(); }
+  private prestav(): void { for (const f of [...this.casovace]) f(this.stoji || document.hidden); }
+  potom(ms: number, f: () => void): () => void {
+    let i = 0, od = 0; const cas = (stoj: boolean): void => {
+      if (stoj) { if (i) { clearTimeout(i); i = 0; ms -= performance.now() - od; } } else if (!i) { od = performance.now(); i = window.setTimeout(() => { this.casovace.delete(cas); f(); }, Math.max(0, ms)); }
+    };
+    this.casovace.add(cas); cas(this.stoji || document.hidden); return () => { clearTimeout(i); this.casovace.delete(cas); };
   }
 
   /* a function called once per frame with the elapsed milliseconds, until it returns false */

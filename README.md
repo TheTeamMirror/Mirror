@@ -8,14 +8,14 @@ Hotový je **pondelok** aj s večerom. Ostatné dni, režim pre triedu, domáca 
 
 > S deťmi Mirror zatiaľ nikto nevyskúšal. Nevieme, či funguje, a aj časy nižšie sú len náš odhad. Túto verziu nevidel ani psychológ, ani nikto iný zvonka. Berte ju ako prvú a buďte pri tom.
 >
-> Kto za tým stojí a komu napísať: *(tím sem doplní meno a kontakt, a to isté do súboru `app/kto.ts`, aby to bolo aj v aplikácii)*
+> **Kto za tým stojí a komu napísať:** ______________________ *(doplní tím, skôr než Mirror niekomu pošle)*
 >
 > **Adresa pre našu školu:** ______________________ *(doplní správca siete, skôr než návod pošle učiteľom)*
 
 ## Päť minút pred zvonením
 
 1. **Vedia o tom rodičia?** List pre nich je nižšie a majú ho mať aspoň tri dni vopred. Ak ho ešte nemajú, pošlite ho a hrajte nabudúce.
-   **Čo dnes namiesto toho?** [Hodina bez telefónov](#hodina-bez-telefónov), je nižšie a stačí na ňu tabuľa.
+   **Čo dnes namiesto toho?** [Hodina bez telefónov](#hodina-bez-telefónov). Je nižšie a stačí na ňu tabuľa.
 2. **Máte adresu Mirrora?** Má byť hore v rámčeku. Otvorte ju na projektore v prehliadači Chrome alebo Edge, kliknite na stránku pravým tlačidlom myši a vyberte QR kód. Deti naň namieria fotoaparát a každé hrá na svojom telefóne.
    **Nemáte ju?** V priečinku `dist` otvorte dvojklikom súbor `mirror.html` a hrajte spolu na projektore. Internet netreba.
    **Nemáte ani ten?** Vypýtajte si ho od toho, kto vám Mirror poslal, a hrajte nabudúce.
@@ -40,7 +40,7 @@ Hotový je **pondelok** aj s večerom. Ostatné dni, režim pre triedu, domáca 
 
 Deň trvá asi osem minút, večer tri až päť. Kto skončí skôr, stlačí na konci *Iná chvíľa* a zahrá jednu chvíľu dňa inak. Alebo napíše na papier najlepšiu správu dňa.
 
-**Po pätnástich minútach povedzte,** že ostáva päť. **Po dvadsiatich zastavte všetkých**, aj tých, čo nedohrali. Kto hrá na svojom telefóne, o nič nepríde: pokračovať môže doma alebo nabudúce, presne tam, kde prestal. Na školskom počítači sa deň po hodine vymaže a nabudúce sa začína odznova. Povedzte im to vopred.
+**Po pätnástich minútach povedzte,** že ostáva päť. **Po dvadsiatich zastavte všetkých**, aj tých, čo nedohrali. Kto hrá na svojom telefóne, o nič nepríde: pokračovať môže doma alebo nabudúce, presne tam, kde prestal. Na školskom počítači sa deň sám nevymaže: pred odchodom nech každý otvorí vľavo hore *Simulácia* a stlačí *Vymazať všetko*. Nabudúce začne odznova. Povedzte im to vopred.
 
 **Keď zastavíte, povedzte všetkým:** „Ak sa niekomu niečo z toho stalo naozaj, hoci aj dávno, nie je to jeho vina. Vpravo hore je *Pomoc*. Po hodine môžete prísť za mnou, a ak tu nebudem, za *(meno)*.“ To meno si zistite skôr, než začnete.
 
@@ -49,7 +49,7 @@ Deň trvá asi osem minút, večer tri až päť. Kto skončí skôr, stlačí n
 - Zatiahnite závesy, obrazovka je tmavá.
 - Písmo zväčšíte klávesmi Ctrl a +, stačí dva- až trikrát.
 - Správy čítajte nahlas. Zo zadnej lavice ich nevidno.
-- Keď príde správa, ktorá niečo chce, najprv kliknite na *Napíš…* alebo ju podržte. Kým je ponuka otvorená, deň stojí. Až potom sa opýtajte triedy, čo s ňou.
+- Keď príde správa, ktorá niečo chce, podržte ju myšou. Kým je ponuka otvorená, nič nové nepríde a môžete sa triedy pýtať, čo s ňou. Beží iba odpočet pod výhrou, a keď dobehne, nestane sa nič.
 
 ## Hodina bez telefónov
 
@@ -65,8 +65,10 @@ A tri otázky: **Ktorá je pravá? Podľa čoho sa to dá spoznať? Komu by sa d
 | --- | --- |
 | 10 minút | každý sám na papier |
 | 10 minút | vo dvojiciach: na čo prišiel ten druhý a ja nie? |
-| 15 minút | spolu na tabuľu. Súria obe, takže podľa toho sa to spoznať nedá. Odpovede sú v tabuľke nižšie, v riadkoch 14:20 a 14:33. |
+| 15 minút | spolu na tabuľu. Súria obe, takže podľa toho sa to spoznať nedá. Potom prezraďte, čo by zistili v telefóne: účet *apple_official_1* vznikol dnes ráno, nemá fotku a stránku, na ktorú posiela, si mohol kúpiť hocikto. O exkurzii hovorila triedna aj na hodine a písala rodičom. |
 | 10 minút | čísla, ktoré sa oplatí poznať: Linka detskej istoty 116 111, Polícia 158, tiesňová linka 112. A veta, ktorou sa dá začať: „Potrebujem ti niečo ukázať.“ |
+
+Koncovka *.nanecisto* je vymyslená, aby adresa nikam neviedla. Keď sa na ňu niekto spýta, povedzte to rovno.
 
 ## Čo je v pondelku
 
@@ -76,7 +78,7 @@ A tri otázky: **Ktorá je pravá? Podľa čoho sa to dá spoznať? Komu by sa d
 | 14:33 | „Vyhral si iPhone 17 Pro Max!“ a pod tým odpočet. | Falošná výhra, ktorá chce heslo (phishing). Účet vznikol dnes ráno, nikto nesúťažil a takú adresu si kúpi hocikto. Keď čas vyprší, nestane sa nič. |
 | 16:40 | Trieda zbiera fotky na nástenku a na stránku školy. | Na fotke býva viac, než si všimneme: číslo domu, názov školy, zastávka pod oknom. |
 | 18:40 | V účte je niekto cudzí. V tvojom, ak heslo odišlo, inak v Mininom. | Z jej účtu príde tá istá výhra, ale Miňa takto nepíše. Pomôže dať si nové heslo a potom odhlásiť všetky zariadenia. |
-| 21:14 | „ahojjj nechces spoznat“ od neznámeho Tomáša. | Účet má tri týždne, žiadnych spoločných kamarátov a na jedinej fotke je auto. Žiadosť sa dá prijať, vymazať, zablokovať, ukázať niekomu alebo nechať tak. |
+| 21:14 | „ahojjj nechces spoznat“ od neznámeho Tomáša. | Účet má tri týždne, nemáte spoločných kamarátov a na jedinej fotke je auto. Žiadosť sa dá prijať, vymazať, zablokovať, ukázať niekomu alebo nechať tak. |
 
 Keď tieto znaky chýbajú, ešte to neznamená, že je správa v poriadku. Rozhoduje, čo chce.
 
@@ -118,15 +120,15 @@ Hra počká. Čísla, na ktorých pomôžu, sú na každej obrazovke vpravo hore
 
 Toto môžete poslať tak, ako to je:
 
-> Dobrý deň, *(deň a dátum)* na hodine skúsime Mirror. Je to vymyslený telefón dieťaťa z 8.B a v ňom jeden obyčajný deň: správy od kamarátov, od mamy, od babky. Trieda si v ňom posiela aj domácu úlohu, lebo tak to v triedach chodí. Medzi správami je falošná výhra, ktorá chce heslo, niekto cudzí v účte a pozdrav od neznámeho človeka, ktorý sa chce zoznámiť. Deti vopred vedia, že telefón aj ľudia v ňom sú vymyslení, a ja budem celý čas pri nich.
+> Dobrý deň, *(deň a dátum)* na hodine skúsime Mirror. Je to vymyslený telefón dieťaťa z 8.B a v ňom jeden obyčajný deň: správy od kamarátov, od mamy, od babky. Trieda si v ňom posiela aj domácu úlohu, lebo tak to v triedach chodí. Medzi správami je falošná výhra, ktorá chce heslo, niekto cudzí v účte a pozdrav od neznámeho človeka, ktorý sa chce zoznámiť. Deti vopred vedia, že telefón aj ľudia v ňom sú vymyslení, a na hodine budem celý čas pri nich.
 >
-> Hrať budú na svojich telefónoch. Kto telefón nemá alebo ho nechce použiť, dostane školský počítač.
+> Hrať budú na svojich telefónoch. Kto telefón nemá alebo ho nechce použiť, dostane školský počítač. Kto nedohrá, môže na svojom telefóne pokračovať doma. Buďte pri tom, prosím, Vy. Vopred si to môžete pozrieť tu: *(adresa Mirrora)*. Adresy, ktoré prídu v správach, patria k príbehu. V skutočnom prehliadači ich neotvárajte.
 >
-> Mirror sa nepýta na meno, vek ani skutočné heslo a na internet nič neposiela. Server školy si môže zapísať iba to, že niekto stránku otvoril. V zariadení, na ktorom dieťa hrá, ostane iba záznam o tom, čo v príbehu spravilo a za koľko sekúnd odpovedalo. Vymaže sa jedným tlačidlom.
+> Mirror sa nepýta na meno, vek ani skutočné heslo a na internet nič neposiela. Server, na ktorom je, si ako pri každej inej stránke môže zapísať, kedy, z akej sieťovej adresy a z akého zariadenia ju niekto otvoril. Čo v nej dieťa robilo, sa nedozvie. V zariadení, na ktorom dieťa hrá, ostane iba záznam o tom, čo v príbehu spravilo, za koľko sekúnd odpovedalo a ktoré slovo si večer vybralo pri jednej otázke. Vymaže sa jedným tlačidlom.
 >
 > Je to prvá verzia. S deťmi ju ešte nikto nevyskúšal a nevidel ju ani psychológ. Skôr než začneme, prečítajú si deti stránku *Pomoc*: sú na nej čísla liniek a rady, čo robiť, keď im píše niekto cudzí, keď sa im niekto vyhráža alebo má ich fotku.
 >
-> **Prosím, odpíšte mi áno alebo nie.** Kto neodpíše, dostane inú prácu.
+> **Prosím, odpíšte mi áno alebo nie.** Ak neodpíšete, Vaše dieťa hrať nebude a dostane inú prácu.
 >
 > Večer sa ho môžete opýtať, ktorá správa bola najvtipnejšia. A ktorú by Vám ukázalo.
 >
@@ -179,8 +181,8 @@ npm run preview
 
 - **Na nič sa nepýta.** Nechce meno, vek, triedu ani e-mail a nikde sa v ňom nedá písať vlastný text.
 - **Nič neposiela.** Nemá analytiku, reklamu, cudzie písma ani cookies. Nepoužíva kameru, mikrofón ani polohu.
-- **Pamätá si jediný záznam,** a to iba v prehliadači, v ktorom sa hralo: meno vybraté na telefóne, zoznam ťahov, pri odpovediach aj to, koľko sekúnd trvali, naposledy otvorenú obrazovku a či je zapnutý zvuk. Celý sa dá prečítať aj vymazať v časti *Simulácia*.
-- **Váš server** si môže zapísať, že si niekto stránku otvoril, ako pri každej inej stránke. Čo v nej robil, sa nedozvie.
+- **Pamätá si jediný záznam,** a to iba v prehliadači, v ktorom sa hralo: meno vybraté na telefóne, zoznam ťahov, pri odpovediach aj to, koľko sekúnd trvali, slovo vybraté večer pri jednej otázke, naposledy otvorenú obrazovku a či je zapnutý zvuk. Celý sa dá prečítať aj vymazať v časti *Simulácia*.
+- **Váš server** si ako pri každej inej stránke môže zapísať, kedy, z akej sieťovej adresy a z akého zariadenia ju niekto otvoril. Čo v nej robil, sa nedozvie.
 - **Von vedú iba odkazy v časti *Pomoc*:** tri telefónne čísla, jeden e-mail a štyri adresy. Otvoria sa, len keď na ne niekto klikne.
 
 ---

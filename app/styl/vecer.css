@@ -9,6 +9,8 @@
 .vecer h2{font-weight:700;font-size:1.7em;line-height:1.15}
 .vecer h2:focus-visible{outline:none}
 .vecer-dole{position:absolute;left:0;right:0;bottom:0;padding:.7em 1rem calc(1.05em + var(--bezp-d));display:flex;align-items:center;justify-content:center;gap:.5em;pointer-events:none;z-index:6;animation:objav 1200ms 500ms linear both}
+/* a phone on its side: everything that is only air gives way first */
+@media (orientation:landscape) and (max-height:480px){.vecer{--dole:calc(3.6em + var(--bezp-d))}.vecer-dole{padding:.25em 1rem calc(.5em + var(--bezp-d))}}
 .vecer-dole .tl{pointer-events:auto;min-width:7.2em;transition:background-color 700ms,color 700ms,border-color 700ms}
 @keyframes objav{from{opacity:0}to{opacity:1}}
 @keyframes von{from{opacity:1}to{opacity:0}}
@@ -69,6 +71,8 @@
 .os-pokoj{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 1.1em calc(100% - 1.5em),transparent);mask-image:linear-gradient(transparent,#000 1.1em calc(100% - 1.5em),transparent)}
 .os-pokoj .os-stlp{position:static;margin:0 auto;padding-bottom:1.7em}
 .os-pokoj .os-rub{visibility:visible}
+.os-pokoj .os-rub small{flex-wrap:wrap;row-gap:0;max-width:calc(100% + 1.1em)}
+.os-pokoj .os-rub.spojeny{padding-top:.5em}
 .os-pokoj .os-ticho{background:linear-gradient(var(--bridlica-6),var(--bridlica-6)) 0 50%/100% 1px no-repeat}
 .os-pokoj .os-ticho.tieto{visibility:visible;background:none}
 .os-pokoj .os-ticho.povie{height:auto;background:none;padding-block:.4em;color:var(--bridlica-4)}
@@ -81,7 +85,7 @@
 .vidno{display:grid;grid-template-rows:minmax(calc(var(--vyska)*.36),1fr) auto minmax(0,auto);padding:calc(var(--hore) + .2em) 1.15rem var(--dole)}
 .vidno-hlava{padding-top:.3em}
 .vidno-hlava h2{font-size:min(1.7em,8.7vw)}
-.vidno-hlava p{font-size:max(16.5px,.92em);color:var(--bridlica-4);padding-bottom:.3em;text-wrap:balance}
+.vidno-hlava p{font-size:max(16.5px,.92em);color:var(--bridlica-4);padding:.15em 0 .3em;text-wrap:balance}
 @media (max-height:720px) and (max-width:760px){.vidno{grid-template-rows:minmax(calc(var(--vyska)*.215),1fr) auto minmax(0,auto)}}
 .vidno-miesto{order:-1;min-height:0}
 .vidno-text{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -97,11 +101,16 @@
 .vidno-druhy h2{font-size:1.5em}
 .vidno-druhy p{padding:.3em 0 .35em;text-wrap:balance;color:#fff}
 .vidno-druhy .tl{margin:.35em 0 .55em}
+/* the one sentence that must reach everybody whole */
+.vcelku{white-space:nowrap}
 @keyframes pribudne{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
-@media (min-width:761px){.vidno{font-size:clamp(20px,2.75vh,.86em);grid-template:1fr auto minmax(0,auto) 1fr/minmax(0,.85fr) minmax(0,1.2fr);padding-inline:6vw;padding-bottom:calc(var(--dole) + 1.4em);column-gap:4vw}.vidno-hlava h2{font-size:1.7em}.vidno-hlava p{font-size:max(20px,.92em)}.vidno-miesto{grid-area:1/1/5/2}.vidno-hlava{grid-area:2/2}.vidno-text{grid-area:3/2}.vidno-druhy{display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:start;align-items:center;column-gap:1.4em}.vidno-druhy :is(h2,h3){grid-column:1/3}.vidno-druhy .tl{margin:0}.vidno-druhy p{max-width:23em}}
+@media (min-width:761px),(orientation:landscape) and (max-height:480px){.vidno{font-size:clamp(20px,2.75vh,.86em);grid-template:1fr auto minmax(0,auto) 1fr/minmax(0,.85fr) minmax(0,1.2fr);padding-inline:6vw;padding-bottom:calc(var(--dole) + 1.4em);column-gap:4vw}.vidno-hlava h2{font-size:1.7em}.vidno-hlava p{font-size:max(20px,.92em)}.vidno-miesto{grid-area:1/1/5/2}.vidno-hlava{grid-area:2/2}.vidno-text{grid-area:3/2}.vidno-druhy{display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:start;align-items:center;column-gap:1.4em}.vidno-druhy :is(h2,h3){grid-column:1/3}.vidno-druhy .tl{margin:0}.vidno-druhy p{max-width:23em}}
+@media (orientation:landscape) and (max-height:480px){.vidno{font-size:17px;padding-bottom:var(--dole)}.vidno-hlava h2{font-size:1.4em}.vidno-hlava p{font-size:1em}.vidno-druhy{display:block}.vidno-druhy .tl{margin:.3em 0 .4em}}
 
 /* ── One word ── */
 .slovo{display:grid;grid-template-rows:1.15fr 1fr;justify-items:center;text-align:center;padding:0 0 4vh}
+@media (max-height:700px){.slovo{padding-top:var(--hore)}}
+@media (orientation:landscape) and (max-height:480px){.slovo{grid-template-rows:1.6fr 1fr}}
 .slovo-hore{align-self:end}
 .slovo-pred{font-size:1.25em;padding:0 1.2rem min(1.5em,5vh);text-wrap:balance}
 .slovo h2{font-weight:700;font-size:1em;animation:objav 900ms 1500ms linear both}
@@ -115,6 +124,8 @@
 .otazka h2{padding:0 1.15rem;text-align:center}
 .otazka-slova{display:grid;grid-auto-rows:1fr;padding-top:.8em;max-height:34em}
 .slovo-struna{display:flex;align-items:flex-end;justify-content:center;font-size:1.3em;font-weight:600;padding:0 1.15rem .55em;transition:opacity 700ms}
+/* on its side a phone has room for two words on every string */
+@media (orientation:landscape) and (max-height:480px){.otazka{width:min(100%,54rem);padding-top:calc(var(--hore) + .1em)}.otazka h2{font-size:1.4em}.otazka-slova{grid-template-columns:1fr 1fr;padding-top:0}}
 .vybrane .slovo-struna[aria-pressed=false]:not(:hover,:focus-visible){color:#74869F}
 .slovo-struna:focus-visible{outline-offset:-6px}
 
@@ -128,7 +139,7 @@
 .uzol .meno small{color:var(--bridlica-4);font-size:.8em;font-variant-numeric:tabular-nums}
 .uzol:is(:hover,:focus-visible) .bod{border-color:var(--bridlica-2);background:rgba(226,232,240,.1)}
 .uzol.skusene .bod{border-color:rgba(202,213,226,.55)}
-@media (min-width:761px){
+@media (min-width:761px),(orientation:landscape) and (max-height:480px){
   .vrkoc-obal{text-align:center}
   .vrkoc{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:center;width:min(100%,86em);margin:0 auto;padding-bottom:3em}
   .uzol{grid-template:3.6em 7.6em 3.6em/minmax(0,1fr);justify-items:center;font-size:.92em}
@@ -136,7 +147,10 @@
   .uzol .bod{align-self:center}
   .uzol .meno{grid-row:3;grid-column:1;align-self:start}
   .uzol:nth-child(even) .meno{grid-row:1;align-self:end}
+  .uzol .meno b{white-space:nowrap}
 }
+@media (min-width:761px) and (max-height:700px){.vrkoc{padding-bottom:.8em}.uzol{grid-template-rows:3.2em 6.4em 3.2em}}
+@media (orientation:landscape) and (max-height:480px){.vrkoc-obal{grid-template:auto minmax(0,1fr)/1fr auto auto 1fr;align-items:baseline;column-gap:.7em;padding-top:calc(var(--hore) + .1em)}.vrkoc-obal h2{grid-column:2;font-size:1.4em}.vrkoc-obal>p{grid-column:3;margin:0}.vrkoc{grid-column:1/-1;align-self:stretch;padding:0}.uzol{grid-template-rows:2.7em 5em 2.7em}}
 /* the one sentence with room around it */
 .naostro{display:grid;place-content:center;justify-items:center;gap:clamp(2.6rem,9vmin,6rem);width:100%;height:100%;cursor:default;text-align:center;padding:0 1.4rem 4vh}
 .naostro p{font-weight:700;font-size:clamp(1.7rem,4.6vw,4.4rem);line-height:1.2;text-wrap:balance}
@@ -147,6 +161,8 @@
 .odpadava::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--hore) + 5em);z-index:2;background:linear-gradient(var(--noc) var(--hore),transparent)}
 .spadne-stlp{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;will-change:transform;padding-bottom:.15em}
 .spadne{max-width:84%;padding:.25em 0}
+.spadne:has(.adr){max-width:100%}
+.spadne .adr{white-space:nowrap;font-size:min(1em,4.9vw)}
 .spadne small{display:block;font-size:.7em;color:var(--bridlica-4);padding:.25em .3em .1em}
 .spadne small:empty{display:none}
 .spadne>span{display:block;background:var(--bridlica-6);color:#fff;padding:.32em .75em;border-radius:.3em .95em .95em}
@@ -222,7 +238,10 @@
 @media (max-width:760px){.odraz-tlacidla.zas{gap:0 .6em;width:min(100%,22em);justify-content:space-between}.odraz-scena .zas .tl.tiche{padding-inline:0}.odraz-miesto{margin:.75em 0 1.6em}}
 @media (max-width:339px){.odraz-tlacidla.zas{gap:0 1.4em;justify-content:center}}
 .odraz-scena .tl.tiche{padding-inline:.3em;min-height:44px}
-@media (min-width:761px){.odraz-scena h2{font-size:1.45em}.odraz-text p{text-wrap:pretty}.odraz-scena{font-size:clamp(20px,2.9vh,.86em);grid-template:minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr);align-items:center;padding-inline:4vw;gap:3vw}.odraz-miesto{align-self:stretch}.odraz-text{text-align:left;align-items:flex-start}.odraz-tlacidla{justify-content:flex-start}.odraz-naozaj{align-items:flex-start}.odraz-scena .tl.tiche{padding-inline:0;margin-right:1em}}
+@media (min-width:761px),(orientation:landscape) and (max-height:480px){.odraz-scena h2{font-size:1.45em}.odraz-text p{text-wrap:pretty}.odraz-scena{font-size:clamp(20px,2.9vh,.86em);grid-template:minmax(min-content,1fr)/minmax(0,1.15fr) minmax(0,1fr);align-items:start;padding-inline:4vw;gap:3vw}.odraz-miesto{position:sticky;top:var(--hore);height:calc(var(--vyska) - var(--hore) - 2em - var(--bezp-d));margin:0}.odraz-text{text-align:left;align-items:flex-start;margin-block:auto}.odraz-tlacidla{justify-content:flex-start}.odraz-naozaj{align-items:flex-start}.odraz-scena .tl.tiche{padding-inline:0;margin-right:1em}}
+@media (orientation:landscape) and (max-height:480px){.odraz-scena{font-size:17px}}
+/* what scrolls goes out before it reaches the frame */
+.odraz-scena{-webkit-mask-image:linear-gradient(transparent calc(var(--hore) - 1em),#000 var(--hore));mask-image:linear-gradient(transparent calc(var(--hore) - 1em),#000 var(--hore))}
 
 /* ── On paper: only lines ── */
 .papier{display:none}
@@ -233,5 +252,5 @@
   .papier svg{width:100%;height:auto;max-height:72vh;margin-top:9mm}
   .papier b{font-weight:800;font-size:26pt;letter-spacing:.16em;text-indent:.16em;margin-top:6mm}
   .papier p{font-size:12pt;margin-top:2mm}
-  .papier small{font-size:13pt;margin-top:7mm}
+  .papier small{font-size:13pt;margin-top:7mm;padding:0 6mm;text-align:center;text-wrap:balance}
 }

@@ -41,5 +41,10 @@ describe('nová scéna čaká na dieťa', () => {
     expect(t.prislo.map(p => p.id)).toContain('rezen-nic');
   });
   it('a kým dieťa niečo vyberá, deň stojí', () => { const t = telefon('rezen-2', PRED); t.oci.mysli = true; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(60000); expect(t.prislo).toEqual([]); });
+  /* the prize falls into the middle of a joke. With a choice open even the joke waits, and goes on where it was; only the seconds of the prize run, and at zero nothing happens */
+  it('aj uprostred rozhovoru, a potom sa pokračuje tam, kde sa prestalo', () => {
+    const t = telefon('vyhra'); t.oci.mysli = true; t.urob({ u: 'otvor', vlakno: 'vyhra' }); t.cas(200000); expect(t.prislo).toEqual([]); t.oci.mysli = false; t.cas(12000); expect(t.prislo.map(p => p.id).slice(0, 2)).toEqual(['pointa', 'pointa-2']);
+  });
+  it('ale kto práve odpovedá, ten odpovie', () => { const t = telefon('vyhra'); t.oci.mysli = true; t.urob({ u: 'ukaz', sprava: 'vyhra', komu: 'ela' }); t.cas(12000); expect(t.prislo.length).toBeGreaterThan(0); expect(t.prislo.every(p => p.vlakno === 'ela')).toBe(true); });
   it('dieťa, ktoré stále niečo robí, nikto neruší', () => { const t = telefon('rezen-2', PRED); for (let i = 0; i < 20; i++) { t.urob({ u: 'otvor', vlakno: i % 2 ? 'kubo' : '8b' }); t.cas(3000); } expect(t.prislo).toEqual([]); });
 });

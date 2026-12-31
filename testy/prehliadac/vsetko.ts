@@ -21,12 +21,14 @@ const vidno = (s: Strana, t: string): Locator => s.locator('.sprava .bub > span:
 const naBublinu = async (b: Locator): Promise<void> => { const r = (await b.boundingBox())!; await b.click({ position: { x: r.width / 2, y: Math.max(2, r.height * .05) } }); };
 const kluc = (s: Strana, k: string, n = 1): Promise<void> => (async () => { for (let i = 0; i < n; i++) await s.keyboard.press(k); })();
 const druh = (s: Strana): Promise<string> => s.evaluate(() => { const v = document.querySelector<HTMLElement>('.vecer'); return v ? `vecer:${v.dataset.krok}` : document.querySelector('.telefon') ? 'telefon' : 'prvy'; });
+/* two quick taps are one, so for a moment after every change the evening takes no notice of the finger; the tests must not be quicker than it is */
+const PO_TUKNUTI = 420, PO_NAOSTRO = 700;
 /* the way on in the evening. Where nothing moves, what a stranger has is a second page of the same scene; it must say at once that nobody is to blame, and who can help */
 async function dalej(s: Strana): Promise<void> {
-  const k = (await druh(s)).slice(6), druha = await s.locator('.vidno-cudzie[hidden]').count(), tl = s.locator('.vecer-dole .tl').last(); await tl.click();
+  await s.spi(PO_TUKNUTI); const k = (await druh(s)).slice(6), druha = await s.locator('.vidno-cudzie[hidden]').count(), tl = s.locator('.vecer-dole .tl').last(); await tl.click();
   if (druha) {
     await s.po('.vidno-cudzie h2'); const [prva, pomoc, vina, zamer] = await s.evaluate(() => { const r = document.querySelector('.vidno-druhy button')!.getBoundingClientRect(); return [document.querySelector('.vidno-hlava')!.checkVisibility(), r.top > 0 && r.bottom < innerHeight, /Nie\sje\sto\stvoja\svina/.test(document.querySelector('.vidno-druhy')!.textContent!), !!document.activeElement?.closest('.vidno-druhy')]; });
-    tvrd(!prva && pomoc && vina && zamer, `druhá strana v „vidno“: prvá ostala ${prva}, pomoc na obrazovke ${pomoc}, vina ${vina}, zameranie ${zamer}`); await tl.click();
+    tvrd(!prva && pomoc && vina && zamer, `druhá strana v „vidno“: prvá ostala ${prva}, pomoc na obrazovke ${pomoc}, vina ${vina}, zameranie ${zamer}`); await s.spi(PO_TUKNUTI); await tl.click();
   }
   await s.waitForFunction(q => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== q, k);
 }
@@ -61,6 +63,21 @@ const pohlad = (s: Strana): Promise<string[]> => s.evaluate(() => {
   return [...new Set(zle)];
 });
 
+/* the prize the way it comes: in the middle of a joke, over whatever is open. Its minute runs from that moment; a page opened later finds it gone. */
+async function kVyhre(strana: Nastroj['strana']): Promise<Strana> {
+  const s = await strana({ save: ulozene(doMomentu('taktika-2', { exkurzia: VERI.exkurzia }).vstupy, { a: 'trieda', v: '8b' }) }); await s.po('.rozhovor'); await s.tempo(5); const c = s.locator('.oznamenie', { hasText: 'iPhone' }); await c.waitFor({ timeout: 20000 }); await s.tempo(1); await c.click(); await s.po('[data-odpocet]');
+  const zostava = await s.locator('[data-odpocet]').last().textContent(); tvrd(/00:[345]\d/.test(zostava!), `odpočet sa nezačal od minúty: ${zostava}`); return s;
+}
+
+/* in the evening nothing may lie over anything else: no words under the button at the bottom, under the frame, outside the window or over each other */
+const prekryv = (s: Strana): Promise<string[]> => s.evaluate(() => {
+  type R = { left: number; right: number; top: number; bottom: number }; const zle: string[] = [], cez = (a: R, b: R): boolean => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2, t = (e: Element): string => `„${e.textContent!.trim().replace(/\s+/g, ' ').slice(0, 26)}“`;
+  const vid = (e: Element): boolean => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 2 && r.height > 2 && c.visibility !== 'hidden' && Number(c.opacity) > .05 && !e.closest('.len-citac,[hidden],.odchod') && (!e.closest('.os-dna') || !!e.closest('.prave')); }, kraje = (sel: string): R[] => [...document.querySelectorAll(sel)].filter(vid).map(e => e.getBoundingClientRect()), posuv = (e: Element): boolean => { for (let u = e.parentElement; u; u = u.parentElement) if (/auto|scroll/.test(getComputedStyle(u).overflowY) && u.scrollHeight > u.clientHeight + 2) return true; return false; };
+  /* only what can really be seen of the words: a list that scrolls hides the rest */
+  const slova = [...document.querySelectorAll('.vecer .scena h2,.vecer .scena p,.vecer .scena button,.vecer .scena b,.vecer .scena li,.vecer .prave q')].filter(vid).map(e => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), r = { left: q.left, right: q.right, top: q.top, bottom: q.bottom }; for (let u = e.parentElement; u && u !== document.body; u = u.parentElement) if (getComputedStyle(u).overflowY !== 'visible') { const c = u.getBoundingClientRect(); r.top = Math.max(r.top, c.top); r.bottom = Math.min(r.bottom, c.bottom); } return { e, r }; }).filter(x => x.r.bottom - x.r.top > 3), ram = kraje('#ram button'), dole = kraje('.vecer-dole .tl');
+  if (!slova.length && !document.querySelector('.os-dna')) zle.push('na obrazovke nie je ani slovo'); slova.forEach(({ e, r }, i) => { if (ram.some(q => cez(r, q))) zle.push(`pod rámom: ${t(e)}`); if (dole.some(q => cez(r, q))) zle.push(`pod tlačidlom: ${t(e)}`); if ((r.bottom > innerHeight + 1 || r.top < -1) && !posuv(e)) zle.push(`mimo okna: ${t(e)}`); for (const x of slova.slice(i + 1)) if (!e.contains(x.e) && !x.e.contains(e) && cez(r, x.r)) zle.push(`cez seba: ${t(e)} a ${t(x.e)}`); }); return [...new Set(zle)];
+});
+
 /* ── The tests ── */
 const TESTY: Test[] = [
   { nazov: 'celý deň prstom', ms: 75000, async f({ meno, strana }) {
@@ -89,8 +106,8 @@ const TESTY: Test[] = [
     /* the axis: one arrow, one message; a voice says which one and what it was doing */
     await s.tab('.os-vstup'); await kluc(s, 'ArrowUp', 3); await s.spi(1300); const slova = await s.locator('.os-vstup').getAttribute('aria-valuetext'); tvrd(/^\d\d:\d\d, .+: .+ Čo to chcelo: .+/.test(slova ?? ''), `os nepovedala, kde je: ${slova}`); await kluc(s, 'Home'); await s.po('.vecer-dole .hlavne', 9000);
     for (let i = 0; i < 6; i++) { const k = (await druh(s)).slice(6); if (k === 'odraz') break; if (k === 'otazka') { await s.tab('.slovo-struna'); await kluc(s, 'Enter'); tvrd(await s.locator('.slovo-struna[aria-pressed=true]').count() === 1, 'odpoveď sa nevybrala'); }
-      if (k === 'spat') { await s.tab('.uzol'); await kluc(s, 'Enter'); await s.po('.naostro'); await kluc(s, 'Enter'); await s.tempo(5); await s.po('.telefon', 15000); await s.tempo(1); await s.tab('.poloz'); await kluc(s, 'Enter'); await s.po('.kridla-obal', 12000); tvrd(await s.evaluate(() => !!document.activeElement?.closest('.kridla-obal')), 'krídla nedostali zameranie'); }
-      await s.tab('.vecer-dole .tl:not(.tiche)'); await kluc(s, 'Enter'); await s.waitForFunction(b => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== b, k); await s.spi(120); }
+      if (k === 'spat') { await s.tab('.uzol'); await kluc(s, 'Enter'); await s.po('.naostro'); await s.spi(PO_NAOSTRO); await kluc(s, 'Enter'); await s.tempo(5); await s.po('.telefon', 15000); await s.tempo(1); await s.tab('.poloz'); await kluc(s, 'Enter'); await s.po('.kridla-obal', 12000); tvrd(await s.evaluate(() => !!document.activeElement?.closest('.kridla-obal')), 'krídla nedostali zameranie'); }
+      await s.spi(PO_TUKNUTI); await s.tab('.vecer-dole .tl:not(.tiche)'); await kluc(s, 'Enter'); await s.waitForFunction(b => document.querySelector<HTMLElement>('.vecer')?.dataset.krok !== b, k); await s.spi(120); }
     tvrd(await druh(s) === 'vecer:odraz', 'klávesnicou sa nedá prísť k odrazu'); await s.tab('.odraz-tlacidla button'); return `os hovorí: „${slova!.slice(0, 90)}“`;
   } },
 
@@ -150,7 +167,7 @@ const TESTY: Test[] = [
     const s = await strana({ velkost: [360, 640], reducedMotion: 'reduce', save: ulozene(VECER, null, vecer('os')) }), zle: string[] = []; await s.po('.os-pokoj'); await s.spi(300); const [a, b] = await s.evaluate(async () => { const v = (): string => { const c = document.querySelector<HTMLCanvasElement>('#hladina')!; return c.toDataURL().slice(-4000); }; const x = v(); await new Promise(o => setTimeout(o, 700)); return [x, v()]; }); tvrd(a === b, 'hladina sa hýbe, aj keď nemá');
     const bezi = await s.evaluate(() => document.getAnimations().filter(q => q.playState === 'running' && ((q.effect?.getComputedTiming().duration as number) ?? 0) > 100).length); tvrd(!bezi, `beží ${bezi} animácií`);
     await s.locator('.os-prepinac button').nth(1).click(); await s.po('.os-pokoj .os-stlp.dno:not([hidden]) .os-rub'); const kroky = ['os']; for (let i = 0; i < 6; i++) { const k = (await druh(s)).slice(6); if (k === 'odraz') break; await dalej(s); await s.spi(150); kroky.push((await druh(s)).slice(6)); zle.push(...(await pohlad(s)).map(x => `${kroky.at(-1)}: ${x}`)); }
-    tvrd(kroky.at(-1) === 'odraz', `skončil pri ${kroky.at(-1)}`); tvrd(!zle.length, zle.join('\n      ')); await s.locator('button', { hasText: 'Iná chvíľa' }).click(); await s.locator('.uzol').first().click(); await s.locator('.naostro').click(); await s.po('.telefon', 9000); await s.locator('.poloz').first().click(); await s.po('.kridla-obal .k-kus', 9000); return kroky.join(' → ');
+    tvrd(kroky.at(-1) === 'odraz', `skončil pri ${kroky.at(-1)}`); tvrd(!zle.length, zle.join('\n      ')); await s.spi(PO_TUKNUTI); await s.locator('button', { hasText: 'Iná chvíľa' }).click(); await s.locator('.uzol').first().click(); await s.po('.naostro'); await s.spi(PO_NAOSTRO); await s.locator('.naostro').click(); await s.po('.telefon', 9000); await s.locator('.poloz').first().click(); await s.po('.kridla-obal .k-kus', 9000); return kroky.join(' → ');
   } },
 
   /* two versions in two wings: the words have room on every shape of screen, and a phone turned over in the middle of it loses none of them */
@@ -161,6 +178,42 @@ const TESTY: Test[] = [
       await pozri(stoji); if (!i) { await s.setViewportSize({ width: 844, height: 390 }); await s.spi(350); await pozri(false); await s.setViewportSize({ width: 390, height: 844 }); await s.spi(350); await pozri(true); }
       await s.tempo(4); await s.po('.kridla-obal.cita', 15000); await pocka(s, () => [...document.querySelectorAll('.k-stlp')].every(x => x.querySelector('.k-kus')), `${kde}: obe verzie`, 15000); await s.locator('.kridla-obal h2').evaluate(e => (e.parentElement as HTMLElement).click()); await s.tempo(1); await s.spi(1900); const zle = await pohlad(s); tvrd(!zle.length, `${kde}: ${zle.join('\n      ')}`);
       von.push(`${kde} ${(await s.locator('.k-stlp').evaluateAll(x => x.map(e => e.children.length))).join('/')}`); })); return `správ v dvoch verziách: ${von.sort().join(', ')}`;
+  } },
+
+  /* a school laptop leaves 620 px of its screen to a page, a phone on its side 390 and a small one 375 */
+  ...([[1366, 620], [844, 390], [667, 375], [390, 844], [320, 568], [1366, 620, 'reduce']] as [number, number, 'reduce'?][]).map(([w, h, reducedMotion], i): Test => ({ nazov: `večer sa zmestí ${w}×${h}${reducedMotion ? ' bez pohybu' : ''}`, kde: i < 2 ? undefined : ['chromium'], ms: 50000, async f({ strana, meno }) {
+    const zle: string[] = [], sceny = ['os', 'vidno', 'slovo', 'otazka', 'spat', 'naostro', 'odraz'], naraz = meno === 'firefox' ? 2 : 4; for (let p = 0; p < sceny.length; p += naraz) await Promise.all(sceny.slice(p, p + naraz).map(async k => {
+      const s = await strana({ velkost: [w, h], ...(reducedMotion && { reducedMotion }), save: ulozene(VECER, null, vecer(k === 'naostro' ? 'spat' : k, {}, k !== 'naostro')) }); await s.po('.vecer .scena'); await s.tempo(6); await s.spi(1300); if (k === 'naostro') { await s.locator('.uzol').nth(1).click(); await s.po('.naostro'); await s.spi(500); } await s.tempo(1); await s.spi(1500); zle.push(...(await prekryv(s)).map(x => `${k}: ${x}`)); await s.context().close(); }));
+    tvrd(!zle.length, zle.slice(0, 12).join('\n      ')); return `${sceny.length} obrazoviek`;
+  } })),
+
+  /* Pomoc hides everything under it. What is hidden has no size, so a phone turned over meanwhile must be measured again when it comes back */
+  { nazov: 'otočený pod Pomocou', ms: 60000, async f({ strana, meno }) {
+    const miery = (s: Strana): Promise<[string, number[]][]> => s.evaluate(() => [...document.querySelectorAll('.vecer .scena h2,.vecer .drzadlo,.vecer .uzol .meno,.vecer .vidno-text,.vecer .odraz-text,.vecer .odraz-tlacidla,.vecer-dole .tl')].filter(e => e.getClientRects().length && !e.closest('.odchod')).map(e => { const r = e.getBoundingClientRect(); return [`${String(e.className) || e.tagName} „${e.textContent!.trim().slice(0, 20)}“`, [r.left, r.top, r.width, r.height].map(Math.round)]; }));
+    const sceny = ['os', 'vidno', 'spat', 'odraz'], naraz = meno === 'firefox' ? 1 : 2; for (let p = 0; p < sceny.length; p += naraz) await Promise.all(sceny.slice(p, p + naraz).map(async k => {
+      const save = ulozene(VECER, null, vecer(k, {}, true)), usad = async (s: Strana): Promise<void> => { await s.tempo(6); await s.spi(1500); await s.tempo(1); await s.spi(1500); }, [a, b] = await Promise.all([strana({ save }), strana({ save, velkost: [844, 390] })]); await Promise.all([a, b].map(async s => { await s.po('.vecer .scena'); await usad(s); }));
+      await a.locator('.pomoc-tl').click(); await a.po('.strana'); await a.setViewportSize({ width: 844, height: 390 }); await a.spi(400); await a.keyboard.press('Escape'); await a.po('.vecer .scena'); await usad(a); const [x, y] = await Promise.all([miery(a), miery(b)]);
+      tvrd(x.length > 1 && x.length === y.length, `${k}: po otočení ${x.length} vecí, od začiatku ${y.length}`); x.forEach(([co, m], i) => tvrd(m.every((q, j) => Math.abs(q - y[i][1][j]) < 5), `${k}: ${co} po otočení na ${m}, od začiatku na ${y[i][1]}`)); await Promise.all([a, b].map(s => s.context().close())); })); return `${sceny.length} scény stoja ako od začiatku`;
+  } },
+
+  /* whoever goes to read the numbers in the middle of the evening loses none of it: it waits, and goes on where it was */
+  { nazov: 'večer počká za Pomocou', ms: 45000, async f({ strana }) {
+    const s = await strana({ velkost: [1366, 620], save: ulozene(VECER, null, vecer('spat', {}, true)) }); await s.po('.uzol'); await s.spi(700); await s.locator('.uzol').nth(1).click(); await s.tempo(5); await s.po('.telefon', 15000); await s.tempo(1); await s.locator('.telefon .poloz').first().click(); await s.po('.kridla-obal', 15000); const kde = (): Promise<string> => s.evaluate(() => `${document.querySelector('.kridla-obal')!.className} ${document.querySelectorAll('.k-kus').length}`), pred = await kde();
+    await s.locator('.pomoc-tl').click(); await s.po('.strana'); await s.tempo(20); await s.spi(1500); await s.tempo(1); const pocas = await kde(); tvrd(pocas === pred, `za pol minúty za Pomocou sa večer pohol: ${pred} → ${pocas}`); await s.keyboard.press('Escape'); await s.tempo(5); await s.po('.kridla-obal.cita', 15000); await pocka(s, () => document.querySelectorAll('.k-kus').length > 1, 'kým sa po návrate rozpovie', 12000); return `pol minúty stál na „${pred}“`;
+  } },
+
+  { nazov: 'dve ťuknutia sú jedno', ms: 40000, async f({ strana }) {
+    const dva = async (s: Strana, sel: string): Promise<void> => { const r = (await s.locator(sel).last().boundingBox())!, x = r.x + r.width / 2, y = r.y + r.height / 2; await s.mouse.click(x, y); await s.spi(120); await s.mouse.click(x, y); await s.spi(700); };
+    const [a, b, c] = await Promise.all([strana({ save: ulozene(VECER, null, vecer('vidno')) }), strana({ save: ulozene(VECER, null, vecer('spat')) }), strana({ save: ulozene(VECER, null, vecer('spat', {}, true)), reducedMotion: 'reduce' })]); await a.po('.vecer .vidno-text'); await a.spi(900); await dva(a, '.vecer-dole .tl'); const kam = await druh(a); tvrd(kam === 'vecer:slovo', `dve ťuknutia na Ďalej preskočili až na ${kam}`);
+    await b.po('.uzol'); await b.spi(900); await dva(b, '.uzol:nth-of-type(2) .meno'); tvrd(await b.locator('.naostro').isVisible(), 'druhé ťuknutie zavrelo vetu, ktorú ešte nikto neprečítal');
+    /* and back to where it came from: the moment that has just been played again has the focus */
+    await c.po('.uzol'); await c.spi(500); const uzol = await c.locator('.uzol').nth(1).textContent(); await c.locator('.uzol').nth(1).click(); await c.po('.telefon', 9000); await c.locator('.telefon .poloz').first().click(); await c.po('.kridla-obal .k-kus', 9000); await c.spi(PO_TUKNUTI); await c.locator('.vecer-dole .tl.tiche').click(); await c.po('.uzol'); await c.spi(200); const zamer = await c.evaluate(() => (document.activeElement?.matches('.uzol') ? document.activeElement.textContent : document.activeElement?.className ?? '')); tvrd(zamer === uzol, `po „Iná chvíľa“ je zameranie na „${zamer}“, nie na „${uzol}“`); return 'jeden krok, veta ostala, zameranie sa vrátilo';
+  } },
+
+  /* thinking costs nothing: with a message held, nobody new writes, not even in the middle of a joke. Only the seconds of the prize run, and do nothing. */
+  { nazov: 'kým vyberá, deň stojí', ms: 45000, async f({ strana }) {
+    const s = await kVyhre(strana); await naBublinu(s.locator('.sprava .bub').last()); await s.po('.akcia'); const stav = (): Promise<[number, string]> => s.evaluate(() => [(JSON.parse(localStorage.getItem('mirror2')!) as { vstupy: unknown[] }).vstupy.length, document.querySelector('[data-odpocet]')!.textContent!]), [n, cas] = await stav();
+    await s.tempo(8); await s.spi(4000); await s.tempo(1); const [n2, cas2] = await stav(); tvrd(n2 === n, `s otvorenou ponukou sa stalo ${n2 - n} vecí`); tvrd(cas2 !== cas, 'odpočet pod výhrou nebeží'); await s.keyboard.press('Escape'); await s.tempo(5); await pocka(s, () => [...document.querySelectorAll('.oznamenie')].some(e => /nacasovanie/.test(e.textContent ?? '')), 'kým vtip dopovie', 12000); return `${cas.trim()} → ${cas2.trim()}, potom „nacasovanie“`;
   } },
 
   /* the watch over the network is itself watched: one request to another address must be noticed */
@@ -212,7 +265,7 @@ const TESTY: Test[] = [
   } },
 
   { nazov: 'odpočet na nule', ms: 40000, async f({ strana }) {
-    const s = await strana({ save: ulozene(doMomentu('vyhra', { exkurzia: VERI.exkurzia }).vstupy, { a: 'vlakno', id: 'vyhra' }) }); await s.po('[data-odpocet]'); const stav = (): Promise<string> => s.evaluate(() => JSON.stringify([document.querySelectorAll('.obraz:not(.odchod) button').length, !!document.querySelector('.zaclona'), document.querySelector('.hlava b')?.textContent])); const pred = await stav();
+    const s = await kVyhre(strana), stav = (): Promise<string> => s.evaluate(() => JSON.stringify([document.querySelectorAll('.obraz:not(.odchod) button').length, !!document.querySelector('.zaclona'), document.querySelector('.hlava b')?.textContent])), pred = await stav();
     await s.tempo(12); await pocka(s, () => /00:00/.test(document.querySelector('[data-odpocet]')?.textContent ?? ''), 'nula', 20000); await s.tempo(1); await s.spi(900); tvrd(await stav() === pred, `na nule sa niečo zmenilo: ${pred} → ${await stav()}`); await s.tempo(4); await pocka(s, () => [...document.querySelectorAll('.oznamenie')].some(e => /flauty/.test(e.textContent ?? '')), 'ďalšia obyčajná správa', 15000); return 'na nule sa nestalo nič, potom flauty';
   } },
 

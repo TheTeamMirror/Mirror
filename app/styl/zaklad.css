@@ -8,9 +8,10 @@
   --vyska:100vh; --lista:2.75rem;
   --bezp-h:env(safe-area-inset-top,0px); --bezp-d:env(safe-area-inset-bottom,0px);
   --fs:clamp(17px,4.5vw,20px);                       /* text in the phone; on larger screens set by its height, see javisko.ts */
-  --fv:clamp(18px,1.15vw + 13.5px,44px);             /* text of the evening and of the frame's own pages */
+  --fv:clamp(18px,min(1.15vw + 13.5px,3.8vh),44px);  /* text of the evening and of the frame's own pages: a low window gets smaller letters, not fewer words */
 }
 @supports (height:1dvh){:root{--vyska:100dvh}}
+@media (min-width:761px) and (min-height:481px){:root{--fv:clamp(20px,min(1.15vw + 13.5px,3.8vh),44px)}}
 *{box-sizing:border-box}
 html{background:var(--noc);color:var(--bridlica-2);color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;font:400 100%/1.45 Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;height:var(--vyska);overflow:hidden;overscroll-behavior:none}
@@ -100,4 +101,4 @@ a{color:inherit}
 .prvy small{position:absolute;left:0;right:0;bottom:calc(1.3rem + var(--bezp-d));padding:0 1.2rem;font-size:max(.9375rem,calc(var(--fv)*.78));color:var(--bridlica-4);text-wrap:balance}
 .prvy.odchod{opacity:0;pointer-events:none}
 .prvy:focus-visible{outline-offset:-10px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.vecer .scena.po,.polozeny .zrkadlo,.polozeny .dole{animation-delay:0s!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}.vecer .scena.po,.polozeny .zrkadlo,.polozeny .dole{animation-delay:0s!important}}

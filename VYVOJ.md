@@ -9,7 +9,7 @@ Začnite týmito tromi súbormi: zadanie [Mirror_prompt_2_full_app.md](Mirror_pr
 | `npm run dev` | vývojový server na http://127.0.0.1:5188 |
 | `npm run typy` | kontrola typov |
 | `npm run kontrola` | prečíta príbeh a nahlási slepé uličky, rod hráča, skutočné firmy a čísla |
-| `npm test` | testy jadra a čiar |
+| `npm test` | testy jadra, dirigenta a čiar |
 | `npm run pokrytie` | to isté a jadro musí byť pokryté na 100 % |
 | `npm run boti` | desaťtisíc náhodných dní a tri povahy |
 | `npm run build` | postaví `dist/`. Pri chybe v príbehu, odkaze von alebo priveľkom súbore odmietne |
@@ -34,15 +34,15 @@ node testy/citaj.ts ticho
 jadro/      stroj príbehu: čistý, deterministický, bez obrazovky
 pribeh/     pondelok ako údaje: ľudia, správy, odpovede, večer
 hladina/    čiary na vode, zvuk
-app/        telefón, večer, rám so Simuláciou a Pomocou; v app/kto.ts doplňte, kto za Mirrorom stojí
-testy/      testy jadra a čiar, boti, skúšky v prehliadači
+app/        telefón, večer, rám so Simuláciou a Pomocou; v app/kto.ts doplňte, kto za Mirrorom stojí, a to isté na začiatok README.md
+testy/      testy jadra, dirigenta a čiar, boti, skúšky v prehliadači
 nastroje/   zostavenie
 ```
 
 Mená v kóde sú po slovensky, poznámky po anglicky. Žiadna knižnica sa do stránky neposiela.
 
 - **Deň je zoznam ťahov.** Stroj dostane deň, meno a ťahy a vždy z nich vyjde to isté. Preto sa ukladá len zoznam, preto sa deň otvorí presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Do jadra nepatrí náhoda ani skutočný čas.
-- **Kedy čo príde, rozhoduje `app/dirigent.ts`.** Jadro vie poradie a hodinu v príbehu, dirigent vie, či dieťa práve číta, píše alebo rozmýšľa.
+- **Kedy čo príde, rozhoduje `app/dirigent.ts`.** Jadro vie poradie a hodinu v príbehu, dirigent vie, či dieťa práve číta, píše alebo rozmýšľa. Kým má pred sebou otázku, ostatní počkajú. Odpoveď na to, čo práve spravilo alebo ukázalo, nečaká nikdy. Stráži to `testy/dirigent.test.ts`.
 - **Čiary majú dva zápisy.** `hladina/tvary.ts` je čitateľný, `hladina/rychle.ts` ten istý počíta po stĺpcoch, aby stíhal 60 obrázkov za sekundu. Keď meníte jeden, zmeňte aj druhý. Test ich porovnáva.
 - **Javisko hovorí čiaram, čo je na obrazovke,** cez objekt `JAVISKO` v `hladina/tvary.ts`. Podľa neho sa čiary vyhnú písmu.
 - **Bez WebGL** kreslí `hladina/hladina2d.ts`. Vynúti sa adresou s `?2d` na konci.
@@ -66,6 +66,7 @@ p.ukaz('retaz', 'triedna', [['triedna', 'Nemusíš to posielať ďalej. Ruža sa
 `uzol` sú odpovede, `ticho` je to, čo sa stane, keď nikto neodpovie, a `ukaz` je to, čo povie človek, ktorému dieťa správu ukáže. Ostatné slová sú v `pribeh/pisanie.ts`, tvary v `jadro/typy.ts`.
 
 - **Keď veta zrkadla závisí od toho, čo dieťa spravilo,** je `robi` zoznam: `[{ ak: podmienka, t: 'veta' }, { t: 'inak táto' }]`. Platí prvá, ktorej podmienka sedí večer.
+- **Pravidlá sa hľadajú v poradí, v akom sú napísané,** a platí prvé, ktoré sedí. S `raz` sa použije iba raz, preto pod ním stojí ďalšie na druhý pokus. Kto dostane tú istú vážnu správu znova, odpovie spoločnou vetou `uz-vie-…`.
 - **`vecer.vazne`** sú správy, pri ktorých zrkadlo počíta, koľko ľudí o nich vie. Ukázať niekomu fotku langoša je pekné, ale na osi po tom nič neostane.
 - **Stránka na webe** má `patri` (čo sa z telefónu dá vedieť o majiteľovi, nikdy nie verdikt), `rozhoduje` (časť adresy, ktorá sa rozsvieti) a `vzhlad`: `papier` je škola, `lesk` je ten druhý.
 - **Adresa falošnej výhry** je na jednom mieste, v `MENO_VYHRY` na začiatku `pribeh/pondelok.ts`. Zadanie chce `apple-vyhra.sk`, lebo je na slajdoch. Také meno si však môže kúpiť hocikto: buď si ho zaregistruje tím, alebo ho na tom jednom riadku zmeňte na `apple-vyhra.nanecisto`. Všetko ostatné sa prispôsobí a test to stráži.

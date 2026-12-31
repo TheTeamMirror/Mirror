@@ -25,7 +25,7 @@ const klavesy = (ano: boolean): void => { document.documentElement.toggleAttribu
 
 const ram = new Ram($('#ram')!, {
   zvuk: () => zv.zapnuty, prepniZvuk, meno: () => z.meno,
-  skry(ano) { zv.stis(ano); obsah.inert = ano; obsah.hidden = ano; p.zastavene = ano; $('#hladina')!.style.visibility = ano ? 'hidden' : ''; if (telefon) telefon.d.stoji = ano; },
+  skry(ano) { zv.stis(ano); obsah.inert = ano; obsah.hidden = ano; p.zastavene = ano; $('#hladina')!.style.visibility = ano ? 'hidden' : ''; if (telefon) telefon.d.stoji = ano; if (!ano) { j.rozmer(); vecer?.premeraj(); } },       // the phone may have been turned meanwhile, and hidden things have no size
   odznova, vymaz,
 });
 function prepniZvuk(): void { zv.prepni(!zv.zapnuty); z.zvuk = zv.zapnuty; if (z.meno) uloz(z); if (zv.zapnuty) { zv.spustLinku(); zv.brnkni('kubo', .7); } ram.obnov(); }
@@ -40,9 +40,9 @@ function zapni(kde?: Kam): void {
 /* 21:40 and the phone lies on the table. The glass goes dark, the water goes still, and we lean over it. */
 function zotmi(t: Telefon): void {
   z.vecer = { krok: 'os', odpovede: {}, naostro: false }; uloz(z); t.d.zastav(); t.odchod = true; if (!t.lezi) t.zatmi(); t.el.classList.add('do-noci'); zv.napni(0);
-  setTimeout(() => { t.el.classList.add('do-zrkadla'); j.kamera(0, j.velke ? 1.75 : 1, 0, 2300); }, KLUD ? 0 : 1900);
-  setTimeout(() => { J.zaves.fill(J.os = .1 * innerHeight / p.h.S); p.h.to === 'still' ? p.tvar('zaves', 900) : p.tvar('zaves', 1500); p.svetlo(.95); p.utlm(1); p.tempo(1); }, KLUD ? 0 : 2700);
-  setTimeout(() => { t.zrus(); telefon = null; zrkadli(t.h); }, KLUD ? 0 : 4000);
+  p.potom(KLUD ? 0 : 1900, () => { t.el.classList.add('do-zrkadla'); j.kamera(0, j.velke ? 1.75 : 1, 0, 2300); });
+  p.potom(KLUD ? 0 : 2700, () => { J.zaves.fill(J.os = .1 * innerHeight / p.h.S); p.h.to === 'still' ? p.tvar('zaves', 900) : p.tvar('zaves', 1500); p.svetlo(.95); p.utlm(1); p.tempo(1); });
+  p.potom(KLUD ? 0 : 4000, () => { t.zrus(); telefon = null; zrkadli(t.h); });
 }
 function zrkadli(h: Hra): void {
   const pamat = z.vecer!; vecer = new Vecer({ den: DEN, h, p, zv, j, pamat, uloz: () => uloz(z), odznova, vymaz, pomoc: () => ram.pomoc(), telefon: t => { telefon = t; if (t) t.priZvuku = prepniZvuk; } }, obsah); vecer.chod(pamat.krok);
