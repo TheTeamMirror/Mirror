@@ -85,6 +85,15 @@ Okrem toho: karta s novou správou neodišla, keď na nej ležala myš, ktorou n
 
 Okrem toho: telefón položený zo zoznamu správ neukázal na zamknutej obrazovke tie najnovšie, ani mamino „Toto nie si ty“. Karta sa pohla práve vtedy, keď na ňu niekto siahal, *Prúd* odskočil, keď doň pribudol príspevok, a krok späť nevrátil na miesto, kde sa čítalo. Na telefóne naležato sa čiary motýľa trhali okolo dlhej správy a jej nadpis sa lepil na lištu. A README nehovorilo, že hrať smú iba deti, ktorým rodičia odpísali *áno*.
 
+**10. kolo, skrátené**
+1. O štvrť na desať večer stála trénerka ešte stále na ihrisku a padala jej bránka. → Po ôsmej je doma a padá jej sušiak.
+2. Kto Mini poradil až večer, dostal „uz to robim“, hoci to mala tri hodiny hotové. → Večer už píše, že je to zase ona.
+3. Zoznamy sa pri každej správe vyrábali celé nanovo. Klávesnica a čítačka na nich strácali miesto a prst, ktorý bol už na ceste, otvoril niekoho iného. → Prepíše sa iba to, čo je iné, a ťuknutie patrí tomu, za kým sa prst vydal.
+
+Tieto tri veci sme našli sami. Všetky obrazovky sme potom ešte raz nafotili a prezreli, ale z čitateľov dočítal iba ten, ktorý hľadá zneužitie. Dal by to ďalej, vyhradil si len adresu výhry. Ostatných šesť aj dvoch, ktorí mali čítať kód, sme zastavili, lebo bolo treba prvú verziu uzavrieť. Kto bude pokračovať, nech ich pustí skôr, než začne G2.
+
+Posledný celý beh v prehliadačoch: WebKit 36 z 36, Firefox 36 z 36, Chromium 57 z 58. Tá jedna, „celý deň prstom“, nestihla ťuknúť na kartu, ktorá už odchádzala. Opravili sme ju a sama prešla vo všetkých troch. Celá sada sa po tej oprave už znova nepúšťala.
+
 ## Čo sa nepodarilo alebo dalo najviac práce
 
 - **Dva zápisy čiar.** Čitateľný výpočet stíhal na spomalenom procesore 30 obrázkov za sekundu. Preto je `hladina/rychle.ts`, ktorý počíta to isté po stĺpcoch, a test, ktorý ich porovnáva. Kto zmení jeden, musí zmeniť oba.
