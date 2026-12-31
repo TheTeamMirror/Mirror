@@ -13,7 +13,7 @@ type Uzly = { ac: AudioContext; von: GainNode; sucho: GainNode; dozvuk: GainNode
 
 export class Zvuk {
   private u: Uzly | null = null; private linka: { a: OscillatorNode; b: OscillatorNode; g: GainNode } | null = null;
-  private napatie = 0; private struny = new Map<string, AudioBuffer>(); private spev: (() => void) | null = null;
+  private napatie = 0; private struny = new Map<string, AudioBuffer>(); private spev: (() => void) | null = null; private prerusene?: () => void;
   zapnuty = true; ticho = false; private vzadu = false;
   private get mlci(): boolean { return !this.zapnuty || this.ticho || this.vzadu; }
 
@@ -25,10 +25,11 @@ export class Zvuk {
   }
   prepni(zap: boolean): void { this.zapnuty = zap; if (zap) this.prebud(); this.hlasitost(.25); }
   /* Pomoc silences everything at once, and it comes back only when the phone does */
-  stis(ano: boolean): void { this.ticho = ano; this.hlasitost(ano ? .02 : .6); if (ano) this.spev?.(); }
+  stis(ano: boolean): void { this.ticho = ano; this.hlasitost(ano ? .02 : .6); if (ano) this.utni(); }
+  private utni(): void { if (!this.spev) return; this.spev(); this.prerusene?.(); }
   /* The phone locked, or another tab in front. A page that hums from somewhere in a pocket is the last thing a classroom needs. The clock of the
      sound stops too, so what is plucked meanwhile is thrown away: otherwise it would all sound at once when somebody comes back. */
-  vPozadi(ano: boolean): void { this.vzadu = ano; const ac = this.u?.ac; if (!ac) return; if (ano) { this.spev?.(); void ac.suspend().catch(() => {}); } else void ac.resume().catch(() => {}); }
+  vPozadi(ano: boolean): void { this.vzadu = ano; const ac = this.u?.ac; if (!ac) return; if (ano) { this.utni(); void ac.suspend().catch(() => {}); } else void ac.resume().catch(() => {}); }
   private hlasitost(s: number): void { const u = this.u; if (!u) return; const g = u.von.gain, t = u.ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(this.zapnuty && !this.ticho ? .9 : 0, t, Math.max(.005, s / 3)); }
 
   /* one plucked string */
@@ -61,10 +62,10 @@ export class Zvuk {
   zahraj(koniec?: () => void): void { const u = this.u; setTimeout(() => koniec?.(), 7000); if (!u || this.mlci) return; for (const [f, o] of ELIN_RIADOK) { const k = `g${f}`; let b = this.struny.get(k); if (!b) { b = strunaDoPamate(u.ac, f, 3); this.struny.set(k, b); } prehraj(u, b, .13, o); } }
   get jeNapata(): number { return this.napatie; }
 
-  /* Nina's seven seconds from the bathroom: a hummed tune of our own with one note that did not come out */
-  zaspievaj(koniec?: () => void): () => void {
+  /* Nina's seven seconds from the bathroom: a hummed tune of our own with one note that did not come out. When Pomoc or a locked phone cuts it short, whoever draws it on the screen is told */
+  zaspievaj(prerusene?: () => void): () => void {
     const u = this.u; if (!u || this.mlci) return () => {};
-    const stop = spev(u, NININ_SPEV, koniec), dvere = KLOPANIE.map(o => setTimeout(() => { if (this.spev) klopnutie(u); }, o * 1000)); void dvere; this.spev = () => { stop(); this.spev = null; }; return this.spev;
+    this.prerusene = prerusene; const stop = spev(u, NININ_SPEV), dvere = KLOPANIE.map(o => setTimeout(() => { if (this.spev) klopnutie(u); }, o * 1000)); void dvere; this.spev = () => { stop(); this.spev = null; }; return this.spev;
   }
 }
 
@@ -113,7 +114,7 @@ function klopnutie(u: Uzly): void {
   const o = u.ac.createOscillator(), g = u.ac.createGain(), t = u.ac.currentTime; o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(62, t + .06);
   g.gain.setValueAtTime(.13, t); g.gain.exponentialRampToValueAtTime(.0001, t + .13); o.connect(g); g.connect(u.sucho); g.connect(u.dozvuk); o.start(t); o.stop(t + .15);
 }
-export function spev(u: Uzly, noty: readonly Tonik[], koniec?: () => void): () => void {
+export function spev(u: Uzly, noty: readonly Tonik[]): () => void {
   const { ac } = u, t0 = ac.currentTime + .06, g = ac.createGain(), hlas = ac.createOscillator(), vibr = ac.createOscillator(), gv = ac.createGain(), k = noty.at(-1)!, dl = k.o + k.d + .3;
   const vlna = ac.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, .42, .2, .08, .03])); hlas.setPeriodicWave(vlna); vibr.frequency.value = 5.3; gv.gain.value = 0; vibr.connect(gv).connect(hlas.detune); g.gain.value = 0;
   const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(); f1.type = 'peaking'; f1.frequency.value = 480; f1.Q.value = 1.4; f1.gain.value = 9; f2.type = 'lowpass'; f2.frequency.value = 1700;
@@ -123,6 +124,6 @@ export function spev(u: Uzly, noty: readonly Tonik[], koniec?: () => void): () =
     hlas.frequency.setTargetAtTime(f, a, .028); if (n.mimo) hlas.frequency.setTargetAtTime(f * 1.012, a + n.d * .62, .1);          // she hears it and tries to climb back
     g.gain.setTargetAtTime(.12, a, .04); g.gain.setTargetAtTime(.035, z - .08, .05); gv.gain.setTargetAtTime(n.d > .7 ? 16 : 3, a + .25, .15);
   }
-  g.gain.setTargetAtTime(0, t0 + k.o + k.d, .09); hlas.start(t0); vibr.start(t0); hlas.stop(t0 + dl); vibr.stop(t0 + dl); let hotovo = false; hlas.onended = () => { if (!hotovo) { hotovo = true; koniec?.(); } };
-  return () => { hotovo = true; const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .04); try { hlas.stop(t + .3); vibr.stop(t + .3); } catch { /* already over */ } };
+  g.gain.setTargetAtTime(0, t0 + k.o + k.d, .09); hlas.start(t0); vibr.start(t0); hlas.stop(t0 + dl); vibr.stop(t0 + dl);
+  return () => { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .04); try { hlas.stop(t + .3); vibr.stop(t + .3); } catch { /* already over */ } };
 }

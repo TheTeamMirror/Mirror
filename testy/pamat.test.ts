@@ -41,6 +41,12 @@ describe('mama o 21:20', () => {
   const VIE: [string, Record<string, Udalost[]>][] = [['napísané', { 'nie-si-ty-2': [odp('nie-si-ty', 'vzal')] }], ['po telefóne', { 'nie-si-ty-2': [co('volaj:mama')], 'volaj-mama-1': [odp('hovor-mama', 'ucet')] }], ['pri výhre', { 'pointa-2': [ukaz('vyhra', 'mama')], 'mama-zadarmo': [odp('mama-zadarmo', 'stlacene')] }], ['ukázané', { prihlasenie: [ukaz('prihlasenie', 'mama')] }], ['ukázané, až keď bolo po všetkom', { 'nie-si-ty-2': [...OPRAV, ukaz('prihlasenie', 'mama')] }]];
   it.each(VIE)('nepredstiera, že nevie: %s', (_, plan) => { const d = den({ vyhra: VYPLN, ...plan }); expect([d.ma('caj'), d.ma('caj-dva')]).toEqual([false, true]); });
   it('kto jej nič nepovedal, dostane čaj a ticho', () => { const d = den({ vyhra: VYPLN }); expect([d.ma('caj'), d.ma('caj-dva')]).toEqual([true, false]); });
+  it.each([['čaj', { caj: [ukaz('ziadost', 'mama')] }], ['dva čaje', { prihlasenie: [ukaz('prihlasenie', 'mama')], 'caj-dva': [ukaz('ziadost', 'mama')] }], ['za dverami', { caj: [odp('caj', 'povedat')], 'caj-povedat': [ukaz('ziadost', 'mama')] }]] as [string, Record<string, Udalost[]>][])('kto jej s čajom na ceste ukáže cudzieho, tomu nehovorí, že ide: %s', (_, plan) => {
+    const m = den({ vyhra: VYPLN, ...plan }).od('mama').join(' '); expect(m).toMatch(/telefón ti ostáva\. Otvor mi, mám plné ruky/); expect(m).not.toMatch(/Idem k tebe\. Nesiem jablko/); expect(m.match(/na ozdobu/g)).toHaveLength(1);
+  });
+  it('dobrú noc povie, až keď odíde, nie uprostred hesla', () => { const d = den({ vyhra: VYPLN, caj: [odp('caj', 'povedat')], 'caj-povedat': [ukaz('ziadost', 'mama')] }), z = d.h.stav.zaznam.map(q => q.id); expect(z.filter(q => ['spolu', 'strop', 'jablko', 'jablko-po'].includes(q))).toEqual(['spolu', 'strop', 'jablko-po']); });
+  it('a kto jej cudzieho ukáže, až keď čaj doniesla a odišla, k tomu príde znova', () => { const m = den({ vyhra: VYPLN, caj: [ukaz('prihlasenie', 'mama')], strop: [ukaz('ziadost', 'mama')] }).od('mama').join(' '); expect(m).toMatch(/Idem k tebe\. Nesiem jablko/); expect(m).not.toMatch(/plné ruky/); });
+  it('komu povedala, že je za dverami, ten jej už nevolá, že mu píše cudzí', () => expect(() => den({ vyhra: VYPLN, caj: [odp('caj', 'povedat')], 'caj-povedat': [co('volaj:mama')], 'volaj-mama-1': [odp('hovor-mama', 'tomas')] })).toThrow(/nedá/));
   it('a kto jej to povie nad prvým čajom, druhý už nedostane', () => { const d = den({ vyhra: VYPLN, caj: [odp('caj', 'povedat')] }); expect([d.ma('caj'), d.ma('caj-dva')]).toEqual([true, false]); });
 });
 

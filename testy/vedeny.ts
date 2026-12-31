@@ -21,7 +21,7 @@ const DVAKRAT = (a: string, b: string): Plan => ({ ...([a, b].includes('zoznam-a
 const S_CHLADNICKOU: Plan = { vyhra: VYPLN, 'pointa-2': [ukaz('vyhra', 'mama')], 'mama-zadarmo': [odp('mama-zadarmo', 'stlacene')], 'dochadzka-3': [co('volaj:mama')], 'volaj-mama-1': [odp('hovor-mama', 'heslo-spolu')] };
 export const ZRIEDKA: Record<string, Plan> = {
   'ukaz-vyhra-triedna-pozna': { 'pointa-2': [co('volaj:triedna')], 'hovor-triedna-pise-1': [odp('triedna-1', 'vyhra'), ukaz('vyhra', 'triedna')] },
-  'ukaz-znova-babka-prec': { vyhra: VYPLN, 'nie-si-ty-2': [co('nastavenie:odhlasit')], znova: OPRAV, retaz: [ukaz('znova', 'babka')] },
+  ...Object.fromEntries(['kubo', 'mama', 'ela', 'triedna', 'trenerka', 'babka'].map(kto => [`ukaz-znova-${kto}-prec`, { vyhra: VYPLN, 'nie-si-ty-2': [co('nastavenie:odhlasit')], znova: OPRAV, retaz: [ukaz('znova', kto)] }])),
   'preposli-vyhra-nina-zas': { vyhra: [posli('vyhra', '8b')], 'pointa-2': [posli('vyhra', 'nina')] },
   'preposli-exkurzia-8b-zas': DVAKRAT('zoznam-a', 'exkurzia'), 'preposli-zoznam-a-8b-zas': DVAKRAT('exkurzia', 'zoznam-a'), 'preposli-zoznam-b-8b-zas': DVAKRAT('exkurzia', 'zoznam-b'),
   'preposli-exkurzia-mama-zas': { 'zoznam-b': [ukaz('exkurzia', 'mama')], 'dochadzka-2': [posli('exkurzia', 'mama')] },

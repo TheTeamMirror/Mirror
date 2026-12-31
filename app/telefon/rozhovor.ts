@@ -76,7 +76,7 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false): Obraz {
     const hrat = el('button.hrat', { type: 'button', 'aria-label': 'Prehrať hlasovú správu, 7 sekúnd', svg: IK.hraj });
     hrat.addEventListener('click', e => {
       e.stopPropagation(); if (hra) { hra(); return; } const zac = performance.now(); hrat.innerHTML = IK.stop; hrat.setAttribute('aria-label', 'Zastaviť'); d2 = '';
-      const stop = t.z.zaspievaj(); let kr = 0; const i = setInterval(() => { const s = (performance.now() - zac) / 1000; while (kr <= bodov && kr / bodov * 6.7 <= s) d2 += kus(kr++); hotovo.setAttribute('d', d2); cas.textContent = `0:0${Math.max(0, 7 - Math.floor(s))}`; if (s > 6.9) hra?.(); }, 50);
+      const stop = t.z.zaspievaj(() => hra?.()); let kr = 0; const i = setInterval(() => { const s = (performance.now() - zac) / 1000; while (kr <= bodov && kr / bodov * 6.7 <= s) d2 += kus(kr++); hotovo.setAttribute('d', d2); cas.textContent = `0:0${Math.max(0, 7 - Math.floor(s))}`; if (s > 6.9) hra?.(); }, 50);
       hra = (): void => { clearInterval(i); stop(); hra = null; hrat.innerHTML = IK.hraj; hrat.setAttribute('aria-label', 'Prehrať hlasovú správu, 7 sekúnd'); cas.textContent = '0:07'; if (performance.now() - zac > 4000) { slova.hidden = false; t.h.urob({ u: 'urob', co: `prehraj:${z.id}` }); dole(); } };
     });
     return el('span', null, el('span.hlasovka', null, hrat, vlna, cas), slova);

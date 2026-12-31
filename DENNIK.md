@@ -22,7 +22,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 ## Čo je hotové
 
 - **Stroj príbehu** (`jadro/`): čistý a deterministický. Deň je zoznam ťahov, preto sa dá otvoriť presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Pokrytý testami na 100 %.
-- **Pondelok** (`pribeh/pondelok.ts`): 639 správ vo všetkých vetvách, 73 miest na odpoveď, 332 pravidiel. Kto hrá ako človek, tomu ich za deň samých príde 63 až 65. Náhodným robotom, ktoré skúšajú všetko, 60 až 100. V bežnom dni ich viac než polovica nič nechce.
+- **Pondelok** (`pribeh/pondelok.ts`): 644 správ vo všetkých vetvách, 73 miest na odpoveď, 334 pravidiel. Kto hrá ako človek, tomu ich za deň samých príde 63 až 65. Náhodným robotom, ktoré skúšajú všetko, 60 až 100. V bežnom dni ich viac než polovica nič nechce.
 - **Hladina** (`hladina/`): 96 čiar, WebGL2 a záloha bez neho, zvuk zo syntézy, žiadny súbor.
 - **Telefón a večer** (`app/`): osem aplikácií, os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
 - **Rám:** Simulácia, Zvuk a Pomoc sú mimo príbehu a na každej obrazovke rovnaké.

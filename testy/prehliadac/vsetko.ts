@@ -250,6 +250,14 @@ const TESTY: Test[] = [
     await zakry(false); await s.waitForFunction(n => document.querySelectorAll('.sprava').length > n, bolo, { timeout: 9000, polling: 60 }).catch(() => { throw new Error('po návrate sa deň nepohol'); }); await s.tempo(1); await s.spi(200); tvrd(hra.test(await stav()), `po návrate zvuk ${await stav()}`); tvrd(!s.chyby.length, s.chyby.join('; '));
   } },
 
+  /* Nina's seven seconds. Cut short by Pomoc, the player stops as well and nothing counts as heard. Listened to the end, the words come. */
+  { nazov: 'hlasovka', ms: 45000, async f({ strana }) {
+    const s = await strana({ save: ulozene(doMomentu('hlas').vstupy, { a: 'vlakno', id: 'nina' }, { zvuk: true }) }), hrat = s.locator('.hrat'), hra = async (): Promise<boolean> => /Zastaviť/.test(await hrat.getAttribute('aria-label') ?? ''), slova = s.locator('.popis-hlasu'); await s.po('.hlasovka');
+    await hrat.click(); await s.spi(900); tvrd(await hra(), 'po ťuknutí nehrá'); const znie = await s.evaluate(() => (window as unknown as { zvuky: AudioContext[] }).zvuky.some(z => z.state === 'running'));
+    await s.locator('.pomoc-tl').click(); await s.po('.strana'); await s.spi(PO_TUKNUTI); await s.keyboard.press('Escape'); await s.po('.hlasovka'); if (znie) tvrd(!await hra(), 'Pomoc spev stíšila a prehrávač beží ďalej naprázdno'); else if (await hra()) await hrat.click(); tvrd(await slova.isHidden(), 'slová prišli, hoci ju nikto nedopočúval');
+    await s.spi(PO_TUKNUTI); await hrat.click(); await s.tempo(5); await slova.waitFor({ state: 'visible' }); tvrd(!await hra(), 'po poslednej sekunde hrá ďalej'); tvrd(!s.chyby.length, s.chyby.join('; ')); return znie ? 'so zvukom' : 'bez zvuku';
+  } },
+
   /* thinking costs nothing: with a message held, nobody new writes, not even in the middle of a joke. Only the seconds of the prize run, and do nothing. */
   { nazov: 'kým vyberá, deň stojí', ms: 45000, async f({ strana }) {
     const s = await kVyhre(strana); await naBublinu(s.locator('.sprava .bub').last()); await s.po('.akcia'); const stav = (): Promise<[number, string]> => s.evaluate(() => [(JSON.parse(localStorage.getItem('mirror2')!) as { vstupy: unknown[] }).vstupy.length, document.querySelector('[data-odpocet]')!.textContent!]), [n, cas] = await stav();
