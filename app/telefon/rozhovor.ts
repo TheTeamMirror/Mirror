@@ -26,6 +26,7 @@ function zuz(bubliny: HTMLElement[]): void {
 export function rozhovor(t: Telefon, vlakno: string, trieda = false, kde?: number): Obraz {
   const h = t.h, v = h.vlakno(vlakno), skupina = v.druh === 'skupina' || v.druh === 'oznamy', o = el('div.obraz');
   const zoznam = el('ol.spravy'), posuv = el('div.rozhovor', { role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': `Rozhovor: ${v.nazov}` }, zoznam), dolu = el('div.dolu');
+  const novsie = el('button.novsie', { type: 'button', hidden: true, onclick: () => { t.z.tuk(.7); dole(); } }); let nizsie = 0;
   let pise: HTMLElement | null = null, pristalo = performance.now(), hra: (() => void) | null = null, casovac = 0;
 
   if (trieda) {
@@ -37,7 +38,7 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false, kde?: numbe
     const vola = h.den.vlakna.some(x => x.id === `hovor-${kto}`) ? el('button.krok', { type: 'button', 'aria-label': `Zavolať: ${os.meno}`, svg: IK.zavolaj, onclick: () => t.chod({ a: 'hovor', kto }) }) : null;
     o.append(el('header.hlava', null, t.krokSpat(), el('button.kto', { type: 'button', onclick: () => profil(t, kto) }, tvar(kto, os.nikto), el('span', null, el('b', { text: os.meno }), el('small', null, v.druh === 'ziadost' && h.stav.fakty[`ziadost:${vlakno}`] == null ? 'Žiadosť o správu' : cudzi ? 'nie je v kontaktoch' : (c?.kde ?? ''))), skryte(', profil')), vola));
   }
-  o.append(posuv, dolu);
+  o.append(posuv, el('div.novsie-miesto', null, novsie), dolu);
 
   /* ── one message ── */
   function pridaj(z: Zapis, prisla = false): HTMLElement {
@@ -109,12 +110,17 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false, kde?: numbe
   }
   posuv.addEventListener('pointerdown', e => { if (odp.otvorene() && (e.pointerType !== 'touch' || (e.clientX > 28 && e.clientX < innerWidth - 28))) odp.zavri(); });      // a finger at the very edge is going back, and that closes them by itself
 
-  for (const z of h.vlakna(vlakno)) pridaj(z);
+  /* where somebody has not read yet, a line says so, and that is where the conversation opens */
+  /* „seen“ means that it was in the window, not that the conversation was open: what came in under the edge is still new after a detour */
+  let hranica: HTMLElement | null = null; const riadky: [HTMLElement, number][] = [], zapisy = h.vlakna(vlakno), prve = zapisy.findIndex(z => (t.dno.has(vlakno) ? z.n > t.dno.get(vlakno)! : !z.videne) && z.od !== 'ja'); if (prve < 0) t.dno.set(vlakno, zapisy.at(-1)?.n ?? -1); else t.dno.set(vlakno, prve ? zapisy[prve - 1].n : zapisy[0].n - 1);
+  zapisy.forEach((z, i) => { if (i && i === prve) zoznam.append(hranica = el('li.nove-od', null, el('span', null, 'Nové'))); const li = pridaj(z); if (z.od !== 'ja') riadky.push([li, z.n]); });
   if (!h.vlakna(vlakno).length) zoznam.append(el('li.stitok.prazdne', null, v.druh === 'oznamy' ? 'Zatiaľ bez oznamov.' : 'Dnes ešte nič.'));
   const zuzVsetky = (): void => zuz([...zoznam.querySelectorAll<HTMLElement>('.bub')]);
-  /* it opens at the last message, and to somebody who comes back at the place they were reading */
-  let pri = true; const naKonci = (): boolean => posuv.scrollHeight - posuv.scrollTop - posuv.clientHeight < 60, otvor = (): void => { zuzVsetky(); if (kde == null) dole(true); else { posuv.scrollTop = kde; pri = naKonci(); } };
-  nakresliPole(); requestAnimationFrame(otvor); posuv.addEventListener('scroll', () => { pri = naKonci(); }, { passive: true }); const ro = new ResizeObserver(() => { if (pri) dole(true); }); ro.observe(posuv); ro.observe(zoznam); tik();
+  /* something lower down that they have not seen: a button leads there, nothing moves by itself */
+  const ukazNovsie = (): void => { const nie = naKonci(), dolnyOkraj = posuv.getBoundingClientRect().bottom - 24; let dno = t.dno.get(vlakno)!; if (nie) dno = Math.max(dno, h.vlakna(vlakno).at(-1)?.n ?? -1); else for (let i = riadky.length - 1; i >= 0 && riadky[i][1] > dno; i--) if (riadky[i][0].getBoundingClientRect().top < dolnyOkraj) dno = riadky[i][1]; t.dno.set(vlakno, dno); nizsie = riadky.filter(r => r[1] > dno).length; novsie.hidden = nie || (!nizsie && !hranica); const s = nizsie ? `${nizsie} ${nizsie === 1 ? 'nová' : nizsie < 5 ? 'nové' : 'nových'}` : 'Na najnovšie správy'; if (novsie.textContent !== s) novsie.replaceChildren(el('span', { 'aria-hidden': 'true', svg: IK.sipka }), nizsie ? s : skryte(s)); novsie.classList.toggle('len-sipka', !nizsie); };
+  /* opens where the reading stopped; whoever has just shown something here wants to see that and what comes back */
+  let pri = true; const naKonci = (): boolean => posuv.scrollHeight - posuv.scrollTop - posuv.clientHeight < 60, otvor = (): void => { zuzVsetky(); if (kde != null) posuv.scrollTop = kde; else if (hranica && h.vlakna(vlakno).at(-1)?.od !== 'ja') posuv.scrollTop = hranica.offsetTop - posuv.offsetTop - 2.6 * parseFloat(getComputedStyle(posuv).fontSize); else dole(true); pri = naKonci(); ukazNovsie(); };
+  nakresliPole(); requestAnimationFrame(otvor); posuv.addEventListener('scroll', () => { pri = naKonci(); ukazNovsie(); }, { passive: true }); const ro = new ResizeObserver(() => { if (pri) dole(true); }); ro.observe(posuv); ro.observe(zoznam); tik();
   /* what was measured before the typeface came was measured in another one: everything once more */
   if (!PISMO.every(q => document.fonts.check(q, ZNAKY))) void Promise.allSettled(PISMO.map(q => document.fonts.load(q, ZNAKY))).then(() => { zoznam.querySelectorAll('.bub').forEach(b => b.removeAttribute('style')); zuzVsetky(); if (pri) dole(true); });
 
@@ -123,7 +129,7 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false, kde?: numbe
     zmena(deje: Dej[], e: Udalost) {
       for (const d of deje) {
         if ((d.d === 'prislo' || d.d === 'poslane') && d.zapis.vlakno === vlakno) {
-          $('.stitok.prazdne', zoznam)?.remove(); if (d.zapis.od !== 'ja') { pise?.remove(); pise = null; } const vidno = posuv.scrollHeight - posuv.scrollTop - posuv.clientHeight < 140, li = pridaj(d.zapis, true); zuz([$('.bub', li)].filter(q => q !== null)); if (vidno || d.d === 'poslane') dole(); pristalo = performance.now();
+          $('.stitok.prazdne', zoznam)?.remove(); if (d.zapis.od !== 'ja') { pise?.remove(); pise = null; } const vidno = posuv.scrollHeight - posuv.scrollTop - posuv.clientHeight < 140, li = pridaj(d.zapis, true); zuz([$('.bub', li)].filter(q => q !== null)); if (d.zapis.od !== 'ja') riadky.push([li, d.zapis.n]); if (vidno || d.d === 'poslane') dole(); ukazNovsie(); pristalo = performance.now();
           requestAnimationFrame(() => t.j.dopad($('.bub', li), d.d === 'poslane' ? .03 : .05));
         }
         if (d.d === 'prislo' && trieda && d.zapis.vlakno !== vlakno) $(`[data-v="${d.zapis.vlakno}"]`, o)?.classList.add('bod');

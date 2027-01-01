@@ -2,14 +2,15 @@
 
 Mirror hands a child (10–15) a fictional classmate's phone for a day; in the evening the screen becomes a mirror and shows what each message wanted. Slovak app, TypeScript + Vite, no libraries in the page. Talk to the user in English unless they switch; everything inside the app, the README and the diary is Slovak.
 
-**State:** gate G1 (Monday) is finished and committed. Nothing else of the season exists yet. No child has tried it.
+**State:** gate G1 (Monday) is finished and committed. A few people have played it and their three notes are worked in (1 Jan 2027: icons, pace, feedback; `DENNIK.md`, „Po prvých hráčoch“). Nobody has played the new version yet. Nothing else of the season exists yet.
 **„Pokračuj“ means:** do the next unticked chat in the plan below, then tick it, update `DENNIK.md` and commit.
 
 ## Plan: one chat, one piece
 
 A single endless chat is what made G1 expensive. End the chat when its piece is committed.
 
-- [ ] Before G2, by people: watch a few children play Monday; fill in `app/kto.ts` and the two blank lines at the top of `README.md`; register `apple-vyhra.sk`. If the user brings notes from the children, fix Monday first. If not, ask once, then go on.
+- [x] The first players' notes on Monday are worked in (1 Jan 2027).
+- [ ] Before G2, by people: watch a few children play the new Monday; fill in `app/kto.ts` and the two blank lines at the top of `README.md`; register `apple-vyhra.sk`. If the user brings notes from the children, fix Monday first. If not, ask once, then go on.
 - [ ] 1. The app carries more than one day (day files, save, moving to the next day, validator, bots, build), then **Tuesday**
 - [ ] 2. Wednesday
 - [ ] 3. Thursday (from here, the calm line and the way to skip a day: brief 13.5)

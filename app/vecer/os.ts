@@ -9,14 +9,14 @@ import { el, sadzba, sAdresou } from '../dom.ts';
 import { IK } from '../ikony.ts';
 import type { Scena, Vecer } from './vecer.ts';
 
-const NIC = 'Nechce nič. Len píše.', NIC_HLAS = 'Nechce nič. Len hovorí.', NEOTOCENE = 'Večer. Nič ešte nie je otočené.', TAH = 1.7;
+const NIC = 'Nič od teba nechce, len píše.', NIC_HLAS = 'Nič od teba nechce, len hovorí.', NEOTOCENE = 'Večer. Nič ešte nie je otočené.', TAH = 1.7;
 const CIARY = Array.from({ length: N }, (_, i) => i).filter(i => i !== 24);       // which line of the surface an ordinary message becomes; 24 is the axis itself
 
 export function scenaOsi(v: Vecer): Scena {
   const { h, p, zv } = v.o, data = osDna(h.den, h.stav), n = data.length;
   const kto = (r: Riadok): string => (r.druh === 'spolu' ? 'ty' : h.vlastne(r.od)), kde = (r: Riadok): string => { const w = h.vlakno(r.vlakno); return r.druh !== 'spolu' && (w.druh === 'skupina' || w.druh === 'oznamy') ? ` · ${w.nazov}` : w.druh === 'hovor' ? ' · hovor' : ''; };
   const napis = (r: Riadok): string => (r.druh === 'spolu' ? r.text : h.t(!r.text ? (h.sprava(r.id).typ === 'hlas' ? 'Hlasová správa' : 'Obrázok') : r.text)), robi = (r: Riadok): string => r.robi ?? (h.vlakno(r.vlakno).druh === 'hovor' ? NIC_HLAS : NIC);
-  const nic = (i: number): boolean => data[i]?.druh === 'nic', povie = (r: Riadok): string => (r.druh === 'spolu' ? ` ${robi(r)}` : ` Čo to chcelo: ${robi(r)}`);
+  const nic = (i: number): boolean => data[i]?.druh === 'nic', povie = (r: Riadok): string => (r.druh === 'spolu' ? ` ${robi(r)}` : ` Čo to znamená: ${robi(r)}`);
   /* the first handful of still lines, counted from the evening, is told what it is; the rest of the water needs no words */
   const tieto = data.findLastIndex((_, i) => nic(i) && nic(i + 1) && nic(i + 2) && !nic(i - 1));
   const spojeny = (i: number): boolean => i > 0 && data[i].druh !== 'spolu' && data[i - 1].druh !== 'spolu' && data[i].od === data[i - 1].od && data[i].vlakno === data[i - 1].vlakno && data[i].o - data[i - 1].o < 4;
@@ -25,14 +25,14 @@ export function scenaOsi(v: Vecer): Scena {
   const kdeDole = (r: Riadok): string => (h.vlakno(r.vlakno).druh === 'oznamy' ? '' : kde(r)), slovaDole = (r: Riadok): string => napis(r).replace(/^Dobrý deň, \S+ /, '');
   const stitok = (r: Riadok, dole = false, meno = true): HTMLElement => el('small', null, meno ? [el('span', { text: naHodiny(r.o) }), el('span', { text: kto(r) + (dole ? kdeDole(r) : kde(r)) })] : null, dole ? el('q.os-slova', { text: slovaDole(r) }) : null);
   const lice = data.map((r, i) => el(`div.os-lic.${r.druh}${spojeny(i) ? '.spojeny' : ''}`, null, spojeny(i) ? null : stitok(r), el('p', null, sAdresou(napis(r)), r.popis ? el('span.popis', null, sadzba(r.popis)) : null)));
-  const ruby = data.map((r, i) => (nic(i) ? (i === tieto ? el('div.os-ticho.tieto', null, el('p', null, 'Tieto nechceli nič.')) : el('div.os-ticho')) : el(`div.os-rub.${r.druh}${spojeny(i) && !nic(i - 1) ? '.spojeny' : ''}`, null, stitok(r, true, !spojeny(i) || nic(i - 1)), el('p', null, sAdresou(robi(r))))));
+  const ruby = data.map((r, i) => (nic(i) ? (i === tieto ? el('div.os-ticho.tieto', null, el('p', null, 'Tieto správy od teba nič nechceli.')) : el('div.os-ticho')) : el(`div.os-rub.${r.druh}${spojeny(i) && !nic(i - 1) ? '.spojeny' : ''}`, null, stitok(r, true, !spojeny(i) || nic(i - 1)), el('p', null, sAdresou(robi(r))))));
   /* the same day as a plain list, for whoever listens instead of looking: there too the ordinary ones say it only once */
   const zoznam = el('ol.len-citac', null, data.map((r, i) => el('li', { text: `${naHodiny(r.o)} ${kto(r)}: ${napis(r)}${nic(i) && data.slice(0, i).some(x => x.druh === 'nic') ? '' : povie(r)}`, value: i + 1 })));
   if (KLUD) return pokojna(v, lice, ruby, zoznam);
 
   const stlp = el('div.os-stlp', { 'aria-hidden': 'true' }, lice), dno = el('div.os-stlp.dno', { 'aria-hidden': 'true' }, ruby), odlesk = el('div.os-stlp.odlesk', { 'aria-hidden': 'true' }, lice.slice(-9).map(r => r.cloneNode(true)));
   const slovaNic = el('p', null, NIC), ktoNic = el('small', null, el('span'), el('span'), el('q.os-slova')), ticho = el('div.os-rub.os-nic', null, ktoNic, slovaNic), tichoMiesto = el('div.os-stlp', { 'aria-hidden': 'true' }, ticho);      // the one place where the ordinary ones speak
-  const vstup = el('input.os-vstup', { type: 'range', min: 0, max: n, step: 1, value: 0, 'aria-label': 'Os zrkadla. Šípka hore prechádza deň od večera k obedu.', 'aria-orientation': 'vertical', 'aria-valuetext': NEOTOCENE }), navod = el('span.os-navod', { 'aria-hidden': 'true' }, 'ťahaj hore'), ciara = el('div.os-ciara', null, vstup, el('span.drzadlo', { 'aria-hidden': 'true', svg: IK.os }), navod);
+  const vstup = el('input.os-vstup', { type: 'range', min: 0, max: n, step: 1, value: 0, 'aria-label': 'Os zrkadla. Šípka hore prechádza deň od večera k obedu.', 'aria-orientation': 'vertical', 'aria-valuetext': NEOTOCENE }), navod = el('span.os-navod', { 'aria-hidden': 'true' }, 'ťahaj hore'), uvod = el('p.os-uvod', { 'aria-hidden': 'true' }, 'Nad čiarou je, čo ti dnes kto napísal. Pod čiarou uvidíš, čo tým od teba chcel.'), ciara = el('div.os-ciara', null, vstup, el('span.drzadlo', { 'aria-hidden': 'true', svg: IK.os }), navod, uvod);
   const e = el('div.os-dna', null, el('h2.len-citac', { tabindex: -1 }, 'Tvoj deň v zrkadle'), stlp, dno, tichoMiesto, odlesk, ciara, zoznam);
 
   let H = 1, Y = 1, y = 0, rych = 0, ciel: number | null = null, i3 = (): void => {}, naklon = 0, bezi = false, tah: { y: number; t: number; spolu: number } | null = null, prvy = n, kolecko = 0, posledny = 0, stopDema: (() => void) | null = null, dotknute = false, zrusene = false;
@@ -66,7 +66,7 @@ export function scenaOsi(v: Vecer): Scena {
     if (vidno) { tichoMiesto.style.transform = `translate3d(-50%,${(a + medzera).toFixed(1)}px,0)`; if (k === 1) ticho.style.transform = ''; else otoc(ticho, k, ticho.offsetHeight * (k - 1)); }
     if (tieto >= 0 && tietoVidno !== hor < tieto) { tietoVidno = !tietoVidno; ruby[tieto].style.visibility = tietoVidno ? 'visible' : ''; }
     J.os = (a - innerHeight / 2) / p.h.S; J.nepokoj = cl(y / Y); J.ciele.fill(J.os); for (const [i, l] of ciary) if (i >= hor) J.ciele[l] = (tDna + d[i].hore + d[i].h / 2 - innerHeight / 2) / p.h.S;
-    if (hor !== prvy) { ruby[prvy]?.classList.remove('prave'); ruby[hor]?.classList.add('prave'); prvy = hor; const r = data[hor]; p.ciara(r?.druh === 'hrozba' ? 'hrozba' : r?.druh === 'spolu' ? 'dospely' : hor === 0 ? 'poznanie' : 'klud', r && r.druh !== 'nic' ? 160 : 520); vstup.value = String(n - hor); if (hor === 0) v.tlacidlo('Ďalej', true); }
+    uvod.classList.toggle('prec', hor < n - 1 || (toci >= 0 && toci < n - 1)); if (hor !== prvy) { ruby[prvy]?.classList.remove('prave'); ruby[hor]?.classList.add('prave'); prvy = hor; const r = data[hor]; p.ciara(r?.druh === 'hrozba' ? 'hrozba' : r?.druh === 'spolu' ? 'dospely' : hor === 0 ? 'poznanie' : 'klud', r && r.druh !== 'nic' ? 160 : 520); vstup.value = String(n - hor); if (hor === 0) v.tlacidlo('Ďalej', true); }
   }
   /* the day played backwards on its own strings */
   let vlnene = 0;
@@ -116,9 +116,9 @@ export function scenaOsi(v: Vecer): Scena {
 
 /* Reduced motion: the same day as two pages and one switch between them. Designed for stillness, not a leftover. */
 function pokojna(v: Vecer, lice: HTMLElement[], ruby: HTMLElement[], zoznam: HTMLElement): Scena {
-  let ticha = 0; ruby.forEach(r => { if (r.className === 'os-ticho' && ticha++ % 12 === 0) { r.className = 'os-ticho povie'; r.append(el('p', null, 'Tieto nechceli nič.')); } });
+  let ticha = 0; ruby.forEach(r => { if (r.className === 'os-ticho' && ticha++ % 12 === 0) { r.className = 'os-ticho povie'; r.append(el('p', null, 'Tieto správy od teba nič nechceli.')); } });
   const strany = [el('div.os-stlp', { 'aria-hidden': 'true' }, lice), el('div.os-stlp.dno', { 'aria-hidden': 'true', hidden: true }, ruby)], obal = el('div.os-pokoj', { tabindex: 0, role: 'region', 'aria-label': 'Správy dňa' }, strany, zoznam);
-  const b = [['Čo bolo napísané', 0], ['Čo to chcelo', 1]].map(([t, z]) => el('button.tl.druhe', { type: 'button', 'aria-pressed': String(!z), onclick: () => prepni(z as number) }, t as string));
+  const b = [['Čo ti kto napísal', 0], ['Čo to znamená', 1]].map(([t, z]) => el('button.tl.druhe', { type: 'button', 'aria-pressed': String(!z), onclick: () => prepni(z as number) }, t as string));
   /* the same message stays at the top when the page turns over and when the phone does; -1 is the end of the day, where it begins */
   let vrch = -1, sir = 0, vys = 0; const riadky = (): HTMLElement[] => (strany[0].hidden ? ruby : lice), posad = (): void => { sir = obal.clientWidth; vys = obal.clientHeight; obal.scrollTop = vrch < 0 ? obal.scrollHeight : riadky()[vrch].offsetTop; };
   const zapamataj = (): void => { if (obal.clientWidth === sir && obal.clientHeight === vys) vrch = obal.scrollTop + vys >= obal.scrollHeight - 4 ? -1 : Math.max(0, riadky().findIndex(r => r.offsetTop + r.offsetHeight > obal.scrollTop + 1)); }; obal.addEventListener('scroll', zapamataj, { passive: true });

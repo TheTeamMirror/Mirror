@@ -138,7 +138,7 @@ export function skontroluj(den: Den): string[] {
   for (const x of den.fotky) for (const t of [x.nazov, x.popis, ...x.zblizka]) text(x.id, t);
   for (const l of den.ludia) for (const t of [l.meno, l.prezyvka?.meno, l.kde, l.kontakt, l.spolocne, l.fotky]) if (t) text(l.id, t);
   for (const v of den.vlakna) text(v.id, v.nazov);
-  for (const u of den.vecer.uzliky) text(u.id, u.nazov);
+  for (const u of den.vecer.uzliky) { text(u.id, u.nazov); text(u.id, u.popis); } for (const v of new Set(Object.values(den.vecer.vazne))) if (!den.vecer.veci[v]) zle('večer', `trápenie „${v}“ nemá meno`); else text('večer', den.vecer.veci[v]);
   const w = den.vecer; for (const v of w.vidno) text(v.id, v.text);
   for (const t of [...w.spolu, ...Object.values(w.ciny).flatMap(moznosti).map(q => q.t), ...w.otazky.flatMap(o => [o.otazka, ...o.slova]), ...(w.pomenovanie ? [w.pomenovanie.pred] : []), ...(w.zajtra ?? []).map(z => z.text)]) { text('večer', t); if (TERMIN.test(t)) zle('večer', `cudzie slovo skôr, než zaznie: „${t}“`); }
   for (const [c, , kto] of den.pravidla.map(p => p.na.split(':'))) if ((c === 'ukaz' || c === 'preposli') && kto !== '*' && !w.ukazane[kto]) zle(kto, 'chýba tvar pre „Ukázané komu“');

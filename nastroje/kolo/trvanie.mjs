@@ -22,3 +22,4 @@ const cast = async (od, po, i) => {
 const r = await Promise.race([Promise.all(H.slice(0, -1).map((od, i) => cast(od, H[i + 1], i))), new Promise(ok => setTimeout(() => ok(null), 58000))]);
 if (!r) console.log('nestihlo sa za 58 s'); else { const h = m => m == null ? 'koniec' : `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`; console.log(povaha, r.map(x => x.chyba ?? `${h(x.od)}–${h(x.po)} ${x.minut.toFixed(1)} min`).join(' · ')); console.log(`spolu ${r.reduce((s, x) => s + (x.minut ?? NaN), 0).toFixed(1)} min, z toho čítanie ${r.reduce((s, x) => s + (x.cita ?? 0), 0).toFixed(1)}, ${r.reduce((s, x) => s + (x.pisal ?? 0), 0)} odpovedí · meranie ${((Date.now() - T0) / 1000).toFixed(0)} s`, chyby.length ? chyby : ''); }
 await b.close();
+process.exit(0);

@@ -9,6 +9,8 @@ import type { Udalost } from '../jadro/typy.ts';
 beforeEach(() => { vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] }); vi.stubGlobal('window', globalThis); vi.stubGlobal('document', { hidden: false }); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
+/* whoever has been asked starts at once; what they add waits until the first line has been read */
+const hned = (o: number[]): void => { expect(o[0]).toBeLessThan(3000); if (o.length > 1) expect(o[1]).toBeLessThan(7600); };
 /* The day up to a message (`cestou`: what the child does right after some of them), then a conductor over a phone without a screen */
 function telefon(po: string, cestou: Record<string, Udalost[]> = {}) {
   const h = new Hra(PONDELOK, 'Miki'); let je = false;
@@ -25,24 +27,24 @@ describe('kto dostane otázku, odpovie hneď', () => {
   /* in every one of these threads something old is still waiting for an answer */
   for (const komu of LUDIA) for (const [kedy, po, cestou] of [['po obyčajnom dni', 'svetlo-1', {}], ['po čaji', 'caj', { vyhra: VYPLN }]] as const) it(`Tomáš ukázaný: ${komu}, ${kedy}`, () => {
     const t = telefon(po, cestou); t.oci.otvorene = komu; t.urob({ u: 'otvor', vlakno: komu }); t.urob({ u: 'ukaz', sprava: 'ziadost', komu }); t.cas(12000);
-    const o = ODPOVEDE(komu, t.prislo); expect(o.length).toBeGreaterThan(komu === 'mama' ? 1 : 0); for (const ms of o.slice(0, 2)) expect(ms).toBeLessThan(3000);
+    const o = ODPOVEDE(komu, t.prislo); expect(o.length).toBeGreaterThan(komu === 'mama' ? 1 : 0); hned(o);
   });
   it('aj keď je otvorená ďalšia otázka, ktorá príde po odpovedi', () => {
     const t = telefon('si-to-ty', { vyhra: VYPLN, 'aj-mne': [{ u: 'urob', co: 'nastavenie:heslo' }, { u: 'urob', co: 'nastavenie:odhlasit' }] }); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' });
-    t.urob({ u: 'odpoved', uzol: 'heslo-kubo', odpoved: 'nacasovanie', za: 4 }); t.cas(8000); const o = ODPOVEDE('kubo', t.prislo); expect(o.length).toBe(2); for (const ms of o) expect(ms).toBeLessThan(3000);
+    t.urob({ u: 'odpoved', uzol: 'heslo-kubo', odpoved: 'nacasovanie', za: 4 }); t.cas(8000); const o = ODPOVEDE('kubo', t.prislo); expect(o.length).toBe(2); hned(o);
   });
 });
 
 describe('nová scéna čaká na dieťa', () => {
   const PRED = { 'rezen-2': [] as Udalost[] };
-  it('najdlhšie, keď je pred ním otvorená otázka', () => { const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(12500); expect(t.prislo).toEqual([]); t.cas(2000); expect(t.prislo.length).toBeGreaterThan(0); });
+  it('najdlhšie, keď je pred ním otvorená otázka', () => { const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(15500); expect(t.prislo).toEqual([]); t.cas(3000); expect(t.prislo.length).toBeGreaterThan(0); });
   /* Mama has two ways of saying it and one of them is never sent. Nobody waits for that one, and nobody sees her typing it */
   it('aj vtedy, keď pred ňou v rade stojí veta, ktorú už nikto nepošle', () => {
-    const t = telefon('bodka'); expect(t.h.stav.front[0].id).toBe('bez-bodky'); t.cas(4900); expect(t.prislo).toEqual([]); expect([...t.pisali]).toEqual([]); t.cas(5000); expect(t.prislo[0].id).toBe('nastenka');
+    const t = telefon('bodka'); expect(t.h.stav.front[0].id).toBe('bez-bodky'); t.cas(10500); expect(t.prislo).toEqual([]); expect([...t.pisali]).toEqual([]); t.cas(2500); expect(t.prislo[0].id).toBe('nastenka');
   });
   it('kratšie, keď otázku prešlo a ukázalo tam niečo iné', () => {
-    const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.urob({ u: 'ukaz', sprava: 'zosit', komu: 'kubo' }); t.cas(12500);
-    expect(t.prislo.map(p => p.id)).toContain('rezen-nic');
+    const t = telefon('rezen-2', PRED); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.urob({ u: 'ukaz', sprava: 'zosit', komu: 'kubo' }); t.cas(22000);
+    const i = t.prislo.findIndex(p => p.id === 'rezen-nic'); expect(i).toBeGreaterThan(0); expect(t.prislo[i].ms - t.prislo[i - 1].ms).toBeLessThan(15500);
   });
   it('a kým dieťa niečo vyberá, deň stojí', () => { const t = telefon('rezen-2', PRED); t.oci.mysli = true; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(60000); expect(t.prislo).toEqual([]); });
   /* the prize falls into the middle of a joke. With a choice open even the joke waits, and goes on where it was; only the seconds of the prize run, and at zero nothing happens */
@@ -61,6 +63,33 @@ describe('nová scéna čaká na dieťa', () => {
   });
 });
 
+/* Children who tried Monday said it: too much came too fast. What lands in front of somebody waits until the line before it can have been read */
+describe('deň ide tempom toho, kto ho číta', () => {
+  const dlzka = (t: ReturnType<typeof telefon>, id: string): number => [...t.h.sprava(id).text].length;
+  const odpovedal = (...za: number[]): Record<string, Udalost[]> => { const u = PONDELOK.uzly.filter(x => x.po && !x.vlakno.startsWith('hovor')).slice(0, za.length); return Object.fromEntries(u.map((x, i) => [x.po!, [{ u: 'odpoved', uzol: x.id, odpoved: x.odpovede.find(o => !o.ak && !o.vyber)!.id, za: za[i] }] as Udalost[]])); };
+  const trieda = (cestou = {}): ReturnType<typeof telefon> => { const t = telefon('matika-1', cestou); t.oci.otvorene = '8b'; t.urob({ u: 'otvor', vlakno: '8b' }); return t; };
+  it('ďalšia správa v otvorenom rozhovore príde, až keď sa predošlá dala prečítať', () => {
+    const t = trieda(); t.cas(60000); const r = t.prislo.filter(p => p.vlakno === '8b'); expect(r.length).toBeGreaterThan(4);
+    for (let i = 1; i < r.length; i++) expect(r[i].ms - r[i - 1].ms, r[i].id).toBeGreaterThan(Math.min(5000, 45 * dlzka(t, r[i - 1].id)));
+  });
+  it('kto odpovedá pomaly, tomu ide deň pomalšie', () => {
+    const kolko = (za: number): number => { const t = telefon('exkurzia', odpovedal(za, za, za)); expect(String(t.h.stav.fakty.odpovede).split(' ').length).toBeGreaterThan(1); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(40000); return t.prislo.length; };
+    expect(kolko(20)).toBeLessThan(kolko(2));
+  });
+  it('do rozhovoru, na ktorý sa nikto nepozerá, prídu tri správy a ďalšie počkajú', () => {
+    const t = telefon('matika-1'); t.cas(13500); expect(t.prislo.length).toBeGreaterThan(0); expect(t.prislo.length).toBeLessThanOrEqual(3); t.cas(30000); expect(t.prislo.length).toBeGreaterThan(3);
+  });
+  it('kto otvorí rozhovor, v ktorom naňho niečo čakalo, dostane čas prečítať všetko', () => {
+    const t = telefon('matika-1'); t.cas(13000); const spolu = t.prislo.reduce((n, p) => n + dlzka(t, p.id), 0), pred = t.prislo.length; t.oci.otvorene = '8b'; t.d.cinnost(); t.h.urob({ u: 'otvor', vlakno: '8b' }); t.cas(40 * spolu); expect(t.prislo.length).toBe(pred); t.cas(20000); expect(t.prislo.length).toBeGreaterThan(pred);
+  });
+  it('čo si chcel prečítať, neprečíta za Pomocou: čas na čítanie tam stojí', () => {
+    const t = telefon('matika-1'); t.cas(13000); const spolu = t.prislo.reduce((n, p) => n + dlzka(t, p.id), 0), pred = t.prislo.length; t.oci.otvorene = '8b'; t.d.cinnost(); t.h.urob({ u: 'otvor', vlakno: '8b' }); t.cas(400); t.d.stoji = true; t.cas(20000); t.d.stoji = false; t.cas(36 * spolu); expect(t.prislo.length).toBe(pred); t.cas(20000); expect(t.prislo.length).toBeGreaterThan(pred);
+  });
+  it('iný rozhovor nepreruší ten, ktorý sa práve číta', () => {
+    const t = telefon('pointa-2', { vyhra: [{ u: 'otvor', vlakno: 'kubo' }] }); t.oci.otvorene = 'kubo'; t.urob({ u: 'otvor', vlakno: 'kubo' }); t.cas(4500); expect(t.prislo).toEqual([]);
+  });
+});
+
 describe('telefón, ktorý leží', () => {
   const lezi = (): ReturnType<typeof telefon> => { const t = telefon('absencia'); t.urob({ u: 'poloz' }); return t; };
   it('sám od seba neprinesie nič', () => { const t = lezi(); t.cas(60000); expect(t.prislo).toEqual([]); });
@@ -72,7 +101,7 @@ describe('telefón, ktorý leží', () => {
 describe('po konci dňa', () => {
   it('sa už nič nezačne samo', () => { const t = telefon('koniec'); t.cas(120000); expect(t.prislo).toEqual([]); expect(t.oci.pise).toBeNull(); });
   it.each(LUDIA)('ale komu dieťa ukáže Tomáša, ten odpovie hneď: %s', komu => {
-    const t = telefon('koniec'); t.oci.otvorene = komu; t.urob({ u: 'otvor', vlakno: komu }); t.urob({ u: 'ukaz', sprava: 'ziadost', komu }); t.cas(15000); const o = ODPOVEDE(komu, t.prislo); expect(o.length).toBeGreaterThan(komu === 'mama' ? 1 : 0); for (const ms of o.slice(0, 2)) expect(ms).toBeLessThan(3000); expect(t.oci.pise).toBeNull();
+    const t = telefon('koniec'); t.oci.otvorene = komu; t.urob({ u: 'otvor', vlakno: komu }); t.urob({ u: 'ukaz', sprava: 'ziadost', komu }); t.cas(15000); const o = ODPOVEDE(komu, t.prislo); expect(o.length).toBeGreaterThan(komu === 'mama' ? 1 : 0); hned(o); expect(t.oci.pise).toBeNull();
   });
   it('mama zdvihne, a potom sa telefón dá položiť', () => {
     const t = telefon('koniec'); let vecer = false; t.d.koniec = () => { vecer = true; }; t.oci.otvorene = 'hovor-mama'; t.urob({ u: 'urob', co: 'volaj:mama' }); t.cas(4000); expect(t.prislo.map(p => p.id)).toEqual(['volaj-mama-1']);

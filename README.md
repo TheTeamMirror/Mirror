@@ -44,7 +44,7 @@ Hotový je **pondelok** aj s večerom. Ostatné dni, režim pre triedu, domáca 
 | 15 minút | rozprávate sa, tri otázky sú nižšie |
 | 5 minút | rezerva |
 
-Deň trvá asi osem minút, večer tri až päť. Kto skončí skôr, stlačí na konci *Iná chvíľa* a zahrá jednu chvíľu dňa inak. Alebo napíše na papier najlepšiu správu dňa.
+Deň trvá asi dvanásť minút, večer tri až päť. Kto číta pomalšie, tomu ide deň pomalšie. Kto skončí skôr, stlačí na konci *Iná chvíľa* a zahrá jednu chvíľu dňa inak. Alebo napíše na papier najlepšiu správu dňa.
 
 **Po pätnástich minútach povedzte,** že ostáva päť. **Po dvadsiatich zastavte všetkých**, aj tých, čo nedohrali. Kto hrá na svojom telefóne, o nič nepríde: pokračovať môže doma alebo nabudúce, presne tam, kde prestal. Na školskom počítači sa deň sám nevymaže: pred odchodom nech každý otvorí vľavo hore *Simulácia* a stlačí *Vymazať všetko*. Nabudúce začne odznova. Povedzte im to vopred.
 

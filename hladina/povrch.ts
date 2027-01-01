@@ -10,7 +10,7 @@ export const SPOMAL = (t: number): number => { if (t <= 0 || t >= 1) return cl(t
 export const VLNKA = (t: number): number => t * t * (3 - 2 * t);
 
 export type Farba24 = 'klud' | 'citanie' | 'hrozba' | 'poznanie' | 'dospely';
-export const FARBY: Record<Farba24, string> = { klud: '#E2E8F0', citanie: '#62748E', hrozba: '#B24949', poznanie: '#365481', dospely: '#386144' };
+export const FARBY: Record<Farba24, string> = { klud: '#E2E8F0', citanie: '#62748E', hrozba: '#B24949', poznanie: '#365481', dospely: '#4FB47E' };
 const rgb = (h: string): number[] => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const hex = (a: number[]): string => '#' + a.map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
 

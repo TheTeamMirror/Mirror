@@ -25,8 +25,8 @@ export function scenaSpat(v: Vecer): Scena {
 
   /* ── the braid ── */
   function vrkoc(kde?: Uzlik): void {
-    const b = uz.map((u, i) => el(`button.uzol${skusene.has(u.id) ? '.skusene' : ''}`, { type: 'button', onclick: () => chyt(u, i), onpointerenter: () => zachvej(i), onfocus: () => zachvej(i) }, el('span.bod', { 'aria-hidden': 'true' }), el('span.meno', null, el('b', null, u.nazov), el('small', { text: naHodiny(o[i]) }))));
-    const s = el('div.vrkoc-obal', null, el('h2', { tabindex: -1 }, 'Späť'), el('p', null, 'Vyber si chvíľu a skús ju inak.'), el('div.vrkoc', { role: 'group', 'aria-label': 'Uzly dňa' }, b));
+    const b = uz.map((u, i) => el(`button.uzol${skusene.has(u.id) ? '.skusene' : ''}`, { type: 'button', onclick: () => chyt(u, i), onpointerenter: () => zachvej(i), onfocus: () => zachvej(i) }, el('span.bod', { 'aria-hidden': 'true' }), el('span.meno', null, el('b', null, u.nazov), el('small', { text: naHodiny(o[i]) }), el('small.popis', { text: u.popis }))));
+    const s = el('div.vrkoc-obal', null, el('h2', { tabindex: -1 }, 'Späť'), el('p', null, 'Vyber si jednu chvíľu a rozhodni sa inak. Uvidíš, čo by sa zmenilo.'), el('div.vrkoc', { role: 'group', 'aria-label': 'Uzly dňa' }, b));
     p.odraz(null); p.tempo(1); p.napni(0); p.svetlo(.95); p.utlm(1, 600); p.ciara('klud', 600); J.vrkoc.sila.fill(0);
     ukaz(s, () => {
       const { S, W, H } = p.h, V = J.vrkoc, r = b.map(x => $('.bod', x)!.getBoundingClientRect()), zvislo = r.length > 1 && Math.abs(r[1].top - r[0].top) > Math.abs(r[1].left - r[0].left);
@@ -44,7 +44,7 @@ export function scenaSpat(v: Vecer): Scena {
      It stays for as long as they want; a touch goes on, and after a while a button says where to. */
   function naostro(kam: number, potom: () => void): void {
     let raz = false; const od = performance.now(), dalej = (): void => { if (raz || !ziva || performance.now() - od < 600) return; raz = true; v.druhe(null); potom(); };
-    const veta = el('p', null, 'Naostro toto tlačidlo neexistuje.'), druha = el('p.druha', null, 'Povedať to niekomu sa dá vždy. Aj po roku.'), b = el('button.naostro', { type: 'button', onclick: dalej }, veta, druha);
+    const veta = el('p', null, 'V skutočnosti sa čas vrátiť nedá.'), druha = el('p.druha', null, 'Ale povedať niekomu, čo sa stalo, sa dá vždy. Aj po roku.'), b = el('button.naostro', { type: 'button', onclick: dalej }, veta, druha);
     ukaz(b, () => { J.os = ((veta.getBoundingClientRect().bottom + druha.getBoundingClientRect().top) / 2 - p.h.H / 2) / p.h.S; J.zaves.fill(J.os); p.ozivni(300); });
     p.tvar('zaves', 1300); b.focus({ preventScroll: true }); casovac(() => { if (!raz) v.druhe(`Späť na ${naHodiny(kam)}`, dalej); }, NADYCH);
   }
@@ -73,7 +73,7 @@ export function scenaSpat(v: Vecer): Scena {
   function hraj(u: Uzlik): void {
     const od = indexPo(den, meno, h.vstupy, u.sprava), h2 = new Hra(den, meno, h.vstupy.slice(0, od)); if (h2.stav.polozeny) h2.urob({ u: 'zdvihni' });
     const t = new Telefon(h2, p, zv, j), vl = h.sprava(u.sprava).vlakno, kam: Kam = vl === 'telefon' ? { a: 'nastavenia', cast: 'ucet' } : vl === '8b' || vl === 'oznamy' ? { a: 'trieda', v: vl } : h.vlakno(vl).druh === 'mail' ? { a: 'posta', id: vl } : { a: 'vlakno', id: vl };
-    ukaz(el('div')); v.el.classList.add('hra'); v.o.telefon(t); t.el.classList.add('vstava'); for (const d of t.el.querySelectorAll('.dnes')) d.textContent = 'ešte raz'; j.el.append(t.el); j.kamera(.44, .84, .03, 0); j.rozmer(); t.chod(kam); p.napni(h2.stav.napatie, 700); t.d.spusti();
+    ukaz(el('div')); v.el.classList.add('hra'); v.o.telefon(t); t.el.classList.add('vstava'); for (const d of t.el.querySelectorAll('.dnes')) d.textContent = 'druhý pokus'; j.el.append(t.el); j.kamera(.44, .84, .03, 0); j.rozmer(); t.chod(kam); p.napni(h2.stav.napatie, 700); t.d.spusti();
     const m = h2.sprava(u.sprava); if (m.odpocet) t.d.odpocty.set(m.id, m.odpocet * 1000);
     let kon: (() => void) | null = null, uzs = false; const dost = (): void => {
       if (uzs) return; uzs = true; kon?.(); stop(); t.odchod = true; t.d.zastav(); if (!t.lezi) t.zatmi(); const vstupy = h2.vstupy.slice(od);
@@ -92,23 +92,24 @@ export function scenaSpat(v: Vecer): Scena {
   function kridla(u: Uzlik, druhe: readonly Udalost[]): void {
     skusene.add(u.id); const { chvile, rozchod } = dvojica(den, meno, h.vstupy, druhe, u.sprava), K = J.kridla, rovnake = rozchod < 0; K.l = K.p = K.oko = 0;
     p.odraz(null); p.tempo(1); p.napni(0); p.svetlo(.9); p.utlm(1, 600); p.ciara('klud', 500); v.tlacidlo('Ďalej', false); v.druhe('Iná chvíľa', () => vrkoc(u));
-    const stlp = { l: el('div.k-stlp', { tabindex: 0, role: 'region', 'aria-label': 'Prvý raz' }), p: el('div.k-stlp', { tabindex: 0, role: 'region', 'aria-label': 'Ešte raz' }) }, nes = { l: el('div.k-nes', { 'aria-hidden': 'true' }), p: el('div.k-nes', { 'aria-hidden': 'true' }) };
-    const s = el('div.kridla-obal', { onclick: () => naraz() }, el('h2.len-citac', { tabindex: -1 }, `${u.nazov}: prvý raz a ešte raz`));
+    const stlp = { l: el('div.k-stlp', { tabindex: 0, role: 'region', 'aria-label': 'Prvý pokus' }), p: el('div.k-stlp', { tabindex: 0, role: 'region', 'aria-label': 'Druhý pokus' }) }, nes = { l: el('div.k-nes', { 'aria-hidden': 'true' }), p: el('div.k-nes', { 'aria-hidden': 'true' }) };
+    const s = el('div.kridla-obal', { onclick: () => naraz() }, el('h2.len-citac', { tabindex: -1 }, `${u.nazov}: prvý a druhý pokus`));
     let uzko = false, pod: HTMLElement | null = null, teraz = -1; const rozloz = (): void => {
       const { S, W, H } = p.h, b = s.getBoundingClientRect(), x = b.width / 2, bolo = uzko; uzko = !rovnake && W < 760 && H > W; s.classList.toggle('uzko', uzko);
       const pata = uzko ? 14 + Math.max(...[...spolu.keys(), spolu.length].map(i => { const q = podKridlami(i); s.append(q); const vys = q.offsetHeight; q.remove(); return vys; })) : 0;        // on a phone the words stand under the wings: as much room as the tallest of them need
       const L = uzko ? Math.min(.48 * W, (b.height - pata - 12) / 1.87) : Math.min((rovnake ? .4 : .5) * b.height, rovnake ? .52 * W : 1e9), bok = uzko ? Math.min(1.12 * L, .47 * W) : Math.min(rovnake ? 1.4 * L : Math.max(1.66 * L, 470), .47 * W);
       const y = uzko ? (b.height - 1.87 * L - pata) / 2 + 1.09 * L : b.height * (rovnake ? .42 : .5) + .155 * L, von = (uzko ? .575 : .54) * bok, dlz = (uzko ? .61 : .5) * L;       // the middle of its body, which is longer above than below; then where the words stand: this far from it and this far up along it
       /* a phone turned on its side is low: longer lines, fewer of them, and even the longest message begins under the bar */
-      const riadky = `${((b.height < 330 ? .8 : .7) * bok).toFixed(1)}px`, stred = uzko || rovnake ? y - dlz : Math.max(y - dlz, 4 + Math.max(...[...spolu.keys(), spolu.length].flatMap(i => slovaChvile(i)).map(r => { const q = el('div.k-nes', { style: `max-width:${riadky}` }, el('b.k-ktory', null, 'prvý raz'), r); s.append(q); const vys = q.offsetHeight; q.remove(); return vys; })) / 2);
+      const riadky = `${((b.height < 330 ? .8 : .7) * bok).toFixed(1)}px`, stred = uzko || rovnake ? y - dlz : Math.max(y - dlz, 4 + Math.max(...[...spolu.keys(), spolu.length].flatMap(i => slovaChvile(i)).map(r => { const q = el('div.k-nes', { style: `max-width:${riadky}` }, el('b.k-ktory', null, 'druhý pokus'), r); s.append(q); const vys = q.offsetHeight; q.remove(); return vys; })) / 2);
       Object.assign(K, { s: L / .49 / S, sirka: bok / 1.12 / L, x: (b.left + x - W / 2) / S, y: (b.top + y - H / 2) / S, uzke: uzko }); pripravOko(von / S, (stred - y) / S); p.ozivni(300);
       for (const [k, z] of [['l', -1], ['p', 1]] as const) Object.assign(nes[k].style, { left: `${(x + z * (uzko ? von - 3 : von)).toFixed(1)}px`, top: `${stred.toFixed(1)}px`, maxWidth: riadky });
       s.style.setProperty('--pod', `${(y + .78 * L + 14).toFixed(1)}px`); if (uzko) { J.os = (b.top + b.height / 2 - H / 2) / S; J.zaves.fill(J.os); }
       if (bolo !== uzko) { if (teraz >= 0) slova(teraz); if (rozisli) p.tvar(uzko ? 'zaves' : 'wings', 0); } if (nes.l.firstChild) otvorOko(0);                                          // a phone turned over in the middle of it
     };
     const otvor = (ms: number): void => { p.tvar('wings', 1100); casovac(() => { p.prechod(ms, k => { K.l = K.p = k; }, undefined, VLNKA); }, 420); };
-    if (rovnake) { s.classList.add('nic'); s.append(el('p.k-rovnake', null, 'Rovnaké. Až\u00a0do\u00a0večera.')); ukaz(s, rozloz); if (KLUD) { K.l = K.p = 1; p.tvar('wings', 0); } else otvor(1700); $('h2', s)!.focus({ preventScroll: true }); v.tlacidlo('Ďalej', true); return; }
-    s.append(el('div.k-strana.l', null, el('h3', { 'aria-hidden': 'true' }, 'prvý raz'), stlp.l), el('div.k-strana.p', null, el('h3', { 'aria-hidden': 'true' }, 'ešte raz'), stlp.p), nes.l, nes.p);
+    if (rovnake) { s.classList.add('nic'); s.append(el('p.k-rovnake', null, 'V oboch pokusoch sa stalo to isté. Nič sa nezmenilo.')); ukaz(s, rozloz); if (KLUD) { K.l = K.p = 1; p.tvar('wings', 0); } else otvor(1700); $('h2', s)!.focus({ preventScroll: true }); v.tlacidlo('Ďalej', true); return; }
+    /* over each column stands what was decided in it, so that whoever reads the end still knows what it came from */
+    const co = { l: el('span'), p: el('span') }; s.append(el('div.k-strana.l', null, el('h3', null, 'Prvý pokus', co.l), stlp.l), el('div.k-strana.p', null, el('h3', null, 'Druhý pokus', co.p), stlp.p), el('p.k-navod', null, 'Tu je len to, čo bolo v pokusoch iné.'), nes.l, nes.p);
 
     const riadok = (q: Polozka, pred: Polozka | null): HTMLElement => {
       const m = q.sprava ? h.sprava(q.id) : null, w = q.vlakno ? h.vlakno(q.vlakno) : null, skupina = w && (w.druh === 'skupina' || w.druh === 'oznamy') && q.druh !== 'cin', spojeny = pred && pred.od === q.od && pred.vlakno === q.vlakno && q.o - pred.o < 2;
@@ -132,7 +133,7 @@ export function scenaSpat(v: Vecer): Scena {
     const podKridlami = (i: number): HTMLElement => { const [l, r] = slovaChvile(i); return el(`div.k-pod${spolu[i] ? '' : '.dve'}`, { 'aria-hidden': 'true' }, l, spolu[i] ? null : r); };
     function slova(i: number): number {
       const r = slovaChvile(i), prvy = teraz < 0 || !uzko || nes.l.childNodes.length > 1; teraz = i; s.classList.toggle('rozne', !spolu[i]); pod?.remove(); pod = null;
-      if (prvy) for (const [n, k] of (['l', 'p'] as const).entries()) { const e = nes[k]; e.replaceChildren(el('b.k-ktory', null, n ? 'ešte raz' : 'prvý raz'), ...(uzko ? [] : [r[n]])); e.classList.remove('je'); void e.offsetWidth; e.classList.add('je'); }
+      if (prvy) for (const [n, k] of (['l', 'p'] as const).entries()) { const e = nes[k]; e.replaceChildren(el('b.k-ktory', null, n ? 'druhý pokus' : 'prvý pokus'), ...(uzko ? [] : [r[n]])); e.classList.remove('je'); void e.offsetWidth; e.classList.add('je'); }
       if (uzko) { pod = podKridlami(i); pod.classList.add('je'); s.append(pod); } return Math.max(...r.map(x => x.textContent!.length));
     }
     function nesie(i: number): void {
@@ -142,13 +143,14 @@ export function scenaSpat(v: Vecer): Scena {
     }
     /* what was done in this version when the days parted. Silence is an answer too, and it is said as plainly as the others. */
     function spravene(k: 'a' | 'b'): HTMLElement {
-      const o = ine[0].o, moje = ine.map(c => c[k]).filter((x): x is Polozka => !!x && x.od === 'ja' && x.o - o < 4), q = moje.find(x => x.kluc.startsWith('citat:')) ?? moje.at(-1);
-      return q ? riadok(q, null) : el('div.k-kus', null, el('small', null, el('span', { text: naHodiny(o) }), el('span', { text: 'ty' })), el('p', null, 'Bez odpovede.'));
+      const o = ine[0].o, vsetky = ine.map(c => c[k]).filter((x): x is Polozka => !!x && x.od === 'ja'), moje = vsetky.filter(x => x.o - o < 4), q = moje.find(x => x.kluc.startsWith('citat:')) ?? moje.at(-1) ?? vsetky[0];      // whoever answered later has answered too
+      return q ? riadok(q, null) : el('div.k-kus', null, el('small', null, el('span', { text: naHodiny(o) }), el('span', { text: 'ty' })), el('p', null, 'Správa ostala bez odpovede.'));
     }
     function rozid(): void { if (rozisli) return; rozisli = true; s.classList.add('cita'); casovac(() => { const od = K.l, o0 = K.oko; p.prechod(1000, k => { K.l = K.p = od * (1 - k); K.oko = o0 * Math.max(0, 1 - 1.6 * k); }); if (uzko) p.tvar('zaves', 1200); p.svetlo(1, 1000); }, KLUD ? 0 : 230); }      // first the words go, then the eyes close and the wings fold
     function daj(ticho = false): void { const c = ine[n++], k = c.a ? 'l' : 'p', q = (c.a ?? c.b)!, r = riadok(q, posledne[k]); posledne[k] = q; stlp[k].append(r); if (!ticho) { r.classList.add('je'); zahraj(q); mavni(k, false); } }
     function dalsi(): void { if (hotovo) return; if (n >= ine.length) { hotovo = true; v.tlacidlo('Ďalej', true); return; } daj(); dole(); casovac(dalsi, na); }
     function naraz(): void { if (hotovo) return; hotovo = true; rozid(); while (n < ine.length) daj(true); dole(true); v.tlacidlo('Ďalej', true); }
+    co.l.textContent = $('p', spravene('a'))!.textContent; co.p.textContent = $('p', spravene('b'))!.textContent;
     for (const x of [stlp.l, stlp.p]) x.addEventListener('scroll', () => { x.classList.toggle('vyssie', x.scrollTop > 3); }, { passive: true });
     ukaz(s, rozloz); $('h2', s)!.focus({ preventScroll: true }); if (KLUD) { p.tvar(uzko ? 'zaves' : 'wings', 0); naraz(); } else { otvor(1300); casovac(() => nesie(0), 1250); }
   }

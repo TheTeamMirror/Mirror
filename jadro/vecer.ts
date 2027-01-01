@@ -9,7 +9,7 @@ export const slova = (x: Slova | undefined, s: Stav): string | null => (typeof x
 export interface Riadok {
   id: string; od: Kto; vlakno: string; o: number;
   text: string; popis: string | null;                                           // popis: words for a picture or a voice
-  robi: string | null;                                                          // null → „Nechce nič. Len píše.“, and where something was shown: nothing more to say about it
+  robi: string | null;                                                          // null → „Nič od teba nechce, len píše.“, and where something was shown: nothing more to say about it
   druh: 'nic' | 'veta' | 'hrozba' | 'spolu';                                    // spolu: from here on somebody else knew
 }
 export function osDna(den: Den, s: Stav): Riadok[] {
@@ -19,7 +19,7 @@ export function osDna(den: Den, s: Stav): Riadok[] {
   for (const z of s.zaznam) {
     if (z.o < 0) continue;
     if (z.druh === 'citat') {                                                   // shown to somebody
-      const vec = w.vazne[z.id] ?? w.vazne[`@${x.sprava.get(z.id)!.od}`]; if (vec) v.push({ id: `${z.id}>${z.vlakno}`, od: z.vlakno, vlakno: z.vlakno, o: z.o, text: `Ukázané ${w.ukazane[z.vlakno]}`, popis: null, robi: w.spolu[Math.min(vie(vec, z.vlakno), w.spolu.length) - 1], druh: 'spolu' }); continue;
+      const vec = w.vazne[z.id] ?? w.vazne[`@${x.sprava.get(z.id)!.od}`]; if (vec) v.push({ id: `${z.id}>${z.vlakno}`, od: z.vlakno, vlakno: z.vlakno, o: z.o, text: `Ukázané ${w.ukazane[z.vlakno]}: ${w.veci[vec]}`, popis: null, robi: w.spolu[Math.min(vie(vec, z.vlakno), w.spolu.length) - 1], druh: 'spolu' }); continue;
     }
     if (z.druh !== 'poslane') for (const [vec, ...kto] of w.povedane?.[z.id] ?? []) vie(vec, ...kto);
     if (z.druh !== 'sprava' || z.od === 'ja') continue;
@@ -51,12 +51,13 @@ export const odraz = (den: Den, s: Stav): number[] => uzliky(den, s).map(u => tv
 /* ── A run as a list of things that can be told: what came, what was said, what was done ── */
 export interface Polozka { kluc: string; o: number; druh: 'prislo' | 'ja' | 'cin'; id: string; vlakno: string; od: Kto | 'ja'; text: string | null; sprava: boolean }
 export function priebeh(den: Den, ja: string, vstupy: readonly Udalost[]): Polozka[] {
+  const vec = (id: string): string => { const q = den.vecer.vazne[id] ?? den.vecer.vazne[`@${index(den).sprava.get(id)?.od}`]; return q ? `: ${den.vecer.veci[q]}` : ''; };
   let s = zaciatok(den, ja); const v: Polozka[] = [], cin = (co: string, o: number): void => { const text = slova(den.vecer.ciny[co], s); if (text) v.push({ kluc: `cin:${co}`, o, druh: 'cin', id: co, vlakno: '', od: 'ja', text, sprava: false }); };
   for (const e of vstupy) {
     const r = krok(den, s, e); if (r.stav === s) continue; s = r.stav; if (e.u === 'urob') cin(e.co, s.cas);
     for (const d of r.deje)
       if (d.d === 'nula') cin(`nula:${d.sprava}`, s.cas);
-      else if (d.d === 'prislo' || d.d === 'poslane') { const z = d.zapis; if (z.druh === 'citat' || z.druh === 'poslane') { v.push({ kluc: `${z.druh}:${z.id}:${z.vlakno}`, o: z.o, druh: 'cin', id: z.id, vlakno: z.vlakno, od: 'ja', text: `${z.druh === 'citat' ? 'Ukázané' : 'Preposlané'} ${den.vecer.ukazane[z.vlakno]}`, sprava: false }); continue; } v.push({ kluc: `${z.druh}:${z.id}:${z.vlakno}`, o: z.o, druh: d.d === 'prislo' ? 'prislo' : 'ja', id: z.id, vlakno: z.vlakno, od: z.od, text: null, sprava: z.druh === 'sprava' }); }
+      else if (d.d === 'prislo' || d.d === 'poslane') { const z = d.zapis; if (z.druh === 'citat' || z.druh === 'poslane') { v.push({ kluc: `${z.druh}:${z.id}:${z.vlakno}`, o: z.o, druh: 'cin', id: z.id, vlakno: z.vlakno, od: 'ja', text: `${z.druh === 'citat' ? 'Ukázané' : 'Preposlané'} ${den.vecer.ukazane[z.vlakno]}${vec(z.id)}`, sprava: false }); continue; } v.push({ kluc: `${z.druh}:${z.id}:${z.vlakno}`, o: z.o, druh: d.d === 'prislo' ? 'prislo' : 'ja', id: z.id, vlakno: z.vlakno, od: z.od, text: null, sprava: z.druh === 'sprava' }); }
   }
   return v;
 }

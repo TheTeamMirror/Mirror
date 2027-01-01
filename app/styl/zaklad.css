@@ -2,7 +2,7 @@
 :root{
   --noc:#000312; --sklo:#191C29; --sklo-2:#292E3C;
   --bridlica-6:#45556C; --bridlica-5:#62748E; --bridlica-4:#90A1B9; --bridlica-3:#CAD5E2; --bridlica-2:#E2E8F0;
-  --hrozba:#B24949; --hrozba-text:#FECACA; --poznanie:#365481; --dospely:#386144;
+  --hrozba:#B24949; --hrozba-text:#FECACA; --poznanie:#365481; --dospely:#4FB47E;
   --odkaz:#D5DEFF;                                   /* the periwinkle of the link on slide 7 */
   --krivka:cubic-bezier(.2,.7,.1,1);
   --vyska:100vh; --lista:2.75rem;

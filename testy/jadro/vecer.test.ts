@@ -33,7 +33,7 @@ describe('os dňa', () => {
     const r = new Ruka().az('zlava').rob(ukaz('zlava', 'mama')).az('polievka').rob(ukaz('mlieko', 'kubo'), ...['kubo', 'ela', 'partia'].map(k => ukaz('zlava', k))), os = osDna(MALY, r.s);
     expect(os.filter(x => x.druh === 'spolu').map(x => [x.id, x.od, x.robi])).toEqual([
       ['zlava>mama', 'mama', 'Odvtedy ste na to dvaja.'], ['zlava>kubo', 'kubo', 'Odvtedy ste na to traja.'], ['zlava>ela', 'ela', 'Odvtedy ste na to štyria.'], ['zlava>partia', 'partia', 'Odvtedy ste na to štyria.']]);
-    const kde = os.findIndex(x => x.id === 'zlava>mama'); expect(os[kde + 1].id).toBe('polievka'); expect(os[kde]).toMatchObject({ vlakno: 'mama', o: 500 + .3, text: 'Ukázané mame', popis: null });     // it stands where it happened
+    const kde = os.findIndex(x => x.id === 'zlava>mama'); expect(os[kde + 1].id).toBe('polievka'); expect(os[kde]).toMatchObject({ vlakno: 'mama', o: 500 + .3, text: 'Ukázané mame: koláč zadarmo', popis: null });     // it stands where it happened
   });
 });
 
@@ -93,7 +93,7 @@ describe('priebeh', () => {
       'cin cin:odkaz:zlava', 'cin citat:zlava:mama', 'cin poslane:zlava:kubo', 'prislo sprava:polievka:mama', 'prislo sprava:polievka-2:mama', 'cin cin:nula:zlava']);
   });
   test('čin, po ktorom neostala správa, sa povie slovami', () => {
-    expect(p.filter(x => x.text).map(x => x.text)).toEqual(['Stránka je otvorená.', 'Ukázané mame', 'Preposlané Kubovi', 'Odpočet došiel na nulu. Nestalo sa nič.']); expect(priebeh(MALY, 'Miki', veri().az(NULA).vstupy).at(-1)!.text).toBe('Odpočet došiel na nulu.'); expect(p.filter(x => x.druh === 'cin').every(x => x.od === 'ja' && !x.sprava)).toBe(true);
+    expect(p.filter(x => x.text).map(x => x.text)).toEqual(['Stránka je otvorená.', 'Ukázané mame: koláč zadarmo', 'Preposlané Kubovi: koláč zadarmo', 'Odpočet došiel na nulu. Nestalo sa nič.']); expect(priebeh(MALY, 'Miki', veri().az(NULA).vstupy).at(-1)!.text).toBe('Odpočet došiel na nulu.'); expect(p.filter(x => x.druh === 'cin').every(x => x.od === 'ja' && !x.sprava)).toBe(true);
   });
   test('správa vie, od koho je a kedy prišla', () => {
     expect(p.find(x => x.id === 'mlieko')).toEqual({ kluc: 'sprava:mlieko:mama', o: 490, druh: 'prislo', id: 'mlieko', vlakno: 'mama', od: 'mama', text: null, sprava: true });

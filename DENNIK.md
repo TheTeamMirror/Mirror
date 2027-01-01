@@ -6,14 +6,14 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 
 **Brána G1 · Pondelok je hotová** (31. 12. 2026): celý deň, večer, *Späť*, zvuk a hladina, na telefóne aj na počítači. Nič z ďalších brán sa nezačalo, presne ako žiada zadanie.
 
-**S deťmi to ešte nikto nevyskúšal.** Všetko, čo je tu napísané o tom, čo deti zaujme alebo čo im pomôže, je odhad.
+**Pondelok už hralo zopár ľudí** a priniesli tri pripomienky: viac ikoniek na ploche, viac času pre pomalších, jasnejšia spätná väzba. Všetky sú zapracované (pozri „Po prvých hráčoch“). Či pomohli, zatiaľ nevieme: na upravenú verziu sa ešte nikto nepozeral. Ostatné, čo je tu napísané o tom, čo deti zaujme, je stále odhad.
 
 ## Čo je ďalej
 
 1. **Doplniť [app/kto.ts](app/kto.ts):** kto za Mirrorom stojí a kam sa dá napísať. Vymyslieť sme si to nemohli. Kým je súbor prázdny, zostavenie na to upozorňuje.
 2. **Zaregistrovať `apple-vyhra.sk`.** Rozhodnuté 31. 12. 2026: adresa ostáva ako na slajdoch a tím si ju zaregistruje. **Kým nie je jeho, nedávajte Mirror žiadnej triede:** také meno si môže kúpiť ktokoľvek a deti by ho mali v hlave. Na adrese nech nie je nič, alebo iba veta „Táto adresa patrí k príbehu Mirror. Nič sem nepíš.“ Žiadny formulár, žiadne meranie návštev. Registráciu treba predlžovať, kým sa Mirror používa. V mene je značka cudzej firmy, takže sa môže ozvať. Keby bola adresa už obsadená alebo ju bolo treba pustiť, zmeňte v `pribeh/pondelok.ts` jediný riadok `MENO_VYHRY` na `apple-vyhra.nanecisto`. Test stráži, že pondelok funguje s oboma.
 3. **Vyskúšať na skutočných zariadeniach:** starší Android, iPhone, školský notebook s integrovanou grafikou, čítačka obrazovky. Tu bol iba tento počítač.
-4. **Pozorovať pár detí pri pondelku** skôr, než vznikne utorok. Bez otázok „páčilo sa ti to?“. Len sa pozerať, kde prestanú čítať.
+4. **Pozorovať pár detí pri upravenom pondelku.** Bez otázok „páčilo sa ti to?“. Len sa pozerať, kde prestanú čítať, či stíhajú a či večer vedia, na čo sa pozerajú.
 5. **G2 · Týždeň:** utorok až nedeľa, všetky vetvy, obe vekové verzie. Pondelok má pre ne nachystané fakty (pozri nižšie). Každý deň má vlastný rozhovor s Claude, poradie a miera kontrol sú v [CLAUDE.md](CLAUDE.md).
 6. Potom G3 Trieda, G4 zvyšok (Dávka, Dielňa, Doma, Prezentácia, Pre dospelých), G5 podľa časti 16. Inštalovateľná verzia bez internetu, `Dockerfile` a server patria k nim.
 
@@ -24,7 +24,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 - **Stroj príbehu** (`jadro/`): čistý a deterministický. Deň je zoznam ťahov, preto sa dá otvoriť presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Pokrytý testami na 100 %.
 - **Pondelok** (`pribeh/pondelok.ts`): 665 správ vo všetkých vetvách, 76 miest na odpoveď, 342 pravidiel. Kto hrá ako človek, tomu ich za deň samých príde 63 až 65. Náhodným robotom, ktoré skúšajú všetko, 60 až 100. V bežnom dni ich viac než polovica nič nechce.
 - **Hladina** (`hladina/`): 96 čiar, WebGL2 a záloha bez neho, zvuk zo syntézy, žiadny súbor.
-- **Telefón a večer** (`app/`): osem aplikácií, os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
+- **Telefón a večer** (`app/`): sedem aplikácií s ikonkami (trieda je v Správach), os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
 - **Rám:** Simulácia, Zvuk a Pomoc sú mimo príbehu a na každej obrazovke rovnaké.
 - **Kontroly:** príbeh, roboti, testy, tri prehliadače. Príkazy sú vo [VYVOJ.md](VYVOJ.md).
 
@@ -94,6 +94,23 @@ Tieto tri veci sme našli sami. Všetky obrazovky sme potom ešte raz nafotili a
 
 Posledný celý beh v prehliadačoch: WebKit 36 z 36, Firefox 36 z 36, Chromium 57 z 58. Tá jedna, „celý deň prstom“, nestihla ťuknúť na kartu, ktorá už odchádzala. Opravili sme ju a sama prešla vo všetkých troch. Celá sada sa po tej oprave už znova nepúšťala.
 
+### Po prvých hráčoch (1. 1. 2027)
+
+Pondelok hralo zopár skutočných ľudí. Povedali tri veci a všetky tri sa týkali toho istého: **nestíhali pochopiť, na čo sa pozerajú.**
+
+1. **Plocha málo vyzerala ako mobil.** → Každá vec má ikonku. Trieda 8.B je v Správach a na ploche má vždy prvý riadok, pod ňou sú ostatní, neprečítaní najprv. Šípka späť vracia tam, odkiaľ sa prišlo.
+2. **Správy chodili prirýchlo.** → Ďalšia príde, až keď sa predošlá dala prečítať, a kto odpovedá pomaly, má na všetko viac času. Do rozhovoru, na ktorý sa nikto nepozerá, prídu najviac tri a ostatné počkajú. V rozhovore je čiara „Nové“ a tlačidlo, koľko správ je nižšie. Deň sa tým predĺžil z ôsmich minút asi na dvanásť. Na dvadsať minút v triede to s večerom stačí, rezerva je však menšia.
+3. **Spätná väzba bola bez kontextu.** → Vety zrkadla sú prepísané tak, aby v každej stálo, kto a čo. Os, silueta, *Späť* aj otázka dostali jednu vetu o tom, na čo sa dieťa pozerá, a uzly majú opis. Zelená je silnejšia a povie, kto o veci vie („Vie o tom aj Mama.“).
+
+Potom to čítali traja čitatelia (znudený trinásťročný, dieťa, ktorému sa to deje, a ten, kto by to chcel zneužiť) a jeden čítal kód. Sú to zase jazykové modely, nie ľudia. Čo našli a je opravené:
+
+- Zoznam „Toto o tebe má niekto cudzí“ hovoril o podvodníkovi a o Tomášovi, akoby to bol jeden človek. → Hovorí sa o cudzích ľuďoch a pri každej veci je, čo sa s ňou dá spraviť. Pri hesle je celý postup: nové heslo, odhlásiť ostatné zariadenia, zmeniť ho aj inde.
+- „Ešte sa to dá zastaviť“ stálo aj tam, kde bol účet už v poriadku a ostával iba Tomáš. → Má vlastnú vetu.
+- Niektoré vety tlačili alebo vyčítali („Čím skôr, tým menej ľudí ju má.“, „Nina výhre verí, lebo jej prišla od teba.“). → Prepísané.
+- Nad stĺpcom v *Späť* stálo „Správa ostala bez odpovede.“, hoci dieťa odpovedalo o chvíľu neskôr. Zelený popis vedel povedať „Vie o tom aj Účet.“ Čas na čítanie bežal aj za otvorenou Pomocou. → Opravené.
+
+Kontroly: 690 testov, 100 % pokrytie, roboty bez chýb. **Celá sada v prehliadačoch neprešla naraz:** posledný beh dal 120 zo 133. Na počítači vtedy bežala hra, zakaždým zlyhali iné testy a skoro vždy na čase. Tých trinásť sme pustili po dvoch (`NARAZ=2`) a prešli všetky. Kto má voľný počítač, nech celú sadu pustí ešte raz.
+
 ## Čo sa nepodarilo alebo dalo najviac práce
 
 - **Dva zápisy čiar.** Čitateľný výpočet stíhal na spomalenom procesore 30 obrázkov za sekundu. Preto je `hladina/rychle.ts`, ktorý počíta to isté po stĺpcoch, a test, ktorý ich porovnáva. Kto zmení jeden, musí zmeniť oba.
@@ -118,8 +135,10 @@ Posledný celý beh v prehliadačoch: WebKit 36 z 36, Firefox 36 z 36, Chromium 
 ## Kde sme sa odchýlili od zadania
 
 - **Večerné vety.** „Radosť vypína otázky.“, „Jediný krok…“, „Tlačí na teba čas…“ a „Zatiaľ nič…“ sme nahradili. Zrkadlo hovorí len to, čo je pravda aj pre dieťa, ktoré spravilo opak.
-- **„Nechce nič. Len píše.“** je pri správe, ktorá sa práve otočila, nie pri každej na osi zvlášť. Holé čiary majú jeden spoločný nápis „Tieto nechceli nič.“
-- **Pod „Naostro toto tlačidlo neexistuje.“** je druhá veta: „Povedať to niekomu sa dá vždy. Aj po roku.“ Prvá sama nechávala dieťa, ktorému sa to stalo, bez východiska.
+- **Vety zrkadla sú dlhšie, než žiada zadanie.** Krátke („Chce ťa tam mať.“) prví hráči nepochopili, lebo nevedeli, o kom a o čom sú. Teraz v každej stojí, kto a čo.
+- **„Nechce nič. Len píše.“** je teraz „Nič od teba nechce, len píše.“ a je pri správe, ktorá sa práve otočila, nie pri každej na osi zvlášť. Holé čiary majú jeden spoločný nápis „Tieto správy od teba nič nechceli.“
+- **8.B nie je samostatná aplikácia.** Je v Správach a na ploche je vidno, kto píše.
+- **Namiesto „Naostro toto tlačidlo neexistuje.“** je „V skutočnosti sa čas vrátiť nedá.“, lebo nikto nevedel, o akom tlačidle je reč. Pod ňou je druhá veta: „Ale povedať niekomu, čo sa stalo, sa dá vždy. Aj po roku.“ Prvá sama nechávala dieťa, ktorému sa to stalo, bez východiska.
 - **Prvá veta** hovorí „Na deň dostaneš cudzí telefón.“ Týždeň ešte neexistuje. V G2 ju vráťte.
 - **Deň nekončí zadržanou správou.** Napínanie na zajtra by porušilo bod 13.9.
 - **Telefón neponúka uložené heslo sám.** Falošná stránka má tlačidlo „Napísať meno a heslo“ a vyplní ich telefón až po ňom.
@@ -128,7 +147,7 @@ Posledný celý beh v prehliadačoch: WebKit 36 z 36, Firefox 36 z 36, Chromium 
 - **V aplikácii na telefóne** je svietiaca čiara hranou hlavičky. Inak by bežala za menami a adresami.
 - **Odkazy „Som učiteľ“, „Som rodič“ a „Prezentácia“** na prvej obrazovke nie sú, lebo ešte nikam nevedú.
 - **Účet: najprv nové heslo, potom odhlásiť všade.** Zadanie to má naopak. Kto pozná staré heslo, po odhlásení by sa hneď vrátil.
-- **Prvá obrazovka** má dole malú vetu „Telefón aj ľudia v ňom sú vymyslení.“ a **pod „Toto vidí ktokoľvek“** je „Reč je o požičanom telefóne. Tvoje sú len tie sekundy.“ Bez nich si časť čitateľov myslela, že sa díva na skutočné dieťa.
+- **Prvá obrazovka** má dole malú vetu „Telefón aj ľudia v ňom sú vymyslení.“ a **pod „Toto o tebe vidí ktokoľvek“** je „Platí to o telefóne, ktorý máš dnes požičaný.“ Bez nich si časť čitateľov myslela, že sa díva na skutočné dieťa.
 - **Prvé tlačidlo na osi** príde až po prvom potiahnutí, inak samo o deväť sekúnd. Jasné tlačidlo pod niečím, čoho sa ešte nikto nedotkol, by bolo to jediné, čoho sa niekto dotkne.
 - **Odpočet pod výhrou** trvá minútu, nie dve. Nuly by sa inak nikto nedočkal a o to, že sa na nej nič nestane, práve ide.
 - **Dve z troch odpovedí Nine** a slová pri otázke „Čo ťa presvedčilo?“ sú prepísané do reči detí.
@@ -157,7 +176,7 @@ Overené 27. 12. 2026: **116 111** nonstop, bezplatne, anonymne; čet denne 18:0
 - Postavy nikdy neradia správu vymazať. Nahlásenie je tiché, nič sa po ňom neoslavuje.
 - Dieťa v telefóne nemá rod. Ani v jeho odpovediach, ani v tom, čo mu píšu iní.
 - Mama sa podpisuje „Mama“ a robí to iba ona. Babka nepíše čiarky a dáva 🌹. Ela píše bez dĺžňov, ale s veľkým písmenom a bodkou. Triedna píše správne.
-- Ďalšie správy do pondelka nepridávajte. Osem minút je dosť.
+- Ďalšie správy do pondelka nepridávajte. Dvanásť minút pre toho, kto číta, je dosť.
 - Keď veta znie ako z letáku, dieťa by ju neposlalo. Preč s ňou.
 
 ## Nápady na neskôr

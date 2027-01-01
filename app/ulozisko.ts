@@ -10,7 +10,7 @@ export interface Ulozene {
   meno: string | null;                                    // one of the four on the sticker, never the child's own
   den: string; pribeh: number;                            // which day, and which edition of its text
   vstupy: Udalost[];
-  vecer: { krok: KrokVecera; odpovede: Record<string, string>; naostro: boolean } | null;   // naostro: „Naostro toto tlačidlo neexistuje.“ has been said
+  vecer: { krok: KrokVecera; odpovede: Record<string, string>; naostro: boolean } | null;   // naostro: „V skutočnosti sa čas vrátiť nedá.“ has been said
   zvuk: boolean;
   kde: Kam | null;                                        // which screen was in front of the eyes
 }

@@ -38,7 +38,7 @@ export interface Sprava {
   pauza?: number;                // real milliseconds before it lands; otherwise by its length
   cez?: boolean;                 // lands over whatever is going on, does not wait for an answer
   typ?: TypSpravy;
-  robi?: Slova;                  // what it was doing to you; under the axis. Omitted → „Nechce nič. Len píše.“
+  robi?: Slova;                  // what it was doing to you; under the axis. Omitted → „Nič od teba nechce, len píše.“
   pravda?: boolean;              // for whatever asks for trust: is it honest?
   popis?: string;                // words for a picture or a sound; pictures are never shown
   casti?: Cast[];                // the same text cut into the parts that do different things
@@ -105,6 +105,7 @@ export interface Otazka { id: string; ak: Podmienka; otazka: string; slova: stri
 export interface Uzlik {
   id: string; sprava: string;    // the message the day can be taken back to
   nazov: string;                 // two or three words beside the knot
+  popis: string;                 // what was going on, for somebody who does not remember it by that name
   hotovo: Podmienka;             // played again, this is when it has been decided
   kluce: string[];               // acts that belong to this knot (patterns): they are not carried over into the other version
   ak?: Podmienka;
@@ -115,6 +116,7 @@ export interface Vecer {
   vazne: Record<string, string>; // what nobody should have to carry alone, and which trouble it belongs to: a message („@tomas“ = whatever he writes). Only there it matters how many know
   povedane?: Record<string, [vec: string, ...kto: Kto[]][]>;           // the same told in words („uzol/odpoved“), or the line of somebody who has learned it: about which trouble, and who knows
   ukazane: Record<string, string>;   // „Ukázané mame“: whom it was shown or sent to, in the case that verb wants
+  veci: Record<string, string>;  // the same troubles in words: „Ukázané mame: falošná výhra“
   ciny: Record<string, Slova>;   // acts that leave no message behind, in words, for the two wings
   pomenovanie?: { ak: Podmienka; pred: string; text: string };          // pred: what happened, in words the child already has
   otazky: Otazka[];

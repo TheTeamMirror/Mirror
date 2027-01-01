@@ -13,7 +13,7 @@ Začnite týmito tromi súbormi: zadanie [Mirror_prompt_2_full_app.md](Mirror_pr
 | `npm run pokrytie` | to isté a jadro musí byť pokryté na 100 % |
 | `npm run boti` | desaťtisíc náhodných dní aj s tým, čo sa stane po 21:40, každý dvadsiaty ešte raz od každého uzlíka, tri povahy a vety, na ktoré náhoda nenatrafí. Veta, ku ktorej nevedie nič, je chyba |
 | `npm run build` | postaví `dist/`. Pri chybe v príbehu, odkaze von alebo priveľkom súbore odmietne |
-| `npm run prehliadac` | hrá hotové `dist/` v Chrome, Firefoxe a WebKite. Za `--` sa dá napísať časť názvu skúšky |
+| `npm run prehliadac` | hrá hotové `dist/` v Chrome, Firefoxe a WebKite. Za `--` sa dá napísať časť názvu skúšky. Keď počítač robí aj niečo iné, pridajte `NARAZ=2` (v PowerShelli `$env:NARAZ=2`): trvá to dlhšie, ale čo zlyhá, naozaj zlyhalo |
 | `npm run vsetko` | všetko naraz |
 
 Firefox a WebKit na skúšky sa inštalujú raz:
@@ -42,8 +42,10 @@ nastroje/   zostavenie; v nastroje/kolo/ je fotenie, hranie a čitatelia
 Mená v kóde sú po slovensky, poznámky po anglicky. Žiadna knižnica sa do stránky neposiela.
 
 - **Deň je zoznam ťahov.** Stroj dostane deň, meno a ťahy a vždy z nich vyjde to isté. Preto sa ukladá len zoznam, preto sa deň otvorí presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Do jadra nepatrí náhoda ani skutočný čas.
-- **Kedy čo príde, rozhoduje `app/dirigent.ts`.** Jadro vie poradie a hodinu v príbehu, dirigent vie, či dieťa práve číta, píše alebo rozmýšľa. Nový rozhovor počká na chvíľu pokoja, ale nie donekonečna: komu sa ruky nezastavia, k tomu príde po dvadsiatich sekundách. Kým má pred sebou otázku, ostatní počkajú. Kým má otvorenú ponuku alebo stránku s tlačidlom, nepríde vôbec nič nové, ani uprostred rozhovoru; bežia iba sekundy podvodníka. Kým je prst na obrazovke, nepristane nič, ani odpoveď, inak by sa ťuknutie stratilo v riadku, ktorý sa pod ním vymenil. Odpoveď na to, čo práve spravilo alebo ukázalo, nečaká nikdy. Stráži to `testy/dirigent.test.ts`.
+- **Kedy čo príde, rozhoduje `app/dirigent.ts`.** Jadro vie poradie a hodinu v príbehu, dirigent vie, či dieťa práve číta, píše alebo rozmýšľa. Nový rozhovor počká na chvíľu pokoja, ale nie donekonečna: komu sa ruky nezastavia, k tomu príde po dvadsiatich sekundách, a kým má niečo neprečítané, až po tridsiatich piatich. Čas, keď je otvorená Pomoc alebo skrytá karta prehliadača, sa do čítania neráta. Kým má pred sebou otázku, ostatní počkajú. Čas na čítanie sa ráta z dĺžky správy (`CITA`) a násobí sa tým, ako rýchlo dieťa dnes odpovedá (`tempo`): kto odpisuje pomaly, má na všetko viac času. Rozhovor, na ktorý sa nikto nepozerá, po troch správach stíchne a počká. Kým má otvorenú ponuku alebo stránku s tlačidlom, nepríde vôbec nič nové, ani uprostred rozhovoru; bežia iba sekundy podvodníka. Kým je prst na obrazovke, nepristane nič, ani odpoveď, inak by sa ťuknutie stratilo v riadku, ktorý sa pod ním vymenil. Odpoveď na to, čo práve spravilo alebo ukázalo, nečaká nikdy. Stráži to `testy/dirigent.test.ts`.
 - **Kam pristane karta so správou,** určuje obrazovka: v rozhovore a na stránke webu stojí pod hlavičkou, na každom zozname na mieste nadpisu (`data-karty` v `app/telefon/telefon.ts`). Riadok, po ktorý dieťa prišlo, nesmie zakryť nikdy, lebo o 18:40 naraz píšu traja a dieťa hľadá *Účet*. A karta, na ktorej je prst alebo po ktorú práve prišla myš, sa nevymení za inú. Karta má svoje miesto a nič ju z neho nepohne: keď tá nad ňou odíde, ostane po nej medzera (`uvolni`), a kto píše ďalej v tom istom rozhovore, píše na to isté miesto. Strážia to skúšky „karta nezavadzia“ a „karta drží miesto“.
+- **Rozhovor sa otvorí tam, kde sa prestalo čítať:** pri čiare „Nové“, nie na konci. Na koniec vedie tlačidlo so šípkou, ktoré povie, koľko správ je nižšie. Kto práve niekomu niečo ukázal, vidí to, čo ukázal.
+- **Zelená znamená jediné: niekto ďalší už o tom vie.** Preto ju vždy sprevádzajú slová na čiare dňa („Vie o tom aj Mama.“, `povieKto` v `app/telefon/telefon.ts`). Iný význam jej nedávajte.
 - **Čo sa nezmenilo, nevyrábajte znova.** Z riadka, ktorý zmizne a vznikne odznova, vypadne klávesnica aj čítačka obrazovky. Obrazovka, ktorá sa mení sama, preto kreslí cez `zivy(kde)` v `app/dom.ts` a jej riadky majú `data-k`. Kľúč musí povedať všetko, od čoho závisí, čo riadok po ťuknutí spraví. Keď sa riadky presunú tesne predtým, ako prst dopadne, ťuknutie patrí tomu, kto tam bol, keď sa prst vydal na cestu.
 - **Dve rýchle ťuknutia na to isté miesto sú jedno** (`dvaSuJeden` v `app/dom.ts`). Kto zo zvyku klikne dvakrát, trafil by druhým niečo, čo ešte nevidel. Platí to všade okrem klávesnice, skúšky preto medzi dvoma ťuknutiami chvíľu čakajú.
 - **Tlačidlo späť na skutočnom telefóne** (`app/navrat.ts`) robí to, čo krížik v hlavičke. Každé ťuknutie si pripraví zásobu krokov v histórii prehliadača a návrat jeden z nich minie. Kto pridá niečo, čo sa dá zavrieť, nech to povie v `nazad()`: majú ju rám, telefón, večer aj scéna večera. Z plochy a z prvej obrazovky večera vedie von hneď, nikoho nedržíme.
@@ -59,12 +61,14 @@ Mená v kóde sú po slovensky, poznámky po anglicky. Žiadna knižnica sa do s
 
 ## Ako sa píše deň
 
-Scéna je čas, vlákno a vety. Za vetou môže byť `robi`: jediná veta, ktorú k nej večer povie zrkadlo. Čo správa chcela, je v prítomnom čase („Chce rožky. Šesť.“), čo niekto spravil, v minulom („Povedal ti, čo treba.“). Kde `robi` chýba, zrkadlo povie „Nechce nič. Len píše.“
+Scéna je čas, vlákno a vety. Za vetou môže byť `robi`: jediná veta, ktorú k nej večer povie zrkadlo. Čo správa chcela, je v prítomnom čase („Mama chce, aby bolo doma šesť rožkov.“), čo niekto spravil, v minulom („Ela ti poradila, čo s tým.“). Kde `robi` chýba, zrkadlo povie „Nič od teba nechce, len píše.“
+
+**Veta zrkadla sa číta sama.** Dieťa ju vidí hodinu po správe, ku ktorej patrí, a tú správu už má v hlave pomiešanú so štyridsiatimi inými. Preto v nej vždy stojí, **kto** a **čo**: nie „Chce ťa tam mať.“, ale „Nina chce, aby na nácviku bol niekto, komu verí.“ Skratka, ktorá sa páči autorovi, je pre dieťa hádanka. To isté platí pre vety *Čo o tebe vidno*, pre činy v dvoch verziách dňa („Falošná výhra je nahlásená.“, nie „Správa je nahlásená.“) a pre uzlíky: majú `nazov` aj `popis`, čo sa vtedy dialo. Najviac 120 znakov.
 
 ```ts
 p.scena('uprimne', 'nina', '17:02', [
-  ['nina', 'zajtra ma pocuvaj', { robi: 'Chce ťa tam mať.' }],
-  ['nina', 'a povedz mi ci som falosna. ale uprimne', { robi: 'Chce pravdu. Od teba.' }],
+  ['nina', 'zajtra ma pocuvaj', { robi: 'Nina má trému. Chce, aby na nácviku bol niekto, komu verí.' }],
+  ['nina', 'a povedz mi ci som falosna. ale uprimne', { robi: 'Nina chce od teba počuť pravdu o tom, ako spieva.' }],
 ]);
 p.uzol('uprimne', 'nina', { po: 'uprimne-2', ticho: { po: 25, ucinky: [na('kachlicky')] } }, [
   { id: 'poviem', t: 'poviem. ale nebud nastvana', u: [f('nina-veri')] },

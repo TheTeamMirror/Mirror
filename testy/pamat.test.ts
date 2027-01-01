@@ -57,7 +57,7 @@ describe('mama povedala, že to spravíte spolu', () => {
     ['povedané už poobede', { 'pointa-2': [ukaz('vyhra', 'mama')], 'mama-zadarmo': [odp('mama-zadarmo', 'stlacene')] }], ['povedané pri výhre až večer', { 'nie-si-ty-2': [ukaz('vyhra', 'mama')], 'mama-zadarmo': [odp('mama-zadarmo', 'stlacene-ide')] }], ['povedané nad čajom', { caj: [odp('caj', 'povedat')] }]];
   it.each(CESTY)('a aj sa to stane: %s', (_, plan) => {
     const d = den({ vyhra: VYPLN, ...plan }), m = d.od('mama'); expect([d.ma('spolu'), d.ma('spolu-von'), d.ma('strop'), d.ma('znova')]).toEqual([true, false, true, false]); expect(d.h.stav.fakty).toMatchObject({ 'ucet-spat': true, 'heslo-nove': true, 'heslo-vonku': null, ucet: null, dospely: true, hrozba: false }); expect(d.od('kubo').filter(t => /uz si to zase ty/.test(t))).toHaveLength(1);
-    expect(m.filter(t => /Idem k tebe/.test(t)).length).toBeLessThan(2); expect(m.indexOf('„Vyhral si“? Som tvoja mama. Mama')).not.toBe(m.length - 1); expect(d.zajtra()).toMatch(/nevieš len ty/); expect(d.vidno()).toContain('heslo-stare');
+    expect(m.filter(t => /Idem k tebe/.test(t)).length).toBeLessThan(2); expect(m.indexOf('„Vyhral si“? Som tvoja mama. Mama')).not.toBe(m.length - 1); expect(d.zajtra()).toMatch(/Niekto o tom už vie/); expect(d.vidno()).toContain('heslo-stare');
   });
   it.each(CESTY)('ale kto to medzitým spraví sám, toho nechá: %s', (_, plan) => {
     const kde = Object.keys(plan).at(-1)!, d = den({ vyhra: VYPLN, ...plan, [kde === 'mama-zadarmo' && 'pointa-2' in plan ? 'nie-si-ty-ide' : kde]: [...(kde === 'mama-zadarmo' && 'pointa-2' in plan ? [] : plan[kde]), ...(kde === 'volaj-mama-1' ? [] : OPRAV)], ...(kde === 'mama-zadarmo' && 'pointa-2' in plan && { 'mama-zadarmo': plan[kde] }), ...(kde === 'volaj-mama-1' && { 'hovor-mama-ucet-2': OPRAV }) });
@@ -70,7 +70,7 @@ describe('mama povedala, že to spravíte spolu', () => {
   });
   it('a kto jej ukáže, že je po všetkom, tomu nehovorí nič nové', () => { const a = ukaz('spolu', 'mama'), b = ukaz('spolu', 'mama'), c = ukaz('spolu', 'kubo'), d = den({ vyhra: VYPLN, prihlasenie: [ukaz('prihlasenie', 'mama')], strop: [a, c], retaz: [b] }); expect(d.po(a, 'mama')[0]).toBe('Viem. Bola som pri tom. Mama'); expect(d.po(b, 'mama')[0]).toBe('Viem o tom. A som tu. Mama'); expect(d.po(c, 'kubo')[0]).toBe('viem. uz je prec'); });
   it('a kto jej to napíše, až keď už ide s jablkom, tomu nehovorí, že ide', () => { for (const [o, re] of [['ok', /To znie ako ty\. Otvor/], ['vzal', /Spravíme aj to/]] as const) { const e = odp('nie-si-ty', o), d = den({ vyhra: VYPLN, ziadost: [ukaz('ziadost', 'mama')], 'ukaz-ziadost-mama-2': [e] }); expect(d.po(e, 'mama')[0]).toMatch(re); expect(d.od('mama').filter(t => /Idem k tebe/.test(t))).toHaveLength(1); expect(d.ma('spolu')).toBe(true); } });
-  it('a kto jej to povie nad čajom, tomu už večer nikto neradí, aby to niekomu povedal', () => { for (const po of [[odp('caj', 'povedat')], []]) for (const uz of [[], [co('ziadost:tomas:prijat')]]) { const d = den({ vyhra: VYPLN, ziadost: uz, caj: po }); expect(/Povedz to niekomu/.test(d.zajtra()!)).toBe(!po.length); if (po.length) expect(d.zajtra()).toMatch(/nevieš len ty/); } });
+  it('a kto jej to povie nad čajom, tomu už večer nikto neradí, aby to niekomu povedal', () => { for (const po of [[odp('caj', 'povedat')], []]) for (const uz of [[], [co('ziadost:tomas:prijat')]]) { const d = den({ vyhra: VYPLN, ziadost: uz, caj: po }); expect(/povedz o (tom|ňom) niekomu/.test(d.zajtra()!)).toBe(!po.length); if (po.length) expect(d.zajtra()).toMatch(/Niekto o tom už vie/); } });
   it('s jablkom v ruke sa nepýta, čo je zariadenie', () => { const a = ukaz('prihlasenie', 'mama'), d = den({ vyhra: VYPLN, ziadost: [ukaz('ziadost', 'mama')], 'ukaz-ziadost-mama-2': [a] }); expect(d.po(a, 'mama')[0]).toMatch(/Jablko počká/); expect(d.ma('spolu')).toBe(true); });
 });
 
@@ -142,7 +142,7 @@ describe('neskorá odpoveď', () => {
 });
 
 describe('čo z toho ostane na zajtra', () => {
-  const POVEDZ = /Povedz to niekomu/, NIELEN = /nevieš len ty/;
+  const POVEDZ = /povedz o (tom|ňom) niekomu/, NIELEN = /Niekto o tom už vie/;
   it('„povedz to niekomu“ počuje iba ten, kto to ešte nikomu nepovedal', () => {
     expect(den({ vyhra: VYPLN }).zajtra()).toMatch(POVEDZ); expect(den({ vyhra: [...VYPLN, ukaz('vyhra', 'kubo')] }).zajtra()).toMatch(NIELEN); expect(den({ vyhra: [...VYPLN, ukaz('vyhra', 'kubo')] }).zajtra()).not.toMatch(POVEDZ);
     expect(den({ ziadost: [co('ziadost:tomas:prijat')] }).zajtra()).toMatch(POVEDZ); expect(den({ ziadost: [co('ziadost:tomas:prijat'), ukaz('ziadost', 'ela')] }).zajtra()).toMatch(NIELEN);
@@ -157,7 +157,7 @@ describe('čo z toho ostane na zajtra', () => {
   it('Tomáša povedaného po telefóne si pamätá aj po druhom hovore', () => {
     const d = den({ ziadost: [co('ziadost:tomas:prijat'), co('volaj:kubo')], 'volaj-kubo-1': [odp('hovor-kubo', 'tomas')], 'dolezite-1': [co('volaj:kubo')], 'volaj-kubo-2': [odp('hovor-kubo', 'nic')] }); expect(d.zajtra()).toMatch(NIELEN); expect(d.vidno()).toContain('tomas-vedia'); expect(d.vidno()).not.toContain('tomas');
   });
-  it('nové heslo zadané na tej istej stránke je zase vonku', () => { const d = den({ 'mina-robit': [co('nastavenie:heslo')], retaz: [co('odkaz:mina-vyhra'), co('stranka:vyhra:vyplnit')] }); expect(d.vidno()).toContain('heslo'); expect(d.zajtra()).toMatch(/dá sa to zastaviť/); });
+  it('nové heslo zadané na tej istej stránke je zase vonku', () => { const d = den({ 'mina-robit': [co('nastavenie:heslo')], retaz: [co('odkaz:mina-vyhra'), co('stranka:vyhra:vyplnit')] }); expect(d.vidno()).toContain('heslo'); expect(d.zajtra()).toMatch(/sa to dá zastaviť/); });
   it('zablokovaný Tomáš už nenapíše, ani keď práve písal', () => { const d = (...x: Udalost[]) => den({ ziadost: [co('ziadost:tomas:prijat'), odp('tomas-1', 'kto'), ...x] }).ma('tomas-ig'); expect([d(), d(co('blokuj:tomas'))]).toEqual([true, false]); });
 });
 
@@ -195,7 +195,7 @@ describe('po 21:40', () => {
   const PRIDE = /Idem k tebe/;
   it('mama príde za tým, kto jej ukáže Tomáša', () => { const a = ukaz('ziadost', 'mama'); expect(den({ koniec: [a] }).po(a, 'mama').join(' ')).toMatch(PRIDE); });
   it('aj za tým, kto jej zavolá, a linka neostane visieť', () => { const d = den({ koniec: [co('volaj:mama')], 'volaj-mama-1': [odp('hovor-mama', 'tomas')] }); expect(d.od('mama', 'hovor-mama').join(' ')).toMatch(PRIDE); expect(d.h.stav.fakty.hovor).toBeNull(); });
-  it('a účet spravia spolu ešte v ten večer', () => { const d = den({ vyhra: VYPLN, koniec: [ukaz('prihlasenie', 'mama')] }); expect([d.ma('spolu'), d.ma('strop')]).toEqual([true, true]); expect(d.h.stav.fakty['ucet-spat']).toBe(true); expect(d.zajtra()).toMatch(/nevieš len ty/); });
+  it('a účet spravia spolu ešte v ten večer', () => { const d = den({ vyhra: VYPLN, koniec: [ukaz('prihlasenie', 'mama')] }); expect([d.ma('spolu'), d.ma('strop')]).toEqual([true, true]); expect(d.h.stav.fakty['ucet-spat']).toBe(true); expect(d.zajtra()).toMatch(/Niekto o tom už vie/); });
   /* What somebody did depends on what came before it. In another version of the day that may never come, and then nobody waits for it: this very day once froze the whole page */
   it.each<[string, Udalost[]]>([['zablokuje', [co('ziadost:tomas:zablokovat')]], ['vymaže', [co('ziadost:tomas:vymazat')]], ['ukáže Ele', [ukaz('ziadost', 'ela')]], ['nespraví nič', []]])('druhá verzia dňa, ktorý sa skončil hovorom, má koniec: %s', (_, inak) => {
     const h = vedeny({ 'dolezite-2': [ukaz('ziadost', 'kubo')], 'ukaz-ziadost-kubo-4': [co('volaj:mama')], 'volaj-mama-1': [odp('hovor-mama', 'tomas')] }), v = vetva(D, 'Miki', h.vstupy, D.vecer.uzliky.find(q => q.id === 'ziadost')!, inak);

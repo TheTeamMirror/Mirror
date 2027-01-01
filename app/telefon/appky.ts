@@ -1,4 +1,4 @@
-/* The other seven apps. Each does what the week needs from it and nothing pretends to be coming soon. */
+/* What is behind the icons. Each does what the week needs from it and nothing pretends to be coming soon. */
 import type { Zapis } from '../../jadro/typy.ts';
 import { hm, naHodiny } from '../../jadro/cas.ts';
 import { plati } from '../../jadro/podmienky.ts';
@@ -21,18 +21,24 @@ const riadok = (vlavo: HTMLElement | null, nazov: string, pod: string, onclick: 
 const ikona = (s: string): HTMLElement => el('span', { svg: s, style: 'display:grid;place-items:center;width:2.5em' });
 const predtym = (t: Telefon, o: string): boolean => hm(o) <= t.h.stav.cas;
 
-/* ── Správy ── */
+/* ── Správy: everybody who writes, the class among them ── */
+const naposledy = (t: Telefon): Map<string, Zapis> => { const posl = new Map<string, Zapis>(); for (const z of t.h.stav.zaznam) posl.set(z.vlakno, z); return posl; };
+/* the conversations that have begun, the newest first */
+export function rozhovory(t: Telefon): string[] {
+  const h = t.h, posl = naposledy(t); return t.vlaknaSprav().filter(id => posl.has(id) && !(h.vlakno(id).druh === 'ziadost' && ['vymazat', 'zablokovat'].includes(String(h.stav.fakty[`ziadost:${id}`])))).sort((a, b) => posl.get(b)!.n - posl.get(a)!.n);
+}
+export function oRozhovore(t: Telefon, id: string, pise = false): { tvar: HTMLElement; meno: string; text: string; posledna: Zapis } {
+  const h = t.h, w = h.vlakno(id), z = h.stav.zaznam.findLast(q => q.vlakno === id)!, spolu = w.druh === 'skupina' || w.druh === 'oznamy', kto = spolu ? id : w.kto?.[0] ?? id, os = spolu ? null : h.osoba(kto), ziad = w.druh === 'ziadost' && h.stav.fakty[`ziadost:${id}`] == null, k = h.kratko(z);
+  return { tvar: tvar(kto, os?.nikto), meno: ziad ? 'Žiadosť o správu' : os?.meno ?? w.nazov, text: ziad ? `${os!.meno}: ${h.text(z)}` : pise ? 'píše…' : (k.od && (spolu || k.od === 'Ty') ? `${k.od}: ` : '') + k.text, posledna: z };
+}
 export function spravy(t: Telefon): Obraz {
   const h = t.h, zoznam = el('div.riadky'), kresli = zivy(zoznam); let pise = '';
   const obnov = (): void => {
-    const posl = new Map<string, Zapis>(); for (const z of h.stav.zaznam) posl.set(z.vlakno, z);
-    const v = t.vlaknaSprav().filter(id => posl.has(id) && !(h.vlakno(id).druh === 'ziadost' && ['vymazat', 'zablokovat'].includes(String(h.stav.fakty[`ziadost:${id}`])))).sort((a, b) => posl.get(b)!.n - posl.get(a)!.n);
-    const ine = h.den.vlakna.filter(x => x.druh === 'osoba' && !posl.has(x.id));
+    const v = rozhovory(t), ine = h.den.vlakna.filter(x => x.druh === 'osoba' && !v.includes(x.id) && !h.vlakna(x.id).length);
     kresli([...v.map(id => {
-      const w = h.vlakno(id), z = posl.get(id)!, kto = w.kto?.[0] ?? id, os = h.osoba(kto), n = h.neprecitane(id), m = z.druh === 'sprava' ? h.sprava(z.id) : null;
-      const k = h.kratko(z), text = pise === id ? 'píše…' : (k.od === 'Ty' ? 'Ty: ' : '') + k.text, ziad = w.druh === 'ziadost' && h.stav.fakty[`ziadost:${id}`] == null;
+      const { tvar: kto, meno, text, posledna: z } = oRozhovore(t, id, pise === id), m = z.druh === 'sprava' ? h.sprava(z.id) : null;
       const kedy = m?.odpocet && (t.d.odpocty.get(z.id) ?? 0) > 0 ? el('span.kedy', { 'data-odpocet': z.id }, el('b', { text: '' })) : z.o < 0 ? (h.sprava(z.id).kedy ?? 'včera') : naHodiny(z.o);
-      return riadok(tvar(kto, os.nikto), ziad ? 'Žiadosť o správu' : os.meno, ziad ? `${os.meno}: ${h.text(z)}` : text, () => { t.z.tuk(.7); t.kVlaknu(id); }, kedy, n > 0, id);
+      return riadok(kto, meno, text, () => { t.z.tuk(.7); t.kVlaknu(id); }, kedy, h.neprecitane(id) > 0, id);
     }), ...(ine.length ? [el('div.podnadpis', null, 'Kontakty')] : []), ...ine.map(w => riadok(tvar(w.id), h.osoba(w.id).meno, h.den.ludia.find(l => l.id === w.id)?.kde ?? '', () => { t.z.tuk(.7); t.kVlaknu(w.id); }, undefined, false, w.id))]); nastavZostatok(t, zoznam);
   };
   obnov(); const tik = setInterval(() => nastavZostatok(t, zoznam), 100);
@@ -76,7 +82,7 @@ export function posta(t: Telefon, id?: string): Obraz {
   const h = t.h, telo = el('div.telo', { tabindex: id ? 0 : null });
   if (id) {
     const m = h.den.posta.find(x => x.id === id)!; h.urob({ u: 'urob', co: `mail:${id}` });
-    const o = m.vlakno ? pole(t, m.vlakno, 'Odpovedať…', { od: () => performance.now(), po: () => odpisane() }) : null, moje = el('div'), odpisane = (): void => { const z = h.vlakna(m.vlakno!).filter(q => q.od === 'ja'); moje.replaceChildren(...z.map(q => el('div.list-moja', null, el('small', null, 'Tvoja odpoveď'), el('p', { text: h.text(q) })))); if (z.length) o?.el.remove(); };
+    const otvorene = performance.now(), o = m.vlakno ? pole(t, m.vlakno, 'Odpovedať…', { od: () => otvorene, po: () => odpisane() }) : null, moje = el('div'), odpisane = (): void => { const z = h.vlakna(m.vlakno!).filter(q => q.od === 'ja'); moje.replaceChildren(...z.map(q => el('div.list-moja', null, el('small', null, 'Tvoja odpoveď'), el('p', { text: h.text(q) })))); if (z.length) o?.el.remove(); };
     telo.append(el('div.list-hlava', null, el('b', { text: h.t(m.predmet) }), el('span', { text: `${m.od} · ${m.kedy ?? m.o}` }), el('span', { text: m.adresa }), naStrune(m.id)), el('div.list', null, m.text.map(p => el('p', null, h.t(p)))), m.stranka ? el('div.tlacidla', { style: 'padding:.9em 0' }, el('button.tl.druhe', { type: 'button', onclick: () => t.chod({ a: 'web', id: m.stranka }, { spat: true }) }, 'Otvoriť stránku')) : el('span'));
     telo.append(moje); const x = obraz(t.hlava('Pošta'), telo, o?.el ?? null); if (o) odpisane(); return { el: x, mysli: () => !!o?.otvorene() };
   }
