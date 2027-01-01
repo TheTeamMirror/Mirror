@@ -21,9 +21,10 @@ export interface Tvar {
 /* ── What the stage tells the lines. All in units of S. ── */
 export const JAVISKO = {
   telefon: { x: 0, y: 0, w: .22, h: .44, r: .04 },              // centre, half sizes, corner
-  rady: new Float64Array(8), radV: .1, strop: .004, dolu: .1,    // height of the eight strings on the home screen, the height of a row, and how far a string may move up and down from its place
+  rady: new Float64Array(8), strop: .004, dolu: .1,             // height of the eight strings words hang on, and how far a string may move up and down from its place
   text: [-.2, .2] as [number, number],                          // the column where people read
-  neprecitane: new Float64Array(8), kmit: new Float64Array(8), struna24: 2,      // Čiara 24 is the first line of the string where something is going on
+  kmit: new Float64Array(8), struna24: 2,                       // how much each string trembles; Čiara 24 is the first line of this one
+  pod: 0,                                                        // home on a phone: the free strip under the last icons, where Čiara 24 runs
   os: 0, zaves: new Float64Array(N),                             // the axis, and where each line hangs behind it
   ciele: new Float64Array(N), nepokoj: 1, polka: .5,             // where each line is going to lie, how much of the day is still to come, half the window
   silueta: new Float64Array(N), siluetaX: 0, siluetaY: 0, siluetaS: 1,
@@ -123,6 +124,8 @@ export function hrubka(v: number, q: number, m: number): readonly [number, numbe
 export const PRAMENE = 6, NA_STRUNE = N / 8;
 /* under a conversation Čiara 24 is the edge of its head (−1); the line that would lie there takes the place it left */
 export const nahlave = (i: number): number => { if (J.hlavicka == null) return i; const z = Math.max(0, Math.min(N - 1, Math.round((J.hlavicka + .6) / 1.2 * (N - 1)))); return i === 24 ? -1 : i === z ? 24 : i; };
+/* at home Čiara 24 runs under the last icons, next to where a stranger can be put out; the line that would lie there takes the place it left */
+export const natapete = (i: number): number => { const z = Math.max(0, Math.min(N - 1, Math.round(((J.pod - J.telefon.y) / J.telefon.h + 1.25) / 2.5 * (N - 1)))); return i === 24 ? z : i === z ? 24 : i; };
 export const F = {
   /* ── from the slides ── */
   topo: { w: 1.3, a: (i: number) => every(i, 4) * .42, p(_i: number, u: number, v: number, t: number, o: Bod) {
@@ -145,14 +148,17 @@ export const F = {
   telefon: { w: 1.1, a: (i: number, u: number) => (i % 3 === 1 ? .26 : .5) * mix(1, .16, Math.sqrt(u)), p(i: number, u: number, v: number, t: number, o: Bod) {
     const T = J.telefon, d = .007 + .05 * u + 1.05 * u * u, vlni = d * (.10 * Math.sin(v * TAU * 2 + t * .11 + u * 5) + .06 * Math.sin(v * TAU * 5 - t * .07 + i * .11));
     obvod(v, T.w + d + vlni, T.h + d * .86 + vlni, T.r + d * 1.15, o); o[0] += T.x; o[1] += T.y; } },
-  /* eight strings, twelve lines each: inside the phone they are apps, outside it they open into one even field */
+  /* home on a phone, where the screen is everything there is: long slow waves behind the icons, like a picture behind them. On a larger screen home needs none, there the water around the phone is enough */
+  tapeta: { w: 1, mys: .05, a: (i: number) => (i % 4 === 0 ? .34 : .07), p(i: number, _u: number, v: number, t: number, o: Bod) {
+    const T = J.telefon, q = mix(-1.15, 1.15, v), b = mix(-1.25, 1.25, natapete(i) / (N - 1));
+    o[0] = T.x + T.w * q; o[1] = T.y + T.h * (b + .065 * Math.sin(1.9 * q + 2.4 * b + t * .1) + .018 * Math.sin(4.1 * q - 3.7 * b - t * .07)); } },
+  /* eight strings, twelve lines each: under the words that hang on them they run together, further out they open into one even field */
   struny: { w: .95, mys: .07, strop: () => J.strop, dolu: () => J.dolu, a: (i: number) => (i % NA_STRUNE === 0 || i % NA_STRUNE === NA_STRUNE - 1 ? .62 : .34), p(i: number, _u: number, v: number, t: number, o: Bod) {
     const z = J.struna24 * NA_STRUNE; i = i === 24 ? z : i === z ? 24 : i;       // the line it displaced takes its place
     const T = J.telefon, g = Math.floor(i / NA_STRUNE), k = i % NA_STRUNE, f = k / (NA_STRUNE - 1) - .5, x = mix(-1.06, 1.06, v);
     const dnu = Math.abs(x - T.x) / T.w, von = plynule(1.0, 3.4, dnu), m = cl((x - T.x + T.w) / (2 * T.w));
-    const nafuk = J.neprecitane[g] * Math.exp(-(((m - .5) / .36) ** 2)) * (.74 + .26 * Math.sin(m * TAU * 1.5 + t * .8 + g * 1.7));
     const kmit = J.kmit[g] * Math.sin(m * Math.PI) * Math.sin(m * Math.PI * 3 + t * 34 + k * .35) * (dnu < 1 ? 1 : 0);
-    const y0 = J.rady[g] + (f + .5) * (.0013 + Math.min(.36 * J.radV, .9 * J.dolu) * nafuk) + kmit * (kmit > 0 ? Math.min(.16 * J.radV, J.dolu) : .5 * J.strop) + .0006 * Math.sin(x * 9 + t * .7 + g * 2);
+    const y0 = J.rady[g] + (f + .5) * .0013 + kmit * (kmit > 0 ? Math.min(.016, J.dolu) : .5 * J.strop) + .0006 * Math.sin(x * 9 + t * .7 + g * 2);
     const y1 = mix(-.62, .62, (i + .5) / N) + .02 * Math.sin(x * 2.2 + i * .06 + t * .16);
     o[0] = x; o[1] = mix(y0, y1, von); } },
   /* the water under a conversation */

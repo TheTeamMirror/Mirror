@@ -22,7 +22,7 @@ export function prvy(kam: HTMLElement, p: Povrch, zv: Zvuk, j: Javisko, dni: num
     const t = el('section.telefon.rodi', { 'aria-label': 'Telefón' }), obal = el('div.cije', null, el('h1', { tabindex: -1 }, 'Čí je tento telefón?'), MENA.map((m, i) => el('button', { type: 'button', onclick: () => vyber(m, i) }, el('span', null, m)))); t.append(obal); j.el.append(t); j.rozmer(); j.kamera(.17, 1, 0, 1500);
     t.style.setProperty('--kryje', j.velke ? '.34' : '0');
     const rady = (): void => { const r = obal.querySelectorAll<HTMLElement>('button'); if (r.length !== 4) return; obal.style.setProperty('--rad4', `${r[0].offsetHeight}px`); r.forEach((e, g) => { const y = j.vyska(e, .5) + .02; J.rady[2 * g] = y - .0025; J.rady[2 * g + 1] = y + .0025; }); p.ozivni(300); };
-    J.neprecitane.fill(0); rady(); j.priZmene.add(rady); p.tvar('telefon', KLUD ? 0 : 1500); setTimeout(() => { p.tvar('struny', 1300); rady(); zv.brnkni('nina', .5, .5); }, KLUD ? 0 : 900); setTimeout(() => $('h1', obal)?.focus({ preventScroll: true }), 60);
-    function vyber(m: string, i: number): void { zv.brnkni(['kubo', 'ela', 'mama', 'babka'][i]); p.brnkni(2 * i, 1.1); p.brnkni(2 * i + 1, 1.1); j.priZmene.delete(rady); obal.inert = true; obal.classList.add('odchod'); setTimeout(() => { t.remove(); hotovo(m); }, KLUD ? 0 : 420); }
+    rady(); j.priZmene.add(rady); p.tvar('telefon', KLUD ? 0 : 1500); const napni = setTimeout(() => { p.tvar('struny', 1300); rady(); zv.brnkni('nina', .5, .5); }, KLUD ? 0 : 900); setTimeout(() => $('h1', obal)?.focus({ preventScroll: true }), 60);
+    function vyber(m: string, i: number): void { clearTimeout(napni); zv.brnkni(['kubo', 'ela', 'mama', 'babka'][i]); p.brnkni(2 * i, 1.1); p.brnkni(2 * i + 1, 1.1); j.priZmene.delete(rady); obal.inert = true; obal.classList.add('odchod'); setTimeout(() => { t.remove(); hotovo(m); }, KLUD ? 0 : 420); }
   }
 }

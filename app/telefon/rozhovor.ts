@@ -3,7 +3,7 @@ import type { Dej, Udalost, Zapis } from '../../jadro/typy.ts';
 import { naHodiny } from '../../jadro/cas.ts';
 import { KLUD } from '../../hladina/povrch.ts';
 import { KLOPANIE, NININ_SPEV } from '../../hladina/zvuk.ts';
-import { ADRESA, $, el, sadzba, skryte } from '../dom.ts';
+import { ADRESA, $, el, prepis, sadzba, skryte } from '../dom.ts';
 import { IK } from '../ikony.ts';
 import { relief } from '../relief.ts';
 import { tvar, type Obraz, type Telefon } from './telefon.ts';
@@ -117,7 +117,7 @@ export function rozhovor(t: Telefon, vlakno: string, trieda = false, kde?: numbe
   if (!h.vlakna(vlakno).length) zoznam.append(el('li.stitok.prazdne', null, v.druh === 'oznamy' ? 'Zatiaľ bez oznamov.' : 'Dnes ešte nič.'));
   const zuzVsetky = (): void => zuz([...zoznam.querySelectorAll<HTMLElement>('.bub')]);
   /* something lower down that they have not seen: a button leads there, nothing moves by itself */
-  const ukazNovsie = (): void => { const nie = naKonci(), dolnyOkraj = posuv.getBoundingClientRect().bottom - 24; let dno = t.dno.get(vlakno)!; if (nie) dno = Math.max(dno, h.vlakna(vlakno).at(-1)?.n ?? -1); else for (let i = riadky.length - 1; i >= 0 && riadky[i][1] > dno; i--) if (riadky[i][0].getBoundingClientRect().top < dolnyOkraj) dno = riadky[i][1]; t.dno.set(vlakno, dno); nizsie = riadky.filter(r => r[1] > dno).length; novsie.hidden = nie || (!nizsie && !hranica); const s = nizsie ? `${nizsie} ${nizsie === 1 ? 'nová' : nizsie < 5 ? 'nové' : 'nových'}` : 'Na najnovšie správy'; if (novsie.textContent !== s) novsie.replaceChildren(el('span', { 'aria-hidden': 'true', svg: IK.sipka }), nizsie ? s : skryte(s)); novsie.classList.toggle('len-sipka', !nizsie); };
+  const ukazNovsie = (): void => { const nie = naKonci(), dolnyOkraj = posuv.getBoundingClientRect().bottom - 24; let dno = t.dno.get(vlakno)!; if (nie) dno = Math.max(dno, h.vlakna(vlakno).at(-1)?.n ?? -1); else for (let i = riadky.length - 1; i >= 0 && riadky[i][1] > dno; i--) if (riadky[i][0].getBoundingClientRect().top < dolnyOkraj) dno = riadky[i][1]; t.dno.set(vlakno, dno); nizsie = riadky.filter(r => r[1] > dno).length; novsie.hidden = nie || (!nizsie && !hranica); const s = nizsie ? `${nizsie} ${nizsie === 1 ? 'nová' : nizsie < 5 ? 'nové' : 'nových'}` : 'Na najnovšie správy'; if (novsie.textContent !== s) prepis(novsie, [el('span', { 'aria-hidden': 'true', svg: IK.sipka }), nizsie ? new Text(s) : skryte(s)]); novsie.classList.toggle('len-sipka', !nizsie); };
   /* opens where the reading stopped; whoever has just shown something here wants to see that and what comes back */
   let pri = true; const naKonci = (): boolean => posuv.scrollHeight - posuv.scrollTop - posuv.clientHeight < 60, otvor = (): void => { zuzVsetky(); if (kde != null) posuv.scrollTop = kde; else if (hranica && h.vlakna(vlakno).at(-1)?.od !== 'ja') posuv.scrollTop = hranica.offsetTop - posuv.offsetTop - 2.6 * parseFloat(getComputedStyle(posuv).fontSize); else dole(true); pri = naKonci(); ukazNovsie(); };
   nakresliPole(); requestAnimationFrame(otvor); posuv.addEventListener('scroll', () => { pri = naKonci(); ukazNovsie(); }, { passive: true }); const ro = new ResizeObserver(() => { if (pri) dole(true); }); ro.observe(posuv); ro.observe(zoznam); tik();

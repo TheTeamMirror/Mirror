@@ -85,8 +85,9 @@ export function skontroluj(den: Den): string[] {
     if (u.po && !spravy.has(u.po)) zle(u.id, `čaká na ${u.po}, ktorá neexistuje`);
     odkazy(u.id, u.ticho?.ucinky);
     for (const o of u.odpovede) { odkazy(`${u.id}/${o.id}`, o.ucinky); if (o.dalej && !uzly.has(o.dalej)) zle(`${u.id}/${o.id}`, `vedie do uzla ${o.dalej}, ktorý neexistuje`); }
-    /* a way on: whatever happened before, there is something to say */
-    if (!u.odpovede.some(o => !o.ak)) zle(u.id, 'môže ostať bez jedinej odpovede');
+    /* a way on: whatever happened before, there is something to say. Two replies of which one is there exactly when the other is not are as good as one that always is */
+    const podmienky = new Set(u.odpovede.map(o => JSON.stringify(o.ak)));
+    if (!u.odpovede.some(o => !o.ak || podmienky.has(JSON.stringify({ nie: o.ak })))) zle(u.id, 'môže ostať bez jedinej odpovede');
   }
   for (const p of den.pravidla) odkazy(p.na, p.ucinky);
 

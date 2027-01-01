@@ -22,7 +22,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 ## Čo je hotové
 
 - **Stroj príbehu** (`jadro/`): čistý a deterministický. Deň je zoznam ťahov, preto sa dá otvoriť presne tam, kde sa zavrel, a preto vie *Späť* zahrať tú istú chvíľu inak. Pokrytý testami na 100 %.
-- **Pondelok** (`pribeh/pondelok.ts`): 665 správ vo všetkých vetvách, 76 miest na odpoveď, 342 pravidiel. Kto hrá ako človek, tomu ich za deň samých príde 63 až 65. Náhodným robotom, ktoré skúšajú všetko, 60 až 100. V bežnom dni ich viac než polovica nič nechce.
+- **Pondelok** (`pribeh/pondelok.ts`): 670 správ vo všetkých vetvách, 79 miest na odpoveď, 342 pravidiel. Kto hrá ako človek, tomu ich za deň samých príde 63 až 65. Náhodným robotom, ktoré skúšajú všetko, 60 až 100. V bežnom dni ich viac než polovica nič nechce.
 - **Hladina** (`hladina/`): 96 čiar, WebGL2 a záloha bez neho, zvuk zo syntézy, žiadny súbor.
 - **Telefón a večer** (`app/`): sedem aplikácií s ikonkami (trieda je v Správach), os dňa, silueta, jedno slovo, otázka, *Späť* s krídlami, odraz na uloženie a tlač.
 - **Rám:** Simulácia, Zvuk a Pomoc sú mimo príbehu a na každej obrazovke rovnaké.
@@ -110,6 +110,21 @@ Potom to čítali traja čitatelia (znudený trinásťročný, dieťa, ktorému 
 - Nad stĺpcom v *Späť* stálo „Správa ostala bez odpovede.“, hoci dieťa odpovedalo o chvíľu neskôr. Zelený popis vedel povedať „Vie o tom aj Účet.“ Čas na čítanie bežal aj za otvorenou Pomocou. → Opravené.
 
 Kontroly: 690 testov, 100 % pokrytie, roboty bez chýb. **Celá sada v prehliadačoch neprešla naraz:** posledný beh dal 120 zo 133. Na počítači vtedy bežala hra, zakaždým zlyhali iné testy a skoro vždy na čase. Tých trinásť sme pustili po dvoch (`NARAZ=2`) a prešli všetky. Kto má voľný počítač, nech celú sadu pustí ešte raz.
+
+**Druhé kolo pripomienok toho istého dňa.** Dve veci:
+
+1. **Čiary na ploche rušili.** Ostali z čias, keď na nich viseli názvy aplikácií, a ikony pretínali. → Na strunách visia už len štyri mená na začiatku. Keď si dieťa vyberie, čiary sa preskupia: na počítači obtečú telefón, na mobile sa z nich stane tiché pozadie. Červená svieti okolo telefónu, na mobile pod *Nastaveniami*.
+2. **Niektoré odpovede už nedávali zmysel.** „kto mi posle tu matiku“ sa ponúkalo, aj keď matika prišla. → Nový nástroj vypísal, čo môže pribudnúť, kým je odpoveď v ponuke, a prešli sme všetkých 76 miest. Opravených je vyše dvadsať. Najhoršie boli u Kuba: radil, ako dostať cudzieho z účtu, a dieťa mohlo odpísať iba „jakub“ alebo „ten link bol divny“, na čo Kubo povedal „ale je to ona“. Mal na mysli školu. Strážia to roboti v `testy/platne.test.ts`.
+
+Potom to ešte dvakrát prehrali nezávislí čitatelia (jazykové modely) a našli, čo nám ušlo:
+
+- Po „Kto je to?“ od mamy sa dalo odpísať „to kubo“, lebo pod tým ostala staršia otázka. → Keď dieťa niekomu ukáže alebo povie niečo vážne, predošlá reč sa zavrie (`INE_TEMY`).
+- Po rade od Kuba alebo Ely sa ponúkalo „co robis“. → Dá sa odpísať „dik. idem zmenit heslo“ alebo „dik. idem opravit ten ucet“ a až potom sa ide ďalej.
+- Komu sa výhra preposlala Nine po 17:02, ten jej nemohol napísať, že je falošná. → Môže, a jej otázka ostane otvorená.
+- Babka vedela poslať tú istú vetu dvakrát.
+- Kto si meno vybral rýchlo alebo otočil tablet, tomu ostali na ploche staré čiary.
+
+Kontroly: 709 testov, 100 % pokrytie, 10 000 náhodných dní bez chyby. Prehliadače (`NARAZ=3`): 135 zo 136 naraz. Tá jedna, „správa pod prstom“ vo Firefoxe, prekročila polminútový limit. Dostala dlhší a sama prešla vo všetkých troch.
 
 ## Čo sa nepodarilo alebo dalo najviac práce
 

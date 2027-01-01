@@ -38,6 +38,10 @@ export const ZRIEDKA: Record<string, Plan> = {
   'mama-zadarmo/stlacene-ide': STLACENE, 'mama-zadarmo-stlacene-ide': STLACENE,
   'ukaz-prihlasenie-babka-vie': BABKE('prihlasenie'), 'ukaz-znova-babka-vie': BABKE('znova', VYPLN, LEN_ODHLASIT), 'ukaz-preco-mi-vie-babka-vie': BABKE('preco-mi-vie', KUBOVI), 'ukaz-aj-mne-babka-vie': BABKE('aj-mne'),
   'ukaz-preco-mi-vie-ela-vie': { vyhra: [...KUBOVI, ukaz('vyhra', 'ela')], 'preco-mi-vie': [ukaz('preco-mi-vie', 'ela')] },
+  ...Object.fromEntries(['uprimne/usiel', 'uprimne-usiel-1', 'uprimne-usiel-2'].map(id => [id, { hlas: [co('prehraj:hlas')], 'uprimne-2': [odp('uprimne', 'usiel')] }])),
+  'ukaz-preco-mi-babka-vie': BABKE('preco-mi'), 'ukaz-preco-mi-vie-triedna-vie': { vyhra: KUBOVI, 'pointa-2': [co('volaj:triedna')], 'hovor-triedna-pise-1': [odp('triedna-1', 'heslo')], 'preco-mi-vie': [ukaz('preco-mi-vie', 'triedna')] },
+  'ukaz-preco-mi-vie-trenerka-vie': { vyhra: KUBOVI, 'pointa-2': [co('volaj:trenerka')], 'volaj-trenerka-1': [odp('hovor-trenerka', 'heslo')], 'preco-mi-vie': [ukaz('preco-mi-vie', 'trenerka')] },
+  ...Object.fromEntries(['triedna-1/dakujem', 'triedna-1-dakujem'].map(id => [id, { vyhra: [ukaz('vyhra', 'triedna')], 'pointa-2': [co('volaj:triedna')], 'hovor-triedna-pise-1': [odp('triedna-1', 'dakujem')] }])),
   'hovor-mama/heslo-spolu': S_CHLADNICKOU, 'hovor-mama-heslo-spolu-1': S_CHLADNICKOU, 'hovor-mama-heslo-spolu-2': S_CHLADNICKOU,
 };
 /* a message has come, or the child has said it */

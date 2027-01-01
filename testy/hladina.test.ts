@@ -8,7 +8,7 @@ let zrno = 1; const nah = (a = 0, b = 1): number => { zrno = (zrno * 16807) % 21
 function javisko(seed: number): void {
   zrno = seed * 7919 + 1; const kus = (p: Float64Array, a: number, b: number): void => { for (let i = 0; i < p.length; i++) p[i] = nah(a, b); };
   Object.assign(J.telefon, { x: nah(-.2, .2), y: nah(-.1, .1), w: nah(.12, .5), h: nah(.2, .5), r: nah(0, .06) });
-  for (let g = 0; g < 8; g++) { J.rady[g] = -.35 + g * .09; J.neprecitane[g] = nah() < .5 ? 0 : nah(); J.kmit[g] = nah() < .5 ? 0 : nah(0, 1.4); } J.radV = nah(.05, .12); J.strop = nah(.002, .01); J.dolu = nah(.01, .1); J.struna24 = seed % 3 ? 2 : Math.floor(nah(0, 8));
+  for (let g = 0; g < 8; g++) { J.rady[g] = -.35 + g * .09; J.kmit[g] = nah() < .5 ? 0 : nah(0, 1.4); } J.pod = nah(-.3, .6); J.strop = nah(.002, .01); J.dolu = nah(.01, .1); J.struna24 = seed % 3 ? 2 : Math.floor(nah(0, 8));
   J.os = nah(-.3, .3); kus(J.zaves, -.5, .5); if (seed % 2) J.zaves.fill(J.os, 0, 40); J.nepokoj = nah(); J.polka = nah(.3, .9);
   kus(J.silueta, 0, 1); J.siluetaX = nah(-.3, .3); J.siluetaY = nah(-.1, .1); J.siluetaS = nah(.6, 1.2);
   Object.assign(J.vrkoc, { x: nah(-.8, 0), y: nah(-.4, .1), dl: nah(.8, 1.7), sirka: nah(.05, .15), zvislo: seed % 2 === 0, uzly: seed % 3 ? [.08, .21, .4, .66, .9].slice(0, 1 + seed % 5) : [] }); J.vrkoc.sila.fill(0); if (seed % 4 === 1) J.vrkoc.sila[1] = nah();

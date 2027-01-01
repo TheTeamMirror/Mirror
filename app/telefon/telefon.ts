@@ -1,4 +1,4 @@
-/* The phone: one line for the day, the apps standing on strings, and two things it can always do. */
+/* The phone: one line for the day, the apps with slow lines around or behind them, and two things it can always do. */
 import type { Dej, Udalost, Zapis } from '../../jadro/typy.ts';
 import { hm, naHodiny } from '../../jadro/cas.ts';
 import { dalsie } from '../../jadro/stroj.ts';
@@ -17,7 +17,6 @@ export type Kam =
   | { a: 'plocha' } | { a: 'spravy' } | { a: 'trieda'; v?: string } | { a: 'vlakno'; id: string } | { a: 'prud' } | { a: 'fotky'; id?: string; kam?: string }
   | { a: 'posta'; id?: string } | { a: 'web'; id?: string } | { a: 'hovory' } | { a: 'hovor'; kto: string } | { a: 'nastavenia'; cast?: 'ucet' | 'blokovane' | 'profil' };
 /* what a screen gives back: something to focus, something to do when the day moves, something to clean up */
-const MEDZERA = .007;                                                            // from the letters to their string; J.strop and the trembling fit into it
 export interface Obraz { el: HTMLElement; vlakno?: string; zmena?(deje: Dej[], e: Udalost): void; pise?(vlakno: string, kto: string | null): void; mysli?(): boolean; zrus?(): void; ohnisko?(): HTMLElement | null }
 
 /* The home screen: everything somebody writes is in one place, and under it six icons. */
@@ -26,9 +25,6 @@ export const APPKY = [
   { id: 'web', nazov: 'Web', ikona: IK.web, kam: { a: 'web' } }, { id: 'hovory', nazov: 'Hovory', ikona: IK.zavolaj, kam: { a: 'hovory' } }, { id: 'nastavenia', nazov: 'Nastavenia', ikona: IK.nastavenia, kam: { a: 'nastavenia' } },
 ] as const satisfies readonly { id: string; nazov: string; ikona: string; kam: Kam }[];
 type Appka = typeof APPKY[number]['id'];
-/* Eight strings, three shelves: two strings under the messages, three under each row of icons. Every app has its own, so what happens in it is seen under it. */
-const STRUNA: Record<Appka, number> = { spravy: 0, prud: 2, fotky: 3, posta: 4, web: 5, hovory: 6, nastavenia: 7 };
-const POLICA = [0, 0, 1, 1, 1, 2, 2, 2], ROZOSTUP = .0042;
 const TRIEDA = ['8b', 'oznamy'];
 /* the letter on a face: teachers go by the name one calls them */
 const PISMENA: Record<string, string> = { triedna: 'H', trenerka: 'Z', jedalen: 'J', kniznica: 'K', urad: 'Ú', pekaren: 'P', telefon: '·', '8b': '8.B' };
@@ -56,7 +52,7 @@ export class Telefon {
       pise: (v, kto) => { this.pisaneVo = kto ? v : ''; this.obraz?.pise?.(v, kto); }, plynie: () => this.plynie(),
     });
     this.d.koniec = () => this.priKonci?.();
-    this.stopHry = h.pocuvaj((deje, e) => this.zmena(deje, e)); const rady = (): void => { this.rady(); this.podklad(); }; j.priZmene.add(rady); this.stopJaviska = () => j.priZmene.delete(rady);
+    this.stopHry = h.pocuvaj((deje, e) => this.zmena(deje, e)); let velke = j.velke; const miery = (): void => { if (velke !== j.velke) { velke = j.velke; if (this.polozeny) this.polozObraz(0); else this.hladina(0); } this.podIkonami(); this.podklad(); }; j.priZmene.add(miery); this.stopJaviska = () => j.priZmene.delete(miery);
     for (const u of ['pointerdown', 'keydown', 'wheel'] as const) this.el.addEventListener(u, () => this.d.cinnost(), { passive: true, capture: true });
     for (const u of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup'] as const) this.el.addEventListener(u, e => { if (!(e instanceof KeyboardEvent) || (e.key === ' ' && !e.repeat)) this.d.prst(u.endsWith('down')); }, { passive: true, capture: true });
     this.el.addEventListener('keydown', e => this.klaves(e)); this.el.addEventListener('contextmenu', e => e.preventDefault());
@@ -65,7 +61,7 @@ export class Telefon {
     this.cas(true);
   }
   get lezi(): boolean { return !!this.polozeny; }
-  zrus(): void { clearTimeout(this.dozvuk); J.struna24 = 2; this.d.zastav(); this.stopHry(); this.stopJaviska(); this.obraz?.zrus?.(); this.el.remove(); }
+  zrus(): void { clearTimeout(this.dozvuk); this.d.zastav(); this.stopHry(); this.stopJaviska(); this.obraz?.zrus?.(); this.el.remove(); }
 
   /* ── Time ── */
   private cas(hned = false): void {
@@ -133,11 +129,11 @@ export class Telefon {
   private naklon(): number { return this.kam.a === 'plocha' ? LEZI : .06; }
   hladina(ms = 1100): void {
     if (this.polozeny || this.odchod) return; const doma = this.kam.a === 'plocha';
-    this.el.style.setProperty('--kryje', doma ? (this.j.velke ? '.34' : '0') : this.j.velke ? '.93' : '.74'); this.rady();
-    const hl = $('.hlava', this.obraz?.el); J.hlavicka = hl && !this.j.velke ? this.j.vyska(hl, 1) : null; this.p.odraz(null); J.hustota = 1; this.p.tvar(doma ? 'struny' : this.j.velke ? 'telefon' : 'voda', ms); this.svetla(ms); this.j.kamera(this.naklon(), 1 + .035 * this.h.stav.napatie); this.farba();
+    this.el.style.setProperty('--kryje', doma ? (this.j.velke ? '.34' : '0') : this.j.velke ? '.93' : '.74'); this.podIkonami();
+    const hl = $('.hlava', this.obraz?.el); J.hlavicka = hl && !this.j.velke ? this.j.vyska(hl, 1) : null; this.p.odraz(null); J.hustota = 1; this.p.tvar(this.j.velke ? 'telefon' : doma ? 'tapeta' : 'voda', ms); this.svetla(ms); this.j.kamera(this.naklon(), 1 + .035 * this.h.stav.napatie); this.farba();
   }
-  /* A colour is an event and passes. Red stays in one place only: at home, on the string behind which it can be put right, and only until
-     somebody who can help knows about it. */
+  /* A colour is an event and passes. Red stays in one place only: at home, on the line around the phone (on a small
+     screen on the one under the settings, where it can be put right), and only until somebody who can help knows about it. */
   private farba(ms = 900): void { if (!this.dozvuk) this.p.ciara(this.h.stav.fakty.hrozba && this.kam.a === 'plocha' && !this.polozeny ? 'hrozba' : 'klud', ms); }
   /* While it sounds, it is everywhere the child may be looking: in the water, which lights up behind the words, and on the line of the day above them. */
   private zazni(farba: 'hrozba' | 'dospely', ms: number): void {
@@ -150,37 +146,35 @@ export class Telefon {
   }
   private dozneje(ms: number): void { clearTimeout(this.dozvuk); this.dozvuk = 0; this.vie.replaceChildren(); delete this.el.dataset.udalost; if (this.odchod) return; this.farba(ms); if (!this.polozeny) this.svetla(ms); }
   private svetla(ms: number): void { const doma = this.kam.a === 'plocha'; this.p.utlm(doma || this.j.velke ? 1 : this.dozvuk ? .8 : .4, ms); this.p.svetlo(this.dozvuk ? 1 : doma ? .9 : this.j.velke ? .46 : .3, ms); }
-  private rady(): void {
-    if (this.kam.a !== 'plocha') return; J.struna24 = this.h.stav.fakty.hrozba ? STRUNA.nastavenia : 2; const police = [...this.plocha.querySelectorAll<HTMLElement>('.obraz:not(.odchod) .polica')]; if (police.length !== 3) return;
-    /* each shelf is as high as the free space under it: a string may sink there and nowhere else */
-    const S = this.p.h.S, y = police.map(e => this.j.vyska(e, 0) + MEDZERA); for (let g = 0; g < 8; g++) J.rady[g] = y[POLICA[g]] + (g - POLICA.indexOf(POLICA[g])) * ROZOSTUP;
-    const volno = Math.min(...police.map(e => e.offsetHeight)) * this.j.zoom / S; J.radV = volno * 2.6; J.dolu = Math.max(.003, volno - MEDZERA - 2 * ROZOSTUP - .002);
-    this.p.ozivni(300);
+  /* the free strip under the last icons, in the units of the lines */
+  private podIkonami(): void {
+    const rad = this.kam.a === 'plocha' ? [...this.plocha.querySelectorAll<HTMLElement>('.obraz:not(.odchod) .appky')].at(-1) : null, dom = rad?.parentElement; if (!rad || !dom) return;
+    J.pod = (this.j.vyska(rad, 1) + this.j.vyska(dom, 1)) / 2; this.p.ozivni(300);
   }
 
   /* ── Home ── */
   private domov(): Obraz {
-    const appka = (a: typeof APPKY[number]): HTMLElement => el('button.struna', { type: 'button', 'data-a': a.id, onclick: () => { this.z.tuk(); this.p.brnkni(STRUNA[a.id], .7); this.chod(a.kam); } },
+    const appka = (a: typeof APPKY[number]): HTMLElement => el('button.struna', { type: 'button', 'data-a': a.id, onclick: () => { this.z.tuk(); this.chod(a.kam); } },
       el('span.dlazd', { 'aria-hidden': 'true', svg: podpis(a.id) }, el('i', { svg: a.ikona })), el('span.nazov', null, a.nazov));
-    const [spravy, ...ine] = APPKY.map(appka), zoznam = el('div.nahlady'), kresli = zivy(zoznam), polica = (): HTMLElement => el('i.polica', { 'aria-hidden': 'true' });
+    const [spravy, ...ine] = APPKY.map(appka), zoznam = el('div.nahlady'), kresli = zivy(zoznam);
     spravy.append(el('span.dalej', { 'aria-hidden': 'true', svg: IK.vpravo }));
-    const o = el('div.obraz.domov', null, el('div.dom', null, el('div.karta-sprav', null, spravy, zoznam), polica(), el('div.appky', null, ine.slice(0, 3)), polica(), el('div.appky', null, ine.slice(3)), polica()));
+    const o = el('div.obraz.domov', null, el('div.dom', null, el('div.karta-sprav', null, spravy, zoznam), el('div.appky', null, ine.slice(0, 3)), el('div.appky', null, ine.slice(3))));
     /* the class has one place, the first one, and never leaves it: that is where the day begins and where everybody is. The others stand below it, unread first */
     const vaha = (id: string): number => (id === '8b' ? 2 : this.h.neprecitane(id) > 0 ? 1 : 0);
     const obnov = (): void => {
       for (const b of [spravy, ...ine]) {
-        const id = b.dataset.a as Appka, n = this.nove(id); b.classList.toggle('nove', n > 0); b.classList.toggle('cudzie', id === 'nastavenia' && n > 0); J.neprecitane[STRUNA[id]] = Math.min(1, n * .34);
+        const id = b.dataset.a as Appka, n = this.nove(id); b.classList.toggle('nove', n > 0); b.classList.toggle('cudzie', id === 'nastavenia' && n > 0);
         const kolko = id === 'nastavenia' ? '!' : String(n), slova = id === 'nastavenia' ? ', nové prihlásenie' : ` ${n} ${n === 1 ? 'nová' : n < 5 ? 'nové' : 'nových'}`, stary = $('.odznak', b);
         if (!n) stary?.remove(); else if (stary?.dataset.n !== kolko) { stary?.remove(); ($('.dlazd', b)!).after(el('span.odznak', { 'data-n': kolko }, el('i', { 'aria-hidden': 'true', text: kolko }), skryte(slova))); }
       }
-      J.neprecitane[1] = J.neprecitane[0]; kresli(appky.rozhovory(this).sort((a, b) => vaha(b) - vaha(a)).slice(0, 4).map(id => this.nahlad(id)));
+      kresli(appky.rozhovory(this).sort((a, b) => vaha(b) - vaha(a)).slice(0, 4).map(id => this.nahlad(id)));
     };
     obnov(); return { el: o, zmena: obnov, pise: obnov, ohnisko: () => spravy };
   }
   /* one conversation in the card at home: who, and the last thing they said */
   private nahlad(id: string): HTMLElement {
     const r = appky.oRozhovore(this, id, this.pisaneVo === id), n = this.h.neprecitane(id);
-    return el(`button.nahlad${n ? '.nove' : ''}`, { type: 'button', 'data-k': id, onclick: () => { this.z.tuk(.7); this.p.brnkni(0, .5); this.kVlaknu(id); } }, r.tvar, el('span.text', null, el('b', { text: r.meno }), el('span', { text: r.text })), n ? el('span.odznak', null, el('i', { 'aria-hidden': 'true', text: String(n) }), skryte(` ${n} ${n === 1 ? 'nová' : n < 5 ? 'nové' : 'nových'}`)) : null);
+    return el(`button.nahlad${n ? '.nove' : ''}`, { type: 'button', 'data-k': id, onclick: () => { this.z.tuk(.7); this.kVlaknu(id); } }, r.tvar, el('span.text', null, el('b', { text: r.meno }), el('span', { text: r.text })), n ? el('span.odznak', null, el('i', { 'aria-hidden': 'true', text: String(n) }), skryte(` ${n} ${n === 1 ? 'nová' : n < 5 ? 'nové' : 'nových'}`)) : null);
   }
   private nove(id: Appka): number {
     const { stav, den } = this.h;
@@ -198,14 +192,14 @@ export class Telefon {
       else if (d.d === 'napatie') { this.p.napni(d.k); this.z.napni(d.k); this.j.kamera(this.naklon(), 1 + .035 * d.k); }
       else if (d.d === 'poslane') { this.z.poslane(); }
       else if (d.d === 'fakt' && d.fakt === 'dospely' && d.hodnota) { this.povieKto(deje, e); this.zazni('dospely', 700); this.p.napni(0, 1500); this.z.uvolni(); }
-      else if (d.d === 'fakt' && d.fakt === 'hrozba') { this.rady(); if (d.hodnota) this.zazni('hrozba', 180); else if (this.p.stav24 === 'hrozba') this.dozneje(1600); }
+      else if (d.d === 'fakt' && d.fakt === 'hrozba') { if (d.hodnota) this.zazni('hrozba', 180); else if (this.p.stav24 === 'hrozba') this.dozneje(1600); }
       else if (d.d === 'koniec') this.stisilo();
     }
   }
   private pristalo(z: Zapis): void {
     const m = this.h.sprava(z.id), o = this.h.osoba(z.od), v = this.h.vlakno(z.vlakno), tu = this.obraz?.vlakno === z.vlakno && !this.polozeny; if (v.druh === 'hovor') return;
     this.z.brnkni(o.ton, tu ? .8 : 1); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(tu ? 8 : 18); } catch { /* not everywhere */ }
-    const trieda = TRIEDA.includes(z.vlakno); if (this.kam.a === 'plocha') this.p.brnkni(v.id === 'telefon' ? STRUNA.nastavenia : 0);
+    const trieda = TRIEDA.includes(z.vlakno);
     if (tu || v.druh === 'mail') return; const text = m.typ === 'obrazok' ? 'obrázok' : m.typ === 'hlas' ? 'hlasová správa' : this.h.t(m.text), kto = v.druh === 'ziadost' ? 'Žiadosť o správu' : trieda ? `${o.meno} · ${v.nazov}` : o.meno;
     /* The card under somebody's hand stays. Where there is room for one only, whoever writes meanwhile is heard and marked but gets none; the prize alone never waits */
     const naraz = m.cez || this.el.dataset.karty === 'titul' ? 1 : 2, pod = this.podRukou(); if (pod && !m.cez && (pod.matches(':active') || (naraz === 1 && pod.dataset.vlakno !== z.vlakno))) { this.hlas.textContent = `${kto}: ${text}`; return; }
@@ -255,7 +249,10 @@ export class Telefon {
     const c = naHodiny(this.h.stav.cas), zdvih = el('button.zrkadlo', { type: 'button', onclick: () => this.zdvihni() }, el('span.datum', { text: this.h.den.datum }), el('span.cislice', { text: c }), el('span.odlesk', { text: c, 'aria-hidden': 'true' }), skryte(' Telefón leží. Vziať ho do ruky.'));
     const b1 = el('button', { type: 'button', onclick: () => this.zdvihni() }), b2 = el('button', { type: 'button', onclick: () => { this.z.tuk(); this.d.nechajLezat(); } }); b1.innerHTML = IK.zdvihni; b1.append('Vziať do ruky'); b2.innerHTML = IK.poloz; b2.append('Nechať ležať');
     this.polozeny = el('div.polozeny', { role: 'dialog', 'aria-label': 'Telefón leží na stole' }, el('div', { style: 'position:relative;min-height:0;display:grid' }, zdvih, el('div.prislo')), el('div.dole', null, b1, b2)); this.el.append(this.polozeny); b2.focus({ preventScroll: true });
-    this.p.tvar(this.j.velke ? 'telefon' : 'still', 1300); J.os = this.j.velke ? 0 : this.j.vyska(zdvih, .38); this.p.utlm(this.j.velke ? .55 : 1, 900); this.p.svetlo(this.j.velke ? .3 : .9); this.p.napni(0, 500); this.p.tempo(this.j.velke ? .35 : 1); this.farba(); this.j.kamera(LEZI + .26, .9, .012, 1500);
+    this.polozObraz(1300);
+  }
+  private polozObraz(ms: number): void {
+    this.p.tvar(this.j.velke ? 'telefon' : 'still', ms); J.os = this.j.velke ? 0 : this.j.vyska($('.zrkadlo', this.polozeny!)!, .38); this.p.utlm(this.j.velke ? .55 : 1, 900); this.p.svetlo(this.j.velke ? .3 : .9); this.p.napni(0, 500); this.p.tempo(this.j.velke ? .35 : 1); this.farba(); this.j.kamera(LEZI + .26, .9, .012, 1500);
   }
   zdvihni(domov = true): void {
     const p = this.polozeny; if (!p) return; this.polozeny = null; this.z.tuk(1.1); p.classList.add('odchod'); setTimeout(() => p.remove(), KLUD ? 0 : 270); this.h.urob({ u: 'zdvihni' }); this.p.tempo(1); this.p.napni(this.h.stav.napatie);

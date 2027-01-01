@@ -9,6 +9,7 @@
 | `node nastroje/kolo/prepis.mjs <priečinok>` | prepíše sedem rôznych dní a všetky texty |
 | `node nastroje/kolo/film.mjs 390x844` | natočí veľké chvíle dňa; za rozmer sa dá napísať meno scény zo zoznamu `SCENY` |
 | `node nastroje/kolo/trvanie.mjs cita 14` | zmeria, ako dlho trvá deň |
+| `node nastroje/kolo/platne.ts 800` | ku každému miestu na odpoveď vypíše, čo môže do rozhovoru pribudnúť, kým je odpoveď v ponuke. Prehliadač ani server nepotrebuje |
 | `node nastroje/kolo/hrac.mjs 390x844` | otvorí okno, v ktorom sa hrá po krokoch cez `sh nastroje/kolo/hra.sh '<js>'` |
 
 `citatelia.js` je skript pre nástroj Workflow v Claude Code: sedem čitateľov, každý v jednej roli. V `args` čaká `priecinok` (v ňom prepisy, `README.md` a hárky v podpriečinku `obrazky`) a `snimky` (priečinok s jednotlivými snímkami, teda `von`). Na jeden deň stačia traja z nich, ostatných v poli `CITATELIA` vynechajte.

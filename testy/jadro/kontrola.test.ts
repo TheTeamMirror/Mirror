@@ -44,6 +44,7 @@ describe('všetko má jedno meno a ukazuje na niečo, čo je', () => {
   test('odpoveď vedie do uzla, ktorý je', () => { expect(po(d => { uzol(d, 'chut').odpovede[0].dalej = 'nic'; })).toEqual(['chut/kusok: vedie do uzla nic, ktorý neexistuje']); });
   test('vždy sa dá niečo povedať: aspoň jedna odpoveď nemá podmienku', () => {
     expect(po(d => { uzol(d, 'lyzica').odpovede[0].ak = { prislo: 'foto' }; })).toEqual(['lyzica: môže ostať bez jedinej odpovede']);
+    expect(po(d => { const u = uzol(d, 'lyzica'), ak = { prislo: 'foto' }; u.odpovede = [{ ...u.odpovede[0], ak }, { ...u.odpovede[0], id: 'opak', ak: { nie: ak } }]; })).toEqual([]);
     expect(po(d => { uzol(d, 'lyzica').odpovede.push({ id: 'mala', text: 'staci mala', ak: { prislo: 'foto' }, ucinky: [] }); })).toEqual([]);
   });
   test('uzol vrkoča visí na správe, ktorá je', () => { expect(po(d => { d.vecer.uzliky[1].sprava = 'nic'; })).toEqual(['zlava: uzol vrkoča visí na nic, ktorá neexistuje']); });

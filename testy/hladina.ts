@@ -7,7 +7,7 @@ const p = new Povrch(document.querySelector('canvas')!), t = document.querySelec
 const mob = innerWidth < 700, w = mob ? innerWidth : Math.min(innerHeight * .56, 1200), h = mob ? innerHeight - 44 : innerHeight * .86;
 t.style.cssText += `;width:${w}px;height:${h}px;border-radius:${mob ? 0 : 38}px`; if (q.has('bez')) t.style.display = 'none';
 Object.assign(J.telefon, { x: 0, y: 0, w: w / 2 / S, h: h / 2 / S, r: 38 / S });
-for (let g = 0; g < 8; g++) J.rady[g] = (-h / 2 + 60 + (g + .72) * (h - 100) / 8) / S; J.neprecitane[1] = 1; J.neprecitane[4] = .5;
+for (let g = 0; g < 8; g++) J.rady[g] = (-h / 2 + 60 + (g + .72) * (h - 100) / 8) / S; J.pod = (h / 2 - 20) / S;
 if (!mob) document.querySelector<HTMLElement>('#javisko')!.style.transform = `perspective(${1.7 * S}px) rotateX(${cis('naklon', 0)}rad)`;
 pripravOdraz([1, 1, -1, 0, 1, 1]); J.vrkoc.uzly = [.08, .2, .42, .66, .84]; if (mob) Object.assign(J.vrkoc, { zvislo: true, x: 0, y: -.42, dl: .84, sirka: .11 });
 J.silueta.forEach((_, i) => { J.silueta[i] = (i * 7) % 12 < cis('kolko', 6) ? 1 : 0; });

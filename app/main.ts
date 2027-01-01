@@ -58,5 +58,5 @@ addEventListener('load', () => { setTimeout(() => { document.fonts?.forEach(f =>
 
 if (!z.meno) prvy(obsah, p, zv, j, DNI.length, meno => { z = { ...z, meno }; uloz(z); zapni(); });
 else if (z.vecer) { p.tvar('still', 0); zrkadli(new Hra(DEN, z.meno, z.vstupy)); }
-else { p.tvar('struny', 0); zapni(z.kde ?? { a: 'plocha' }); }
+else { p.tvar(j.velke ? 'telefon' : 'tapeta', 0); zapni(z.kde ?? { a: 'plocha' }); }
 if (import.meta.env.DEV) Object.assign(window, { M: { p, zv, j, get t() { return telefon; }, get z() { return z; }, get v() { return vecer; } } });

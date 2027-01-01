@@ -21,7 +21,7 @@ export function scenaOtazky(v: Vecer): Scena {
   const rozsviet = (i: number, ms: number): void => { J.struna24 = i; p.svetlo(1, ms); p.utlm(.5, ms); };
   function vyber(i: number): void { pamat.odpovede[o.id] = o.slova[i]; v.o.uloz(); b.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); e.classList.add('vybrane'); rozsviet(i, 400); p.brnkni(i, .45); zv.brnkni(['mama', 'kubo', 'riso', 'ela', 'sara', 'nina'][i], .9); v.tlacidlo('Ďalej', true); }
   function rozmer(): void {
-    const { S, W, H } = p.h; Object.assign(J.telefon, { x: 0, y: 0, w: Math.min(W / 2, 760) / S, h: H / 2 / S, r: 0 }); J.neprecitane.fill(0); J.rady.fill(9);
+    const { S, W, H } = p.h; Object.assign(J.telefon, { x: 0, y: 0, w: Math.min(W / 2, 760) / S, h: H / 2 / S, r: 0 }); J.rady.fill(9);
     b.forEach((x, i) => { const r = x.firstElementChild!.getBoundingClientRect(); J.rady[i] = (r.bottom + r.height * .26 - H / 2) / S; }); p.ozivni(300);
   }
   p.odraz(null); p.ciara('klud', 700); if (uz) rozsviet(o.slova.indexOf(uz), 500); else { p.svetlo(.5); p.utlm(.9, 500); } p.tvar('struny', 1300);

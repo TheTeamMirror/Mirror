@@ -2,7 +2,7 @@
 
 Mirror hands a child (10–15) a fictional classmate's phone for a day; in the evening the screen becomes a mirror and shows what each message wanted. Slovak app, TypeScript + Vite, no libraries in the page. Talk to the user in English unless they switch; everything inside the app, the README and the diary is Slovak.
 
-**State:** gate G1 (Monday) is finished and committed. A few people have played it and their three notes are worked in (1 Jan 2027: icons, pace, feedback; `DENNIK.md`, „Po prvých hráčoch“). Nobody has played the new version yet. Nothing else of the season exists yet.
+**State:** gate G1 (Monday) is finished and committed. A few people have played it and their three notes are worked in (1 Jan 2027: icons, pace, feedback; `DENNIK.md`, „Po prvých hráčoch“); a second round the same day gave the home screen calm lines and took away replies that had gone stale. Nobody has played the new version yet. Nothing else of the season exists yet.
 **„Pokračuj“ means:** do the next unticked chat in the plan below, then tick it, update `DENNIK.md` and commit.
 
 ## Plan: one chat, one piece
@@ -49,7 +49,7 @@ The user asked for economy (31 Dec 2026). For each day:
 
 A new test must first be seen to fail on the old code. A test that fails one time in thirty has usually found something real, but try it without Playwright before blaming the browser.
 
-Tools for a round are in `nastroje/kolo/` (see its README). They were written for Monday and need the new day's moments added.
+Tools for a round are in `nastroje/kolo/` (see its README). `platne.ts` there lists what may arrive while a reply is still on offer: read it for every new day. They were written for Monday and need the new day's moments added.
 
 ## Habits of this repo
 
