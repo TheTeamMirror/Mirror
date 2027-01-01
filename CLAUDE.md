@@ -2,7 +2,7 @@
 
 Mirror hands a child (10–15) a fictional classmate's phone for a day; in the evening the screen becomes a mirror and shows what each message wanted. Slovak app, TypeScript + Vite, no libraries in the page. Talk to the user in English unless they switch; everything inside the app, the README and the diary is Slovak.
 
-**State:** gate G1 (Monday) is finished and committed. A few people have played it and their three notes are worked in (1 Jan 2027: icons, pace, feedback; `DENNIK.md`, „Po prvých hráčoch“); a second round the same day gave the home screen calm lines and took away replies that had gone stale. Nobody has played the new version yet. Nothing else of the season exists yet.
+**State:** gate G1 (Monday) is finished and committed. A few people have played it and their three notes are worked in (1 Jan 2027: icons, pace, feedback; `DENNIK.md`, „Po prvých hráčoch“); a second round the same day gave the home screen calm lines and took away replies that had gone stale, a third keeps the lines out of the phone. Nobody has played the new version yet. Nothing else of the season exists yet.
 **„Pokračuj“ means:** do the next unticked chat in the plan below, then tick it, update `DENNIK.md` and commit.
 
 ## Plan: one chat, one piece
@@ -11,7 +11,7 @@ A single endless chat is what made G1 expensive. End the chat when its piece is 
 
 - [x] The first players' notes on Monday are worked in (1 Jan 2027).
 - [ ] Before G2, by people: watch a few children play the new Monday; fill in `app/kto.ts` and the two blank lines at the top of `README.md`; register `apple-vyhra.sk`. If the user brings notes from the children, fix Monday first. If not, ask once, then go on.
-- [ ] 1. The app carries more than one day (day files, save, moving to the next day, validator, bots, build), then **Tuesday**
+- [ ] 1. The app carries more than one day (day files, save, moving to the next day, validator, bots, build), then **Tuesday**. The user's wish (1 Jan 2027): it must be equally interesting, tense and fascinating whatever the child did on Monday, e.g. whether they declined, blocked, ignored or answered Tomáš. Carry the tension by the rest of the day (Kubo's account, the class); Tomáš still fades by Tuesday and never works on the player (brief 7, 13)
 - [ ] 2. Wednesday
 - [ ] 3. Thursday (from here, the calm line and the way to skip a day: brief 13.5)
 - [ ] 4. Friday

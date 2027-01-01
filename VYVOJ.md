@@ -57,6 +57,8 @@ Mená v kóde sú po slovensky, poznámky po anglicky. Žiadna knižnica sa do s
 - **Čiary majú dva zápisy.** `hladina/tvary.ts` je čitateľný, `hladina/rychle.ts` ten istý počíta po stĺpcoch, aby stíhal 60 obrázkov za sekundu. Keď meníte jeden, zmeňte aj druhý. Test ich porovnáva.
 - **Javisko hovorí čiaram, čo je na obrazovke,** cez objekt `JAVISKO` v `hladina/tvary.ts`. Podľa neho sa čiary vyhnú písmu.
 - **Na ploche čiary nič nenesú.** Na počítači obtekajú telefón rovnako ako v rozhovore, na malej obrazovke sú tichým pozadím za ikonami (`tapeta`). Na strunách (`struny`) visia iba slová: štyri mená na začiatku a slová večernej otázky.
+- **Do telefónu nesmie čiara vojsť.** `J.telefon.r` musí byť rovnaký ako `--r` v `telefon.css`. Čo čiary tlačí (vlnka správy, ruka, napätie), to pri okraji slabne (`okolo` v `hladina2.ts`, to isté v shaderi). Na malej obrazovke má Čiara 24 svoj pás medzi názvami ikon a lištou (`J.pod`, `J.podS`).
+- WebKit pre Windows, v ktorom beží časť skúšok, nevie 3D. Naklonený telefón v ňom nesedí s čiarami, v Safari áno.
 - **Bez WebGL** kreslí `hladina/hladina2d.ts`. Vynúti sa adresou s `?2d` na konci.
 - Vo vývojovej verzii je v konzole `M`: `M.t` je telefón, `M.v` večer, `M.t.d.stoji = true` zastaví deň.
 

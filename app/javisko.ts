@@ -18,7 +18,7 @@ export class Javisko {
       /* a school laptop shows some 620 of its 768 lines, a zoomed page even fewer. First the water below gives way, then the phone
          grows wider than phones are; the letters never get smaller. */
       const hore = Math.max(50, H * .052), pod = Math.max(18, Math.min(H * .1, (H - 470) * .32)); this.th = Math.round(H - hore - pod); this.tm = hore - pod;
-      const fs = Math.max(20, this.th * .0282); this.tw = Math.round(Math.min(Math.max(this.th * .66, fs * 18.6), W * .8)); this.r = fs * 1.9; k.setProperty('--fs', `${fs}px`); k.setProperty('--tw', `${this.tw}px`); k.setProperty('--th', `${this.th}px`); k.setProperty('--tm', `${this.tm}px`);
+      const fs = Math.max(20, this.th * .0282); this.tw = Math.round(Math.min(Math.max(this.th * .66, fs * 18.6), W * .8)); this.r = fs * 1.5; k.setProperty('--fs', `${fs}px`); k.setProperty('--tw', `${this.tw}px`); k.setProperty('--th', `${this.th}px`); k.setProperty('--tm', `${this.tm}px`);
     } else { for (const v of ['--fs', '--tw', '--th', '--tm']) k.removeProperty(v); this.tw = W; this.r = 0; if (this.naklon) this.naklon = 0; }
     this.nastav(); for (const f of this.priZmene) f();
   }

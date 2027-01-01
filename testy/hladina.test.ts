@@ -2,13 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { F, JAVISKO as J, M, N, OD, pripravOdraz, pripravOko, type MenoTvaru, type Tvar } from '../hladina/tvary.ts';
 import { RYCHLE } from '../hladina/rychle.ts';
-import { medza, poBodoch, spocitaj, zdvih } from '../hladina/hladina2.ts';
+import { medza, odTelefonu, okolo, poBodoch, spocitaj, zdvih } from '../hladina/hladina2.ts';
 
 let zrno = 1; const nah = (a = 0, b = 1): number => { zrno = (zrno * 16807) % 2147483647; return a + (b - a) * zrno / 2147483647; };
 function javisko(seed: number): void {
   zrno = seed * 7919 + 1; const kus = (p: Float64Array, a: number, b: number): void => { for (let i = 0; i < p.length; i++) p[i] = nah(a, b); };
   Object.assign(J.telefon, { x: nah(-.2, .2), y: nah(-.1, .1), w: nah(.12, .5), h: nah(.2, .5), r: nah(0, .06) });
-  for (let g = 0; g < 8; g++) { J.rady[g] = -.35 + g * .09; J.kmit[g] = nah() < .5 ? 0 : nah(0, 1.4); } J.pod = nah(-.3, .6); J.strop = nah(.002, .01); J.dolu = nah(.01, .1); J.struna24 = seed % 3 ? 2 : Math.floor(nah(0, 8));
+  for (let g = 0; g < 8; g++) { J.rady[g] = -.35 + g * .09; J.kmit[g] = nah() < .5 ? 0 : nah(0, 1.4); } J.pod = nah(-.3, .6); J.podS = nah(.004, .04); J.strop = nah(.002, .01); J.dolu = nah(.01, .1); J.struna24 = seed % 3 ? 2 : Math.floor(nah(0, 8));
   J.os = nah(-.3, .3); kus(J.zaves, -.5, .5); if (seed % 2) J.zaves.fill(J.os, 0, 40); J.nepokoj = nah(); J.polka = nah(.3, .9);
   kus(J.silueta, 0, 1); J.siluetaX = nah(-.3, .3); J.siluetaY = nah(-.1, .1); J.siluetaS = nah(.6, 1.2);
   Object.assign(J.vrkoc, { x: nah(-.8, 0), y: nah(-.4, .1), dl: nah(.8, 1.7), sirka: nah(.05, .15), zvislo: seed % 2 === 0, uzly: seed % 3 ? [.08, .21, .4, .66, .9].slice(0, 1 + seed % 5) : [] }); J.vrkoc.sila.fill(0); if (seed % 4 === 1) J.vrkoc.sila[1] = nah();
@@ -60,6 +60,18 @@ describe('slovo v úzkom krídle na telefóne', () => {
     }
     expect(zlom, kde2).toBeLessThan(32); expect(blizko).toBeGreaterThan(l === 1 ? 7.5 : 5);
     for (let j = 1; j < M - 1; j++) for (let k = 1; k < cary.length; k++) { const a = (cary[k - 1] * M + j) * 4, b = (cary[k] * M + j) * 4; expect(Math.hypot(P[b], P[b + 1]), `stĺpec ${j}, čiara ${cary[k]}`).toBeGreaterThan(Math.hypot(P[a], P[a + 1])); }
+  });
+});
+describe('čiary a telefón', () => {
+  const P = new Float32Array(N * M * 4);
+  it('obtekajú ho zvonka a nič ich dnu nezatlačí', () => {
+    for (let s = 1; s <= 12; s++) { javisko(s); J.telefon.r = nah(.02, .05); let blizko = 1; RYCHLE.telefon!(s * 13.7, P);
+      for (let i = 0; i < N; i++) for (let j = 0; j < M - 1; j++) for (let f = 0; f < 1; f += .25) { const o = (i * M + j) * 4, x = P[o] + (P[o + 4] - P[o]) * f, y = P[o + 1] + (P[o + 5] - P[o + 1]) * f; blizko = Math.min(blizko, odTelefonu(x, y)); const u = nah(0, 7), h = nah(0, .09), k = h * okolo(x, y, h, 1); blizko = Math.min(blizko, odTelefonu(x + k * Math.cos(u), y + k * Math.sin(u))); }
+      expect(blizko, `javisko ${s}`).toBeGreaterThan(0);
+    }
+  });
+  it('na malej obrazovke ostane Čiara 24 v páse pod ikonami aj s nárazom', () => {
+    for (let s = 1; s <= 12; s++) { javisko(s); let d = 0; for (let t = 0; t < 200; t += 7.7) { RYCHLE.tapeta!(t, P); for (let j = 0; j < M; j++) d = Math.max(d, Math.abs(P[(24 * M + j) * 4 + 1] - J.pod)); } expect(d + F.tapeta.strop(), `javisko ${s}`).toBeLessThanOrEqual(J.podS + 1e-6); }
   });
 });
 describe('odraz', () => {

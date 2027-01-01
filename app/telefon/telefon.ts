@@ -129,7 +129,7 @@ export class Telefon {
   private naklon(): number { return this.kam.a === 'plocha' ? LEZI : .06; }
   hladina(ms = 1100): void {
     if (this.polozeny || this.odchod) return; const doma = this.kam.a === 'plocha';
-    this.el.style.setProperty('--kryje', doma ? (this.j.velke ? '.34' : '0') : this.j.velke ? '.93' : '.74'); this.podIkonami();
+    this.el.style.setProperty('--kryje', this.j.velke ? '1' : doma ? '0' : '.74'); this.podIkonami();
     const hl = $('.hlava', this.obraz?.el); J.hlavicka = hl && !this.j.velke ? this.j.vyska(hl, 1) : null; this.p.odraz(null); J.hustota = 1; this.p.tvar(this.j.velke ? 'telefon' : doma ? 'tapeta' : 'voda', ms); this.svetla(ms); this.j.kamera(this.naklon(), 1 + .035 * this.h.stav.napatie); this.farba();
   }
   /* A colour is an event and passes. Red stays in one place only: at home, on the line around the phone (on a small
@@ -149,7 +149,7 @@ export class Telefon {
   /* the free strip under the last icons, in the units of the lines */
   private podIkonami(): void {
     const rad = this.kam.a === 'plocha' ? [...this.plocha.querySelectorAll<HTMLElement>('.obraz:not(.odchod) .appky')].at(-1) : null, dom = rad?.parentElement; if (!rad || !dom) return;
-    J.pod = (this.j.vyska(rad, 1) + this.j.vyska(dom, 1)) / 2; this.p.ozivni(300);
+    const a = this.j.vyska(rad, 1), b = this.j.vyska(dom, 1); J.pod = (a + b) / 2; J.podS = Math.max(.003, (b - a) / 2 - 2.5 / this.p.h.S); this.p.ozivni(300);
   }
 
   /* ── Home ── */

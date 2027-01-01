@@ -2,7 +2,7 @@
 .javisko{position:fixed;inset:0;display:grid;place-items:center;transform-origin:50% 50%;transform-style:preserve-3d;pointer-events:none}
 .telefon{--r:1.5em;position:relative;pointer-events:auto;font-size:var(--fs);line-height:1.34;width:var(--tw,100vw);height:var(--th,calc(var(--vyska) - var(--lista) - var(--bezp-h)));margin-top:var(--tm,calc(var(--lista) + var(--bezp-h)));border-radius:var(--r) var(--r) 0 0;overflow:hidden;overflow:clip;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:var(--bridlica-2);background:rgba(6,9,22,var(--kryje,.5));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background-color 700ms;isolation:isolate}
 .telefon::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(202,213,226,.34);border-bottom-color:rgba(202,213,226,.16);pointer-events:none;z-index:40;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.velke .telefon{border-radius:var(--r)}
+.velke .telefon{--kryje:1;border-radius:var(--r)}
 .velke .telefon::after{border:1.5px solid rgba(202,213,226,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 1.4em rgba(144,161,185,.12)}
 .telefon svg{display:block;width:1.4em;height:1.4em;flex:none}
 
@@ -22,7 +22,7 @@
 .telefon[data-udalost=dospely] .den .vie{opacity:1}
 .telefon[data-udalost=dospely] .den :is(.hodiny,.dnes){opacity:0}
 .hodiny{position:absolute;top:.36em;left:calc(.7em + var(--kde,0)*(100% - 5em));font-weight:600;font-size:1.12em;line-height:1.35;font-variant-numeric:tabular-nums;letter-spacing:.02em;transition:left 900ms var(--krivka),opacity 260ms}
-.den .dnes{position:absolute;top:.66em;right:1em;font-size:.86em;color:var(--bridlica-4);transition:opacity 500ms}
+.den .dnes{position:absolute;top:.66em;right:1em;font-size:.86em;color:var(--bridlica-4);text-shadow:0 0 .2em var(--noc),0 0 .2em var(--noc);transition:opacity 500ms}
 .den .dnes.vlavo{right:auto;left:1em}
 .den .dnes.vlavo,.den.poobede .dnes{opacity:0}
 .den.poobede .dnes.vlavo{opacity:1}

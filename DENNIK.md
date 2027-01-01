@@ -14,7 +14,7 @@ Pre toho, kto napíše „Pokračuj“. Najprv prečítajte zadanie [Mirror_prom
 2. **Zaregistrovať `apple-vyhra.sk`.** Rozhodnuté 31. 12. 2026: adresa ostáva ako na slajdoch a tím si ju zaregistruje. **Kým nie je jeho, nedávajte Mirror žiadnej triede:** také meno si môže kúpiť ktokoľvek a deti by ho mali v hlave. Na adrese nech nie je nič, alebo iba veta „Táto adresa patrí k príbehu Mirror. Nič sem nepíš.“ Žiadny formulár, žiadne meranie návštev. Registráciu treba predlžovať, kým sa Mirror používa. V mene je značka cudzej firmy, takže sa môže ozvať. Keby bola adresa už obsadená alebo ju bolo treba pustiť, zmeňte v `pribeh/pondelok.ts` jediný riadok `MENO_VYHRY` na `apple-vyhra.nanecisto`. Test stráži, že pondelok funguje s oboma.
 3. **Vyskúšať na skutočných zariadeniach:** starší Android, iPhone, školský notebook s integrovanou grafikou, čítačka obrazovky. Tu bol iba tento počítač.
 4. **Pozorovať pár detí pri upravenom pondelku.** Bez otázok „páčilo sa ti to?“. Len sa pozerať, kde prestanú čítať, či stíhajú a či večer vedia, na čo sa pozerajú.
-5. **G2 · Týždeň:** utorok až nedeľa, všetky vetvy, obe vekové verzie. Pondelok má pre ne nachystané fakty (pozri nižšie). Každý deň má vlastný rozhovor s Claude, poradie a miera kontrol sú v [CLAUDE.md](CLAUDE.md).
+5. **G2 · Týždeň:** utorok až nedeľa, všetky vetvy, obe vekové verzie. Pondelok má pre ne nachystané fakty (pozri nižšie). **Utorok musí byť rovnako napínavý, či dieťa Tomáša v pondelok odmietlo, zablokovalo, nechalo tak, alebo mu odpísalo** (pripomienka z 1. 1. 2027), a rovnako pri ostatných rozhodnutiach. Každý deň má vlastný rozhovor s Claude, poradie a miera kontrol sú v [CLAUDE.md](CLAUDE.md).
 6. Potom G3 Trieda, G4 zvyšok (Dávka, Dielňa, Doma, Prezentácia, Pre dospelých), G5 podľa časti 16. Inštalovateľná verzia bez internetu, `Dockerfile` a server patria k nim.
 
 **Čo si pondelok pamätá na sobotu a nedeľu.** Ninina veta „ty si jediny clovek co mi povie pravdu“ sa v sobotu vráti slovo po slove, preto ju na nej nič neoznačuje a zrkadlo k nej hovorí iba „Verí ti.“ Babka čaká na nedeľný telefonát. Tomášova žiadosť ostáva v stave, v akom ju dieťa nechalo. Všetko je v `stav.fakty` pod menom uzla alebo správy.
@@ -125,6 +125,10 @@ Potom to ešte dvakrát prehrali nezávislí čitatelia (jazykové modely) a na�
 - Kto si meno vybral rýchlo alebo otočil tablet, tomu ostali na ploche staré čiary.
 
 Kontroly: 709 testov, 100 % pokrytie, 10 000 náhodných dní bez chyby. Prehliadače (`NARAZ=3`): 135 zo 136 naraz. Tá jedna, „správa pod prstom“ vo Firefoxe, prekročila polminútový limit. Dostala dlhší a sama prešla vo všetkých troch.
+
+**Tretie kolo toho istého dňa.** Čiary občas zasahovali do telefónu. Boli na to tri dôvody: čiary rátali s oblejším rohom, než telefón má, vlnka od správy alebo ruka pri okraji ich zatlačila dnu a plocha bola priesvitná, takže ich bolo vidno. → Roh je rovnaký, pri okraji každý náraz zoslabne, takže sa čiary pred telefónom iba zhustia, a telefón je na počítači nepriesvitný. Na mobile jasná čiara zasahovala do názvov ikon v spodnom rade. → Má svoj pás medzi nimi a lištou a vlní sa iba v ňom.
+
+Kontroly: 711 testov, 100 % pokrytie, 10 000 náhodných dní bez chyby. Prehliadače (`NARAZ=3`): 135 zo 138 naraz. „Dve ťuknutia sú jedno“ zlyhalo dvakrát, lebo skúška klikla na správu, ktorá medzitým prišla na ležiaci telefón. Je opravená. „Karta nezavadzia“ vo WebKite nestihla krátke okno medzi dvoma kartami. Po jednej prešli všetky. Potom to prezreli dvaja nezávislí čitatelia (jazykové modely) a našli už len to, že nový telefón bol prvú pol sekundu priesvitný. Aj to je opravené, po tejto zmene bežali znova iba skúšky čiar.
 
 ## Čo sa nepodarilo alebo dalo najviac práce
 

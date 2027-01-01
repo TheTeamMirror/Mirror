@@ -16,7 +16,7 @@ const hex = (a: number[]): string => '#' + a.map(x => Math.round(x).toString(16)
 
 type Slucka = (ms: number) => boolean | void;
 /* what the two renderers have in common; with it one can take over from the other in the middle of a movement */
-const STAV = ['to', 'k', 'ms', 't', 'tempo', 'dim', 'napatie', 'naklon', 'os', 'mx', 'my', 'ziara', 'ostrost', 'plna', 'P', 'Q', 'farba', 'vlny', 'w', 'qw', 'st', 'qs', 'dl', 'ql', 'cas'] as const satisfies readonly (keyof Hladina2D & keyof Hladina2)[];
+const STAV = ['to', 'k', 'ms', 't', 'tempo', 'dim', 'napatie', 'naklon', 'os', 'mx', 'my', 'ziara', 'ostrost', 'plna', 'P', 'Q', 'farba', 'vlny', 'w', 'qw', 'st', 'qs', 'dl', 'ql', 'ob', 'qo', 'cas'] as const satisfies readonly (keyof Hladina2D & keyof Hladina2)[];
 
 export class Povrch {
   h: Kreslic; dvaD = false;

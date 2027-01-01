@@ -2,7 +2,7 @@
    sixteen thousand of them in every frame, and almost everything in those formulas depends on the column alone or on the line alone.
    sin(a + b) needs no sine once those of a and of b are known. A test keeps both versions equal, so a formation is always designed
    there and only repeated here. */
-import { BFX, BFY, JAVISKO as J, M, N, NA_STRUNE, OD, PRAMENE, TAU, busta, cl, hrubka, mix, nahlave, natapete, obvod, oko, plynule, zhusti, zlozene, type MenoTvaru } from './tvary.ts';
+import { BFX, BFY, JAVISKO as J, M, N, NA_STRUNE, OD, PRAMENE, TAU, busta, cl, hrubka, mix, nahlave, obvod, oko, plynule, vpase, vtapete, zhusti, zlozene, type MenoTvaru } from './tvary.ts';
 
 export type Cele = (t: number, P: Float32Array) => void;         // x, y and fade (the fourth number) of every point of every line
 const V = Float64Array.from({ length: M }, (_, j) => j / (M - 1)), X = V.map(v => mix(-1.06, 1.06, v)), stlpec = (): Float64Array => new Float64Array(M);
@@ -46,7 +46,7 @@ export const RYCHLE: { [K in MenoTvaru]?: Cele } = {
   tapeta(t, P) {
     const T = J.telefon;
     for (let i = 0, n = 0; i < N; i++) {
-      const b = mix(-1.25, 1.25, natapete(i) / (N - 1)), c = 2.4 * b + t * .1, d = -3.7 * b - t * .07, y = T.y + T.h * b, cc = .065 * T.h * Math.cos(c), sc = .065 * T.h * Math.sin(c), cd = .018 * T.h * Math.cos(d), sd = .018 * T.h * Math.sin(d);
+      const b = vtapete(i), k = vpase(b) * T.h, c = 2.4 * b + t * .1, d = -3.7 * b - t * .07, y = T.y + T.h * b, cc = .065 * k * Math.cos(c), sc = .065 * k * Math.sin(c), cd = .018 * k * Math.cos(d), sd = .018 * k * Math.sin(d);
       for (let j = 0; j < M; j++, n += 4) { P[n] = T.x + T.w * QT[j]; P[n + 1] = y + T19.s[j] * cc + T19.c[j] * sc + T41.s[j] * cd + T41.c[j] * sd; P[n + 3] = 1; }
     }
   },

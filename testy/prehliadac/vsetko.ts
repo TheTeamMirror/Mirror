@@ -225,7 +225,7 @@ const TESTY: Test[] = [
       if (odZaciatku) { await s.po('.prvy'); await s.spi(350); await klik('.prvy', 0); await s.po('.cije button'); await s.spi(900); await klik('.cije button', 1); await s.po('.struna'); return [await stav()]; }
       await s.po('.struna'); await s.tempo(.2); const domov = async (): Promise<void> => { for (let i = 0; i < 3 && await s.locator('.plocha[inert],.napis[aria-expanded=true]').count(); i++) { await s.keyboard.press('Escape'); await s.spi(120); } await klik('.dole button', 0, false); };
       for (const [i, a, dnu] of [[0, 'spravy', '.riadok'], [1, '', '.bub'], [2, 'prud', '.kto'], [3, 'fotky', '.dlazdica'], [4, 'posta', '.riadok'], [5, 'web', '.riadok'], [6, 'hovory', '.riadok'], [7, 'nastavenia', '.riadok'], [8, '', '.napis']] as const) { await klik(`.obraz:not(.odchod) ${a ? `.struna[data-a=${a}]` : '.nahlad[data-k="8b"]'}`, 0); v.push(await stav()); if (i === 6) await s.tempo(1); await klik(`.obraz:not(.odchod) ${dnu}`, dnu === '.bub' ? -1 : 0); if (i === 6) { await s.spi(700); await s.tempo(.2); } v.push(await stav()); await domov(); }      // a call takes a moment to start ringing
-      await s.tempo(1); await klik('.dole .poloz', 0); await s.spi(700); v.push(await stav()); await klik('.polozeny button', 0); await s.spi(700); v.push(await stav()); return v; };
+      await s.tempo(1); await klik('.dole .poloz', 0); await s.spi(700); v.push(await stav()); /* a message that has come meanwhile lies over the middle, and one click would open it */ await s.evaluate(() => { for (const k of document.querySelectorAll('.prislo>*')) k.remove(); }); await klik('.polozeny button', 0); await s.spi(700); v.push(await stav()); return v; };
     const [jeden, druhy] = (await Promise.all([false, true].map(d => Promise.all([telefon(d, true), telefon(d, false)])))).map(q => q.flat()); jeden.forEach((q, i) => tvrd(druhy[i] === q, `${i + 1}. miesto: jeden klik → ${q}, dvojklik → ${druhy[i]}`)); tvrd(jeden.at(-2)!.endsWith('leží') && !jeden.at(-1)!.endsWith('leží') && jeden.some(q => q.endsWith('odpovede')) && jeden.some(q => q.endsWith('ponuka')), `skúška nedošla tam, kam mala: ${jeden.join(' | ')}`);
     const [a, b, c] = await Promise.all([strana({ save: ulozene(VECER, null, vecer('vidno')) }), strana({ save: ulozene(VECER, null, vecer('spat')) }), strana({ save: ulozene(VECER, null, vecer('spat', {}, true)), reducedMotion: 'reduce' })]); await a.po('.vecer .vidno-text'); await a.spi(900); await dva(a, '.vecer-dole .tl'); const kam = await druh(a); tvrd(kam === 'vecer:slovo', `dve ťuknutia na Ďalej preskočili až na ${kam}`);
     await b.po('.uzol'); await b.spi(900); await dva(b, '.uzol:nth-of-type(2) .meno'); tvrd(await b.locator('.naostro').isVisible(), 'druhé ťuknutie zavrelo vetu, ktorú ešte nikto neprečítal');
@@ -298,6 +298,21 @@ const TESTY: Test[] = [
     const b = await strana({ kam: url + '?2d', velkost: [744, 1133], save: ulozene(doMomentu('vyhra').vstupy, { a: 'plocha' }) }); await b.po('.struna'); await b.spi(900); await b.setViewportSize({ width: 1133, height: 744 }); await b.spi(1500); const kraj = await cast(b, 0, .12, .1, .9); await b.setViewportSize({ width: 744, height: 1133 }); await b.spi(1500); const stred = await cast(b, .3, .7, .5, .9);
     const co = `rýchly výber ${rychly}, po otočení kraj ${kraj} a stred ${stred}`; tvrd(rychly > 150 && kraj > 60 && stred > 60, `čiary na ploche chýbajú: ${co}`); return co;
   } },
+
+  /* the water flows round the phone. A hand next to its edge pushes the lines, and they must not get under the glass.
+     WebKit for Windows is built without 3D (it says so itself: -webkit-transform-3d), so there the phone does not lean with the water and nothing can be measured */
+  { nazov: 'čiary okolo telefónu', kde: ['chromium', 'firefox'], async f({ strana }) {
+    const s = await strana({ velkost: [1366, 768], hodiny: false, save: ulozene(doMomentu('vyhra').vstupy, { a: 'plocha' }) }); await s.po('.struna'); await s.spi(1500); const B = (await s.locator('.telefon').boundingBox())!; const von: string[] = [];
+    for (const [kde, x, y] of [['roh', B.x - 40, B.y + 20], ['bok', B.x + B.width + 40, B.y + B.height / 2]] as const) {
+      await s.mouse.move(x, y); await s.spi(500);
+      const [dnu, vonku] = await s.evaluate(([x, y]) => new Promise<[number, number]>(hotovo => requestAnimationFrame(() => {
+        const c = document.querySelector<HTMLCanvasElement>('#hladina')!, k = document.createElement('canvas'); k.width = innerWidth; k.height = innerHeight; const g = k.getContext('2d')!; g.drawImage(c, 0, 0, k.width, k.height); const d = g.getImageData(0, 0, k.width, k.height).data, t = document.querySelector('.telefon')!; let dnu = 0, vonku = 0;
+        const v = (a: number, b: number): boolean => t.contains(document.elementFromPoint(a, b));
+        for (let b = Math.max(3, Math.round(y) - 90); b < y + 90; b += 2) for (let a = Math.round(x) - 90; a < x + 90; a += 2) { if (d[(b * k.width + a) * 4] < 22) continue; if (v(a, b) && v(a - 3, b) && v(a + 3, b) && v(a, b - 3) && v(a, b + 3)) dnu++; else vonku++; }
+        hotovo([dnu, vonku]); })), [x, y] as const);
+      von.push(`${kde}: dnu ${dnu}, vonku ${vonku}`); tvrd(vonku > 100, `čiary sa nenašli (${von.at(-1)})`); tvrd(dnu === 0, `čiary zachádzajú do telefónu (${von.at(-1)})`);
+    }
+    return von.join('; '); } },
 
   /* a computer whose browser only pretends to have a graphics card, and a phone that loses it in the middle of the day: the lines must go on */
   { nazov: 'grafika, ktorá zmizne', kde: ['chromium'], async f({ strana }) {
